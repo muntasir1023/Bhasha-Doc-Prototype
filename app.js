@@ -14,6 +14,36 @@
   const DATA_URL = './data/lessons.json';
   const VALID_TRACKS = ['beginner', 'intermediate', 'professional', 'ielts'];
 
+  // Resolve assets relative to app.js itself so GitHub Pages subpath / missing trailing slash never breaks fetches
+  const APP_BASE_URL = (() => {
+    try {
+      if (document.currentScript && document.currentScript.src) {
+        return new URL('.', document.currentScript.src).href;
+      }
+    } catch (e) {}
+    return new URL('.', window.location.href).href;
+  })();
+
+  async function fetchJsonAsset(relativePath) {
+    const clean = String(relativePath || '').replace(/^\.\//, '');
+    const candidates = [new URL(clean, APP_BASE_URL).href];
+    if (clean.startsWith('data/')) {
+      // Fallback if JSON files were uploaded flat alongside index.html via GitHub web UI
+      candidates.push(new URL(clean.slice('data/'.length), APP_BASE_URL).href);
+    }
+    let lastRes = null;
+    for (let i = 0; i < candidates.length; i++) {
+      try {
+        const res = await fetch(candidates[i], { cache: 'default' });
+        if (res.ok) return res;
+        lastRes = res;
+      } catch (err) {
+        if (i === candidates.length - 1 && !lastRes) throw err;
+      }
+    }
+    return lastRes;
+  }
+
   const FOCUS_GOALS = [
     { id: 'all', label: 'All Paths', defaultTrack: null, typingPack: 'office', speakingCat: 'All', unitIds: null },
     { id: 'daily', label: 'Daily Life', defaultTrack: 'beginner', typingPack: 'everyday', speakingCat: 'Daily', unitIds: ['beg-01', 'beg-02', 'beg-03', 'beg-04'] },
@@ -456,9 +486,9 @@
     }
     if (loadedTrackFiles.has(track.dataFile)) return track;
 
-    const response = await fetch(track.dataFile, { cache: 'default' });
-    if (!response.ok) {
-      throw new Error('HTTP ' + response.status + ' loading ' + track.dataFile);
+    const response = await fetchJsonAsset(track.dataFile);
+    if (!response || !response.ok) {
+      throw new Error('HTTP ' + (response ? response.status : 'network') + ' loading ' + track.dataFile);
     }
     const payload = await response.json();
     if (!payload || !Array.isArray(payload.units)) {
@@ -3768,7 +3798,7 @@
     if (practiceLoadPromise) return practiceLoadPromise;
     practiceLoadPromise = (async () => {
       try {
-        const res = await fetch('./data/practice.json', { cache: 'default' });
+        const res = await fetchJsonAsset('./data/practice.json');
         if (res.ok) {
           practiceBank = await res.json();
         }
@@ -5534,7 +5564,7 @@
     if (dictionaryLoadPromise) return dictionaryLoadPromise;
     dictionaryLoadPromise = (async () => {
       try {
-        const res = await fetch('./data/dictionary.json', { cache: 'default' });
+        const res = await fetchJsonAsset('./data/dictionary.json');
         if (res.ok) {
           dictionaryBank = await res.json();
         }
@@ -6940,11 +6970,11 @@
 
     try {
       const [response, bpResponse] = await Promise.all([
-        fetch(DATA_URL, { cache: 'default' }),
-        fetch('./data/curriculum-blueprints.json', { cache: 'default' }).catch(() => null)
+        fetchJsonAsset(DATA_URL),
+        fetchJsonAsset('./data/curriculum-blueprints.json').catch(() => null)
       ]);
-      if (!response.ok) {
-        throw new Error('HTTP ' + response.status + ' loading lessons');
+      if (!response || !response.ok) {
+        throw new Error('HTTP ' + (response ? response.status : 'network') + ' loading lessons');
       }
       curriculum = await response.json();
       if (!curriculum || !Array.isArray(curriculum.tracks) || curriculum.tracks.length === 0) {
