@@ -6819,6 +6819,117 @@
   // ---------------------------------------------------------------------------
   // Bootstrap
   // ---------------------------------------------------------------------------
+  function renderErrorView(opts) {
+    const code = (opts && opts.code) || '404';
+    const title = (opts && opts.title) || 'Signal Lost at the Dock';
+    const message = (opts && opts.message) || 'We could not load this route or lesson data right now.';
+    const detail = (opts && opts.detail) || '';
+    const showHome = Boolean(opts && opts.showHome);
+
+    mainEl.innerHTML = `
+      <section class="error-card-enter dock-card mx-auto max-w-xl overflow-hidden p-6 text-center sm:p-10">
+        <div class="error-stage-orb" aria-hidden="true">
+          <span class="error-radar-ring"></span>
+          <span class="error-radar-ring error-radar-ring-delayed"></span>
+          <div class="error-dock-float">
+            <svg class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="5" r="2.2"/>
+              <line x1="12" y1="7.2" x2="12" y2="19"/>
+              <path d="M5 13a7 7 0 0 0 14 0"/>
+              <line x1="9" y1="10" x2="15" y2="10"/>
+            </svg>
+          </div>
+        </div>
+
+        <svg class="error-wave-drift mx-auto mt-2 h-4 w-32 text-[var(--accent)] opacity-60" viewBox="0 0 120 14" fill="none" aria-hidden="true">
+          <path d="M2 7c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 26 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+
+        <p class="font-display mt-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-0.5 text-xs font-bold tracking-wider accent-text">
+          ERROR ${escapeHtml(code)}
+        </p>
+        <h1 class="font-display mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">${escapeHtml(title)}</h1>
+        <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">${message}</p>
+
+        ${
+          detail
+            ? `
+              <div class="mt-4 rounded-xl border border-line bg-paper px-3.5 py-2.5 text-left">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">Diagnostic Detail</p>
+                <p class="mt-0.5 break-words font-mono text-xs text-ink">${escapeHtml(detail)}</p>
+              </div>
+            `
+            : ''
+        }
+
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+          <button type="button" id="error-retry-btn" class="btn-primary px-5 py-2.5 text-sm">
+            ${ICONS.refresh}
+            <span>Try Again</span>
+          </button>
+          ${
+            showHome
+              ? `
+                <button type="button" id="error-home-btn" class="btn-secondary px-4 py-2.5 text-sm">
+                  ${ICONS.arrowLeft}
+                  <span>Back to Roadmap</span>
+                </button>
+              `
+              : ''
+          }
+          ${
+            detail
+              ? `
+                <button type="button" id="error-copy-btn" class="btn-secondary px-4 py-2.5 text-sm">
+                  <span>Copy Details</span>
+                </button>
+              `
+              : ''
+          }
+        </div>
+      </section>
+    `;
+
+    const retryBtn = document.getElementById('error-retry-btn');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        const icon = retryBtn.querySelector('svg');
+        if (icon) icon.classList.add('error-spin');
+        playSound('tap');
+        setTimeout(() => {
+          if (opts && typeof opts.onRetry === 'function') {
+            opts.onRetry();
+          } else {
+            window.location.reload();
+          }
+        }, 280);
+      });
+    }
+
+    const homeBtn = document.getElementById('error-home-btn');
+    if (homeBtn) {
+      homeBtn.addEventListener('click', () => {
+        playSound('tap');
+        state.activeView = 'roadmap';
+        state.activeLessonId = null;
+        saveState();
+        render({ scrollToTop: true });
+      });
+    }
+
+    const copyBtn = document.getElementById('error-copy-btn');
+    if (copyBtn && detail) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(`Vasha Dock ${code}: ${detail}`);
+          showToast('Error details copied.');
+        } catch (e) {
+          showToast(detail);
+        }
+      });
+    }
+  }
+
   async function init() {
     state = loadState();
     applyTrackTheme(state.activeTrack);
@@ -6856,24 +6967,14 @@
     } catch (err) {
       console.error('Failed to load Vasha Dock curriculum:', err);
       const isFileProto = location.protocol === 'file:';
-      mainEl.innerHTML = `
-        <div class="dock-card mx-auto max-w-lg p-8 text-center">
-          <h1 class="font-display text-xl font-bold text-ink">Couldn’t load lessons</h1>
-          <p class="mt-2 text-sm text-muted leading-relaxed">
-            ${
-              isFileProto
-                ? 'You opened <code>index.html</code> directly via <code>file://</code>, where browsers block local JSON fetches. Please run a local server or host on GitHub Pages.'
-                : 'Could not fetch <code>data/lessons.json</code> from this host. Make sure the <code>data/</code> folder is uploaded alongside <code>index.html</code>.'
-            }
-          </p>
-          <p class="mt-2 rounded-lg border border-line bg-paper px-3 py-2 text-xs text-muted">
-            ${escapeHtml(err && err.message ? err.message : 'Unknown network/JSON error')}
-          </p>
-          <button type="button" id="retry-load-btn" class="btn-primary mt-5 text-sm">Retry</button>
-        </div>
-      `;
-      const retryBtn = document.getElementById('retry-load-btn');
-      if (retryBtn) retryBtn.addEventListener('click', () => window.location.reload());
+      renderErrorView({
+        code: isFileProto ? 'LOCAL' : 'FETCH',
+        title: 'Couldn’t load lessons',
+        message: isFileProto
+          ? 'You opened <code>index.html</code> directly via <code>file://</code>, where browsers block local JSON fetches. Please run a local server or host on GitHub Pages.'
+          : 'Could not fetch <code>data/lessons.json</code> from this host. Make sure the <code>data/</code> folder is uploaded alongside <code>index.html</code>.',
+        detail: err && err.message ? err.message : 'Unknown network/JSON error'
+      });
     }
   }
 
