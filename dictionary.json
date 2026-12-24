@@ -1,0 +1,1025 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "dict-001",
+      "en": "align",
+      "phonetic": "/əˈlaɪn/",
+      "pos": "verb",
+      "category": "Office & Executive",
+      "bn": "একমত হওয়া, একই লক্ষ্যে বা সুরে আসা, সমন্বয় করা",
+      "bnKeywords": "ekmot somonnoy milano",
+      "synonyms": ["agree", "coordinate", "harmonize", "sync up"],
+      "antonyms": ["clash", "diverge", "disagree"],
+      "collocations": ["align on priorities", "stay aligned", "align with goals"],
+      "examples": [
+        { "en": "Could we align on the two highest-priority fixes before Friday?", "bn": "শুক্রবারের আগে কি আমরা সবচেয়ে জরুরি দুটি সমস্যার বিষয়ে একমত হতে পারি?" },
+        { "en": "I'm sharing this quick recap so engineering and marketing stay aligned.", "bn": "ইঞ্জিনিয়ারিং ও মার্কেটিং যেন একই ধারণায় থাকে, তাই এই সংক্ষিপ্ত সারসংক্ষেপ পাঠাচ্ছি।" }
+      ],
+      "banglishTip": "In modern offices, say 'align on next steps' instead of 'same to same thinking'."
+    },
+    {
+      "id": "dict-002",
+      "en": "articulate",
+      "phonetic": "/ɑːrˈtɪk.jə.lət/",
+      "pos": "adj / verb",
+      "category": "Jobs & Interviews",
+      "bn": "স্পষ্টভাবে ও গুছিয়ে কথা বলা; স্পষ্টভাষী",
+      "bnKeywords": "sposto guchano kotha bola",
+      "synonyms": ["eloquent", "fluent", "coherent", "expressive"],
+      "antonyms": ["inarticulate", "vague", "mumbled"],
+      "collocations": ["articulate a vision", "highly articulate", "clearly articulate"],
+      "examples": [
+        { "en": "She was able to articulate her thesis findings in under sixty seconds.", "bn": "সে ষাট সেকেন্ডের কম সময়েই তার থিসিসের ফলাফল স্পষ্টভাবে তুলে ধরতে পেরেছিল।" },
+        { "en": "Interviewers value candidates who are articulate under pressure.", "bn": "চাপের মধ্যেও যারা গুছিয়ে কথা বলতে পারেন, ইন্টারভিউয়াররা তাদের মূল্যায়ন করেন।" }
+      ],
+      "banglishTip": "Far stronger than saying 'good speaking power'."
+    },
+    {
+      "id": "dict-003",
+      "en": "async",
+      "phonetic": "/ˈeɪ.sɪŋk/",
+      "pos": "adj / adv",
+      "category": "Office & Executive",
+      "bn": "সরাসরি লাইভ কল ছাড়া লিখিতভাবে বা নিজ নিজ সুবিধামতো সময়ে কাজ/আলোচনা করা",
+      "bnKeywords": "call chara message e kaj",
+      "synonyms": ["asynchronous", "written-first", "offline-thread"],
+      "antonyms": ["synchronous", "live", "real-time"],
+      "collocations": ["handle sign-off async", "async update", "async collaboration"],
+      "examples": [
+        { "en": "Let's handle final sign-off async in this thread so everyone keeps their afternoon free.", "bn": "বিকেলটা কাজের জন্য ফাঁকা রাখতে চলো আলাদা কল না করে এই থ্রেডেই চূড়ান্ত অনুমোদন সেরে নিই।" },
+        { "en": "Async status notes work far better when teammates are in different time zones.", "bn": "টিমমেটরা ভিন্ন টাইমজোনে থাকলে অ্যাসিঙ্ক স্ট্যাটাস নোট অনেক বেশি কার্যকর হয়।" }
+      ],
+      "banglishTip": "Pronounced 'AY-sink'—standard in remote software and startup teams."
+    },
+    {
+      "id": "dict-004",
+      "en": "bottleneck",
+      "phonetic": "/ˈbɒt.əl.nek/",
+      "pos": "noun",
+      "category": "Office & Executive",
+      "bn": "কাজের গতি থামিয়ে দেওয়া মূল বাধা বা জট",
+      "bnKeywords": "badha jot atke jawa",
+      "synonyms": ["constraint", "chokepoint", "obstruction", "logjam"],
+      "antonyms": ["accelerator", "catalyst", "smooth flow"],
+      "collocations": ["clear a bottleneck", "delivery bottleneck", "spot the bottleneck"],
+      "examples": [
+        { "en": "Manual invoice approval was the biggest bottleneck slowing down vendor payouts.", "bn": "হাতে-কলমে বিল অনুমোদনই ছিল ভেন্ডর পেমেন্ট ধীর হয়ে যাওয়ার মূল বাধা।" },
+        { "en": "Once we automated image compression, the upload bottleneck disappeared.", "bn": "ইমেজ কমপ্রেশন স্বয়ংক্রিয় করার পরপরই আপলোডের জট কেটে গেল।" }
+      ],
+      "banglishTip": "Use 'bottleneck' instead of repeating 'big problem' in reports."
+    },
+    {
+      "id": "dict-005",
+      "en": "clarify",
+      "phonetic": "/ˈklær.ə.faɪ/",
+      "pos": "verb",
+      "category": "Daily Life",
+      "bn": "সন্দেহ দূর করে পরিষ্কারভাবে বোঝানো বা নিশ্চিত হওয়া",
+      "bnKeywords": "porishkar bujhano shondheho dur kora",
+      "synonyms": ["explain", "specify", "confirm", "spell out"],
+      "antonyms": ["confuse", "obscure", "muddy"],
+      "collocations": ["clarify a point", "just to clarify", "quick clarification"],
+      "examples": [
+        { "en": "Just to clarify, are we submitting the final PDF tonight or tomorrow morning?", "bn": "একটু নিশ্চিত হওয়ার জন্য বলছি, ফাইনাল পিডিএফ কি আজ রাতে জমা দেব নাকি কাল সকালে?" },
+        { "en": "Could you clarify whether references count toward the word limit?", "bn": "রেফারেন্সগুলো শব্দসীমার ভেতর ধরা হবে কি না তা একটু পরিষ্কার করবেন?" }
+      ],
+      "banglishTip": "Say 'clarify' instead of 'clear my doubt'."
+    },
+    {
+      "id": "dict-006",
+      "en": "concise",
+      "phonetic": "/kənˈsaɪs/",
+      "pos": "adj",
+      "category": "IELTS & Writing",
+      "bn": "সংক্ষিপ্ত অথচ পরিপূর্ণ ও অর্থবহ",
+      "bnKeywords": "shongkhipto choto poripurno",
+      "synonyms": ["brief", "succinct", "crisp", "to the point"],
+      "antonyms": ["wordy", "verbose", "rambling"],
+      "collocations": ["concise summary", "keep it concise", "clear and concise"],
+      "examples": [
+        { "en": "Hiring managers prefer a concise one-page CV over four pages of filler.", "bn": "চার পৃষ্ঠার বাড়তি কথার চেয়ে হায়ারিং ম্যানেজাররা এক পৃষ্ঠার সংক্ষিপ্ত ও গোছানো সিভি পছন্দ করেন।" },
+        { "en": "A concise two-line executive summary helps leaders decide in seconds.", "bn": "দুই লাইনের একটি সংক্ষিপ্ত সারসংক্ষেপ সিনিয়রদের কয়েক সেকেন্ডেই সিদ্ধান্ত নিতে সাহায্য করে।" }
+      ],
+      "banglishTip": "Stronger and more positive than 'short'."
+    },
+    {
+      "id": "dict-007",
+      "en": "congestion",
+      "phonetic": "/kənˈdʒes.tʃən/",
+      "pos": "noun",
+      "category": "IELTS & Writing",
+      "bn": "তীব্র যানজট বা অতিরিক্ত ভিড়",
+      "bnKeywords": "janjot bhir traffic jam",
+      "synonyms": ["gridlock", "bottleneck", "crowding", "traffic buildup"],
+      "antonyms": ["smooth flow", "clearance", "openness"],
+      "collocations": ["traffic congestion", "ease congestion", "severe congestion"],
+      "examples": [
+        { "en": "Dedicated bus lanes ease urban congestion far more reliably than flyovers alone.", "bn": "শুধু ফ্লাইওভারের চেয়ে নির্দিষ্ট বাস লেন শহরের যানজট অনেক বেশি কার্যকরভাবে কমায়।" },
+        { "en": "Peak-hour congestion near Mohakhali adds forty minutes to daily commutes.", "bn": "ব্যস্ত সময়ে মহাখালীর যানজট প্রতিদিনের যাতায়াতে চল্লিশ মিনিট বাড়িয়ে দেয়।" }
+      ],
+      "banglishTip": "In IELTS essays, use 'traffic congestion' rather than 'traffic jam'."
+    },
+    {
+      "id": "dict-008",
+      "en": "consistent",
+      "phonetic": "/kənˈsɪs.tənt/",
+      "pos": "adj",
+      "category": "Daily Life",
+      "bn": "ধারাবাহিক, নিয়মিত, কথার সাথে কাজের মিল থাকা",
+      "bnKeywords": "dharabahik niyomito ekrokom",
+      "synonyms": ["steady", "regular", "reliable", "dependable"],
+      "antonyms": ["erratic", "inconsistent", "sporadic"],
+      "collocations": ["consistent practice", "consistent quality", "remain consistent"],
+      "examples": [
+        { "en": "Consistent twenty-minute daily practice beats cramming four hours once a month.", "bn": "মাসে একদিন চার ঘণ্টা পড়ার চেয়ে প্রতিদিন ২০ মিনিট নিয়মিত চর্চা অনেক বেশি কার্যকর।" },
+        { "en": "Keep your formatting consistent across all slides before presenting.", "bn": "প্রেজেন্টেশনের আগে সব স্লাইডের ফরম্যাটিং একরকম রাখুন।" }
+      ],
+      "banglishTip": "Great adjective for interviews and IELTS Speaking."
+    },
+    {
+      "id": "dict-009",
+      "en": "constructive",
+      "phonetic": "/kənˈstrʌk.tɪv/",
+      "pos": "adj",
+      "category": "Campus & Academic",
+      "bn": "গঠনমূলক, উন্নতিতে সহায়ক",
+      "bnKeywords": "gothonmulok bhalo poramorsho",
+      "synonyms": ["helpful", "productive", "actionable", "supportive"],
+      "antonyms": ["destructive", "harsh", "unhelpful"],
+      "collocations": ["constructive feedback", "constructive discussion", "constructive approach"],
+      "examples": [
+        { "en": "Constructive feedback points to what can improve without attacking the person.", "bn": "গঠনমূলক ফিডব্যাক ব্যক্তিকে আক্রমণ না করে কাজের কোন জায়গা উন্নত করা যায় তা দেখায়।" },
+        { "en": "We had a constructive debate about whether to survey two hundred or five hundred shops.", "bn": "দুইশ নাকি পাঁচশ দোকানে সার্ভে করব, তা নিয়ে আমাদের গঠনমূলক আলোচনা হয়েছে।" }
+      ],
+      "banglishTip": "Use 'constructive feedback' instead of 'positive/negative criticism'."
+    },
+    {
+      "id": "dict-010",
+      "en": "credible",
+      "phonetic": "/ˈkred.ə.bəl/",
+      "pos": "adj",
+      "category": "Jobs & Interviews",
+      "bn": "বিশ্বাসযোগ্য, নির্ভরযোগ্য ও মানসম্মত",
+      "bnKeywords": "bishwashjoggo nirbhorjoggo",
+      "synonyms": ["trustworthy", "believable", "reliable", "authoritative"],
+      "antonyms": ["unconvincing", "dubious", "unreliable"],
+      "collocations": ["credible source", "sound credible", "credible evidence"],
+      "examples": [
+        { "en": "Backing up your claim with one real metric makes your answer immediately credible.", "bn": "একটি বাস্তব সংখ্যা বা তথ্য দিয়ে বক্তব্য সমর্থন করলে উত্তরটি সাথে সাথেই বিশ্বাসযোগ্য হয়ে ওঠে।" },
+        { "en": "Always check whether an online headline comes from a credible source.", "bn": "অনলাইনে কোনো শিরোনাম বিশ্বাসযোগ্য উৎস থেকে এসেছে কি না তা সবসময় যাচাই করুন।" }
+      ],
+      "banglishTip": "Avoid confusing 'credible' (believable) with 'creditable' (deserving praise)."
+    },
+    {
+      "id": "dict-011",
+      "en": "decline",
+      "phonetic": "/dɪˈklaɪn/",
+      "pos": "verb / noun",
+      "category": "IELTS & Writing",
+      "bn": "ভদ্রভাবে প্রত্যাখ্যান করা; অথবা সংখ্যা/মান কমে যাওয়া",
+      "bnKeywords": "mana kora kome jawa hras pawa",
+      "synonyms": ["drop", "decrease", "dip", "turn down"],
+      "antonyms": ["surge", "rise", "accept"],
+      "collocations": ["politely decline", "sharp decline", "steady decline"],
+      "examples": [
+        { "en": "Cash usage declined steadily as mobile wallets expanded into district towns.", "bn": "জেলা শহরগুলোতে মোবাইল ওয়ালেট ছড়িয়ে পড়ার সাথে সাথে নগদ লেনদেন ক্রমাগত কমেছে।" },
+        { "en": "I had to politely decline the side project so I could protect my thesis deadline.", "bn": "থিসিসের ডেডলাইন ঠিক রাখতে আমাকে ভদ্রভাবে বাড়তি প্রজেক্টটি ফিরিয়ে দিতে হয়েছিল।" }
+      ],
+      "banglishTip": "Works both for IELTS Task 1 data trends AND polite refusals."
+    },
+    {
+      "id": "dict-012",
+      "en": "delegate",
+      "phonetic": "/ˈdel.ɪ.ɡeɪt/",
+      "pos": "verb",
+      "category": "Office & Executive",
+      "bn": "অন্যের ওপর কাজের দায়িত্ব ভাগ করে দেওয়া",
+      "bnKeywords": "dayitto bhag kore dewa",
+      "synonyms": ["assign", "hand over", "entrust", "allocate"],
+      "antonyms": ["hoard", "micromanage", "monopolize"],
+      "collocations": ["delegate tasks", "delegate authority", "learn to delegate"],
+      "examples": [
+        { "en": "A strong team lead knows how to delegate routine updates so everyone grows.", "bn": "একজন দক্ষ টিম লিড জানেন কীভাবে নিয়মিত কাজগুলো ভাগ করে দিলে সবার দক্ষতা বাড়ে।" },
+        { "en": "We delegated slide formatting to Nafis while I finalized the survey tables.", "bn": "আমি সার্ভের টেবিলগুলো চূড়ান্ত করার সময় স্লাইড সাজানোর দায়িত্ব নাফিসকে দিয়েছিলাম।" }
+      ],
+      "banglishTip": "Common leadership verb in interviews."
+    },
+    {
+      "id": "dict-013",
+      "en": "discrepancy",
+      "phonetic": "/dɪˈskrep.ən.si/",
+      "pos": "noun",
+      "category": "Office & Executive",
+      "bn": "দুটি তথ্যের বা হিসাবের মধ্যে অমিল বা গরমিল",
+      "bnKeywords": "omil gormil bhul hisab",
+      "synonyms": ["mismatch", "gap", "inconsistency", "variance"],
+      "antonyms": ["consistency", "match", "alignment"],
+      "collocations": ["spot a discrepancy", "data discrepancy", "resolve a discrepancy"],
+      "examples": [
+        { "en": "We spotted a small discrepancy between the offer letter and our verbal agreement.", "bn": "অফার লেটার এবং আমাদের মৌখিক আলোচনার মধ্যে একটি ছোট অমিল চোখে পড়েছে।" },
+        { "en": "We audited the past seven days to resolve the reporting discrepancy.", "bn": "রিপোর্টের গরমিল দূর করতে আমরা গত সাত দিনের হিসাব যাচাই করেছি।" }
+      ],
+      "banglishTip": "Much more professional than saying 'mistake' or 'cheating' when spotting a contract typo."
+    },
+    {
+      "id": "dict-014",
+      "en": "diplomatic",
+      "phonetic": "/ˌdɪp.ləˈmæt.ɪk/",
+      "pos": "adj",
+      "category": "Office & Executive",
+      "bn": "কৌশলী, ভদ্র ও সম্পর্ক নষ্ট না করে কঠিন কথা বলার ক্ষমতা",
+      "bnKeywords": "kousholi bhodro shomporko rokkha",
+      "synonyms": ["tactful", "measured", "polite", "gracious"],
+      "antonyms": ["blunt", "abrasive", "rude"],
+      "collocations": ["diplomatic pushback", "diplomatic tone", "handle diplomatically"],
+      "examples": [
+        { "en": "She gave a diplomatic refusal that protected both the timeline and the client relationship.", "bn": "সে এমনভাবে কৌশলী না বলেছে যে সময়সীমা ও ক্লায়েন্টের সম্পর্ক—দুটোই অক্ষুণ্ণ ছিল।" },
+        { "en": "Being diplomatic doesn't mean hiding bad news—it means framing it calmly.", "bn": "কৌশলী হওয়া মানে খারাপ খবর লুকানো নয়, বরং তা শান্তভাবে উপস্থাপন করা।" }
+      ],
+      "banglishTip": "Key workplace skill for pushback without sounding rude."
+    },
+    {
+      "id": "dict-015",
+      "en": "disregard",
+      "phonetic": "/ˌdɪs.rɪˈɡɑːrd/",
+      "pos": "verb",
+      "category": "Office & Executive",
+      "bn": "বাদ দেওয়া, গ্রাহ্য না করা (যেমন আগের ভুল ফাইল)",
+      "bnKeywords": "bad dewa agerta na dhora",
+      "synonyms": ["ignore", "skip", "set aside", "overlook"],
+      "antonyms": ["follow", "heed", "apply"],
+      "collocations": ["please disregard", "disregard the earlier email", "disregard yesterday's draft"],
+      "examples": [
+        { "en": "Here is the finalized sheet—please disregard the earlier file I sent by mistake.", "bn": "এই হলো চূড়ান্ত শিট—ভুল করে আগে পাঠানো ফাইলটি অনুগ্রহ করে বাদ দিন।" },
+        { "en": "Kindly disregard my previous message; the meeting link has been updated.", "bn": "আমার আগের মেসেজটি বাদ দিন; মিটিংয়ের লিংক আপডেট করা হয়েছে।" }
+      ],
+      "banglishTip": "Essential phrase when correcting an email attachment."
+    },
+    {
+      "id": "dict-016",
+      "en": "elaborate",
+      "phonetic": "/ɪˈlæb.ə.reɪt/",
+      "pos": "verb / adj",
+      "category": "Campus & Academic",
+      "bn": "বিস্তারিতভাবে ব্যাখ্যা করা",
+      "bnKeywords": "bistarito byakkha kora",
+      "synonyms": ["expand on", "explain further", "unpack", "detail"],
+      "antonyms": ["summarize", "condense", "skip"],
+      "collocations": ["could you elaborate", "elaborate on that point", "briefly elaborate"],
+      "examples": [
+        { "en": "Could you elaborate on how you cleaned the forty-thousand-row dataset?", "bn": "চল্লিশ হাজার সারির ডেটা কীভাবে পরিষ্কার করেছেন তা কি একটু বিস্তারিত বলবেন?" },
+        { "en": "Let me elaborate with one quick example from last semester's fieldwork.", "bn": "গত সেমিস্টারের ফিল্ডওয়ার্ক থেকে একটি ছোট উদাহরণ দিয়ে বিষয়টি বিস্তারিত বলি।" }
+      ],
+      "banglishTip": "Never say 'elaborate it broadly'—'elaborate' already means in detail!"
+    },
+    {
+      "id": "dict-017",
+      "en": "empathy",
+      "phonetic": "/ˈem.pə.θi/",
+      "pos": "noun",
+      "category": "Daily Life",
+      "bn": "সহমর্মিতা, অন্যের জায়গায় নিজেকে বসিয়ে অনুভব করার ক্ষমতা",
+      "bnKeywords": "shohomormita onubhuti bujha",
+      "synonyms": ["understanding", "compassion", "sensitivity", "care"],
+      "antonyms": ["indifference", "apathy", "coldness"],
+      "collocations": ["user empathy", "show empathy", "empathy and patience"],
+      "examples": [
+        { "en": "Good product design starts with empathy for users on slow mobile networks.", "bn": "ভালো প্রোডাক্ট ডিজাইন শুরু হয় ধীর গতির মোবাইল নেটওয়ার্ক ব্যবহারকারীদের প্রতি সহমর্মিতা থেকে।" },
+        { "en": "Real mentorship relies on empathy and lived experience.", "bn": "প্রকৃত মেন্টরশিপ নির্ভর করে সহমর্মিতা এবং বাস্তব অভিজ্ঞতার ওপর।" }
+      ],
+      "banglishTip": "Different from 'sympathy' (feeling sorry for someone); 'empathy' means understanding their perspective."
+    },
+    {
+      "id": "dict-018",
+      "en": "emphasize",
+      "phonetic": "/ˈem.fə.saɪz/",
+      "pos": "verb",
+      "category": "IELTS & Writing",
+      "bn": "কোনো বিষয়ের ওপর বিশেষ গুরুত্ব বা জোর দেওয়া",
+      "bnKeywords": "gurutwo dewa jor dewa",
+      "synonyms": ["highlight", "stress", "underscore", "spotlight"],
+      "antonyms": ["downplay", "minimize", "ignore"],
+      "collocations": ["emphasize the need", "worth emphasizing", "strongly emphasize"],
+      "examples": [
+        { "en": "I want to emphasize that reliable testing matters more than rushing a launch.", "bn": "আমি জোর দিয়ে বলতে চাই যে তাড়াহুড়ো করে লঞ্চ করার চেয়ে নির্ভরযোগ্য টেস্টিং বেশি জরুরি।" },
+        { "en": "The report emphasizes how urban transit cuts daily commute times.", "bn": "রিপোর্টটিতে শহরের গণপরিবহন কীভাবে যাতায়াতের সময় কমায় তার ওপর গুরুত্ব দেওয়া হয়েছে।" }
+      ],
+      "banglishTip": "Never say 'emphasize on'—say 'emphasize [something]' directly without 'on'."
+    },
+    {
+      "id": "dict-019",
+      "en": "feasible",
+      "phonetic": "/ˈfiː.zə.bəl/",
+      "pos": "adj",
+      "category": "Office & Executive",
+      "bn": "বাস্তবসম্মত, করা সম্ভব এমন",
+      "bnKeywords": "bastobshommoto shombhob",
+      "synonyms": ["achievable", "practical", "viable", "doable"],
+      "antonyms": ["unrealistic", "impossible", "impractical"],
+      "collocations": ["technically feasible", "economically feasible", "most feasible option"],
+      "examples": [
+        { "en": "Shipping all five modules by Monday isn't feasible, though two core fixes are.", "bn": "সোমবারের মধ্যে পাঁচটি মডিউল দেওয়া বাস্তবসম্মত নয়, তবে দুটি মূল ফিক্স দেওয়া সম্ভব।" },
+        { "en": "Let's check whether a WhatsApp bot is feasible for small neighborhood pharmacies.", "bn": "ছোট ফার্মেসিগুলোর জন্য হোয়াটসঅ্যাপ বট তৈরি করা কতটা কার্যকর হবে তা যাচাই করি।" }
+      ],
+      "banglishTip": "Much sharper than saying 'possible / not possible'."
+    },
+    {
+      "id": "dict-020",
+      "en": "fluctuate",
+      "phonetic": "/ˈflʌk.tʃu.eɪt/",
+      "pos": "verb",
+      "category": "IELTS & Writing",
+      "bn": "ওঠানামা করা, অস্থিরভাবে পরিবর্তিত হওয়া",
+      "bnKeywords": "othanama kora komabeshi howa",
+      "synonyms": ["vary", "oscillate", "shift", "swing"],
+      "antonyms": ["stabilize", "plateau", "remain steady"],
+      "collocations": ["fluctuate wildly", "fluctuate between", "seasonal fluctuations"],
+      "examples": [
+        { "en": "Vegetable prices fluctuated sharply between March and August due to monsoon floods.", "bn": "বর্ষার বন্যার কারণে মার্চ থেকে আগস্টের মধ্যে সবজির দাম বেশ ওঠানামা করেছে।" },
+        { "en": "Internet speeds tend to fluctuate during peak evening hours.", "bn": "সন্ধ্যার ব্যস্ত সময়ে ইন্টারনেটের গতি কিছুটা ওঠানামা করে।" }
+      ],
+      "banglishTip": "Classic IELTS Writing Task 1 verb."
+    },
+    {
+      "id": "dict-021",
+      "en": "hesitate",
+      "phonetic": "/ˈhez.ɪ.teɪt/",
+      "pos": "verb",
+      "category": "Daily Life",
+      "bn": "দ্বিধা করা, ইতস্তত করা",
+      "bnKeywords": "didha kora itostoto kora",
+      "synonyms": ["pause", "waver", "hold back", "be reluctant"],
+      "antonyms": ["act promptly", "proceed", "commit"],
+      "collocations": ["don't hesitate to", "hesitate to ask", "without hesitation"],
+      "examples": [
+        { "en": "Feel free to reach out if anything looks unclear—never hesitate to ask early.", "bn": "কিছু অস্পষ্ট মনে হলে নির্দ্বিধায় জানাবেন—শুরুতেই জিজ্ঞেস করতে দ্বিধা করবেন না।" },
+        { "en": "Many freshers hesitate to ask questions because they worry about looking weak.", "bn": "দুর্বল মনে হওয়ার ভয়ে অনেক নবীন প্রশ্ন করতে দ্বিধা করেন।" }
+      ],
+      "banglishTip": "Prefer 'Feel free to reach out' over stiff 'Please do not hesitate to contact me'."
+    },
+    {
+      "id": "dict-022",
+      "en": "implement",
+      "phonetic": "/ˈɪm.plɪ.ment/",
+      "pos": "verb",
+      "category": "Office & Executive",
+      "bn": "বাস্তবায়ন করা, কার্যকর করা",
+      "bnKeywords": "bastobayon kora chalu kora",
+      "synonyms": ["execute", "put in place", "roll out", "apply"],
+      "antonyms": ["abandon", "cancel", "neglect"],
+      "collocations": ["implement a policy", "implement a fix", "easy to implement"],
+      "examples": [
+        { "en": "We implemented a fuzzy-matching cleanup step that cut duplicate entries by eighty percent.", "bn": "আমরা একটি ফাজি-ম্যাচিং ধাপ চালু করেছি যা ডুপ্লিকেট এন্ট্রি আশি শতাংশ কমিয়েছে।" },
+        { "en": "Good ideas only create value once a team implements them consistently.", "bn": "ভালো ধারণা তখনই কাজে আসে যখন দল তা নিয়মিত বাস্তবায়ন করে।" }
+      ],
+      "banglishTip": "Great action verb for CVs and project pitches."
+    },
+    {
+      "id": "dict-023",
+      "en": "initiative",
+      "phonetic": "/ɪˈnɪʃ.ə.tɪv/",
+      "pos": "noun",
+      "category": "Jobs & Interviews",
+      "bn": "নিজে থেকে উদ্যোগ নেওয়ার ক্ষমতা; নতুন পদক্ষেপ",
+      "bnKeywords": "udyog nije theke kora",
+      "synonyms": ["proactiveness", "drive", "enterprise", "project"],
+      "antonyms": ["passivity", "inaction", "laziness"],
+      "collocations": ["take initiative", "show initiative", "student-led initiative"],
+      "examples": [
+        { "en": "Building two practice dashboards before applying shows genuine initiative.", "bn": "আবেদনের আগেই দুটি অনুশীলন ড্যাশবোর্ড বানিয়ে ফেলা আপনার স্বতঃস্ফূর্ত উদ্যোগের প্রমাণ দেয়।" },
+        { "en": "She took the initiative to document our onboarding steps for new interns.", "bn": "নতুন ইন্টার্নদের সুবিধার্থে সে নিজ উদ্যোগে অনবোর্ডিংয়ের ধাপগুলো লিখে রেখেছিল।" }
+      ],
+      "banglishTip": "Saying 'I took initiative to...' sounds far stronger than 'I am hardworking'."
+    },
+    {
+      "id": "dict-024",
+      "en": "insight",
+      "phonetic": "/ˈɪn.saɪt/",
+      "pos": "noun",
+      "category": "Campus & Academic",
+      "bn": "গভীর উপলব্ধি, তথ্য থেকে পাওয়া মূল ধারণা",
+      "bnKeywords": "gobhir dharona mul kotha",
+      "synonyms": ["observation", "finding", "takeaway", "perspective"],
+      "antonyms": ["blind spot", "ignorance", "misunderstanding"],
+      "collocations": ["key insight", "user insight", "valuable insight"],
+      "examples": [
+        { "en": "The main insight from our interviews was that shopkeepers rarely check email.", "bn": "আমাদের সাক্ষাৎকার থেকে পাওয়া মূল উপলব্ধি হলো দোকানদাররা খুব কমই ইমেইল দেখেন।" },
+        { "en": "Thank you for sharing those sharp insights on the Q3 retention curve.", "bn": "Q3 রিটেনশন কার্ভ নিয়ে সূক্ষ্ম পর্যবেক্ষণগুলো শেয়ার করার জন্য ধন্যবাদ।" }
+      ],
+      "banglishTip": "Use 'insight' instead of 'deep knowledge' in analytics and UX."
+    },
+    {
+      "id": "dict-025",
+      "en": "mitigate",
+      "phonetic": "/ˈmɪt.ɪ.ɡeɪt/",
+      "pos": "verb",
+      "category": "IELTS & Writing",
+      "bn": "ক্ষতি বা ঝুঁকির তীব্রতা কমানো বা প্রশমিত করা",
+      "bnKeywords": "khoti komano jhuki komano",
+      "synonyms": ["reduce", "lessen", "ease", "cushion"],
+      "antonyms": ["worsen", "aggravate", "intensify"],
+      "collocations": ["mitigate risk", "mitigate flood damage", "mitigate the impact"],
+      "examples": [
+        { "en": "Investing in flood-resilient drainage mitigates monsoon damage across low-lying wards.", "bn": "বন্যাসহিষ্ণু ড্রেনেজ ব্যবস্থায় বিনিয়োগ নিচু এলাকাগুলোতে বর্ষার ক্ষতি কমিয়ে দেয়।" },
+        { "en": "Sharing a quick draft on day one mitigates the risk of building the wrong slide deck.", "bn": "প্রথম দিনেই একটি খসড়া শেয়ার করলে ভুল পথে কাজ করার ঝুঁকি কমে।" }
+      ],
+      "banglishTip": "High-band academic and risk-management verb."
+    },
+    {
+      "id": "dict-026",
+      "en": "nuanced",
+      "phonetic": "/ˈnjuː.ɑːnst/",
+      "pos": "adj",
+      "category": "IELTS & Writing",
+      "bn": "সূক্ষ্ম ও ভারসাম্যপূর্ণ (একপাক্ষিক নয়)",
+      "bnKeywords": "shukkho bharshammopurno",
+      "synonyms": ["balanced", "subtle", "thoughtful", "refined"],
+      "antonyms": ["simplistic", "one-sided", "black-and-white"],
+      "collocations": ["nuanced view", "nuanced argument", "nuanced approach"],
+      "examples": [
+        { "en": "A nuanced essay acknowledges the benefits of automation while noting transition costs.", "bn": "একটি ভারসাম্যপূর্ণ প্রবন্ধ অটোমেশনের সুবিধার পাশাপাশি রূপান্তরকালীন খরচও স্বীকার করে।" },
+        { "en": "His answer was nuanced—neither blindly optimistic nor overly negative.", "bn": "তার উত্তরটি ছিল ভারসাম্যপূর্ণ—না অন্ধভাবে আশাবাদী, না অতিরিক্ত নেতিবাচক।" }
+      ],
+      "banglishTip": "The secret to Band 8+ in IELTS Speaking Part 3 and Writing Task 2."
+    },
+    {
+      "id": "dict-027",
+      "en": "overwhelm",
+      "phonetic": "/ˌoʊ.vərˈwelm/",
+      "pos": "verb",
+      "category": "Daily Life",
+      "bn": "অতিরিক্ত চাপ বা কাজের ভারে দিশেহারা করে ফেলা",
+      "bnKeywords": "chap bhar dishehara howa",
+      "synonyms": ["swamp", "overload", "bury", "inundate"],
+      "antonyms": ["reassure", "calm", "simplify"],
+      "collocations": ["feel overwhelmed", "overwhelmed with work", "overwhelming majority"],
+      "examples": [
+        { "en": "Don't overwhelm reviewers with an eight-file Google Drive folder—send one clear link.", "bn": "আটটি ফাইলের গুগল ড্রাইভ ফোল্ডার দিয়ে রিভিউয়ারকে চাপে ফেলবেন না—একটি স্পষ্ট লিংক পাঠান।" },
+        { "en": "Breaking a huge syllabus into twenty-minute sprints keeps you from feeling overwhelmed.", "bn": "বড় সিলেবাসকে বিশ মিনিটের ছোট অংশে ভাগ করলে মানসিক চাপ লাগে না।" }
+      ],
+      "banglishTip": "Say 'feeling overwhelmed' instead of 'too much tension is happening'."
+    },
+    {
+      "id": "dict-028",
+      "en": "paraphrase",
+      "phonetic": "/ˈpær.ə.freɪz/",
+      "pos": "verb / noun",
+      "category": "IELTS & Writing",
+      "bn": "মূল অর্থ ঠিক রেখে নিজের ভাষায় নতুন করে লেখা বা বলা",
+      "bnKeywords": "nijer bhashay lekha ortho thik rekhe",
+      "synonyms": ["reword", "rephrase", "restate", "put in your own words"],
+      "antonyms": ["quote verbatim", "copy word-for-word"],
+      "collocations": ["paraphrase accurately", "paraphrase the prompt", "clean paraphrase"],
+      "examples": [
+        { "en": "Paraphrasing her feedback confirmed I understood the changes before editing.", "bn": "তার পরামর্শ নিজের ভাষায় যাচাই করে নেওয়ায় এডিট করার আগেই সব পরিষ্কার হয়ে গিয়েছিল।" },
+        { "en": "In IELTS Writing, restructure the grammar instead of swapping random thesaurus words.", "bn": "আইইএলটিএস রাইটিংয়ে এলোমেলো প্রতিশব্দ না বসিয়ে বাক্যের কাঠামো নিজের ভাষায় সাজান।" }
+      ],
+      "banglishTip": "Paraphrasing someone's request back to them is a top communication habit."
+    },
+    {
+      "id": "dict-029",
+      "en": "perspective",
+      "phonetic": "/pərˈspek.tɪv/",
+      "pos": "noun",
+      "category": "Campus & Academic",
+      "bn": "দৃষ্টিভঙ্গি, কোনো বিষয় দেখার কোণ",
+      "bnKeywords": "dristibhongi motamot",
+      "synonyms": ["viewpoint", "angle", "standpoint", "lens"],
+      "antonyms": ["narrow-mindedness", "bias"],
+      "collocations": ["from my perspective", "fresh perspective", "keep in perspective"],
+      "examples": [
+        { "en": "Cross-disciplinary teams succeed because engineers and economists bring different perspectives.", "bn": "বহুমুখী দল সফল হয় কারণ প্রকৌশলী ও অর্থনীতিবিদরা ভিন্ন ভিন্ন দৃষ্টিভঙ্গি নিয়ে আসেন।" },
+        { "en": "From a customer's perspective, a faster checkout matters more than extra animations.", "bn": "গ্রাহকের দৃষ্টিভঙ্গি থেকে বাড়তি অ্যানিমেশনের চেয়ে দ্রুত চেকআউট বেশি জরুরি।" }
+      ],
+      "banglishTip": "More polished than 'from my side'."
+    },
+    {
+      "id": "dict-030",
+      "en": "plateau",
+      "phonetic": "/plæˈtoʊ/",
+      "pos": "verb / noun",
+      "category": "IELTS & Writing",
+      "bn": "বাড়তে বাড়তে এক জায়গায় স্থির হয়ে যাওয়া",
+      "bnKeywords": "sthir howa ek jaygay thama",
+      "synonyms": ["level off", "stabilize", "flatten out"],
+      "antonyms": ["surge", "plummet", "fluctuate"],
+      "collocations": ["hit a plateau", "plateau at", "gradually plateau"],
+      "examples": [
+        { "en": "After climbing sharply for three years, mobile sign-ups plateaued at four million.", "bn": "তিন বছর দ্রুত বাড়ার পর মোবাইল সাইন-আপ চার মিলিয়নে এসে স্থির হলো।" },
+        { "en": "If your typing speed hits a plateau, slow down for accuracy first and speed will climb again.", "bn": "টাইপিংয়ের গতি এক জায়গায় আটকে গেলে আগে নির্ভুলতার জন্য গতি কমান, তারপর গতি আবার বাড়বে।" }
+      ],
+      "banglishTip": "Pronounced 'pla-TOH'."
+    },
+    {
+      "id": "dict-031",
+      "en": "prioritize",
+      "phonetic": "/praɪˈɔːr.ɪ.taɪz/",
+      "pos": "verb",
+      "category": "Office & Executive",
+      "bn": "গুরুত্ব অনুযায়ী কাজের ক্রম ঠিক করা",
+      "bnKeywords": "gurutwo onujayi age pore kora",
+      "synonyms": ["rank", "put first", "focus on", "sequence"],
+      "antonyms": ["neglect", "postpone", "mix up"],
+      "collocations": ["prioritize ruthlessly", "help me prioritize", "prioritize quality"],
+      "examples": [
+        { "en": "Could you help me prioritize—should I finish the survey or start the training deck first?", "bn": "অগ্রাধিকার ঠিক করতে সাহায্য করবেন—আমি কি আগে সার্ভে শেষ করব নাকি ট্রেনিং ডেক শুরু করব?" },
+        { "en": "We prioritized mobile checkout fixes over dark mode for this week's sprint.", "bn": "এই সপ্তাহের স্প্রিন্টে আমরা ডার্ক মোডের আগে মোবাইল চেকআউট ঠিক করাকে অগ্রাধিকার দিয়েছি।" }
+      ],
+      "banglishTip": "Turns a flat 'I am busy' into collaborative leadership."
+    },
+    {
+      "id": "dict-032",
+      "en": "proactive",
+      "phonetic": "/ˌproʊˈæk.tɪv/",
+      "pos": "adj",
+      "category": "Jobs & Interviews",
+      "bn": "সমস্যা হওয়ার আগেই নিজ থেকে ব্যবস্থা নেওয়া",
+      "bnKeywords": "agebhage udyog newa",
+      "synonyms": ["forward-looking", "self-starting", "preventive", "hands-on"],
+      "antonyms": ["reactive", "passive", "laid-back"],
+      "collocations": ["be proactive", "proactive update", "proactive approach"],
+      "examples": [
+        { "en": "Sending a proactive heads-up two days before a delay builds massive trust with managers.", "bn": "দেরি হওয়ার দুই দিন আগেই নিজ থেকে জানিয়ে রাখলে ম্যানেজারের আস্থা বহুগুণ বাড়ে।" },
+        { "en": "Startups look for proactive freshers who spot broken links before being asked.", "bn": "স্টার্টআপগুলো এমন উদ্যোগী নবীন খোঁজে যারা বলার আগেই ছোট ভুলগুলো ধরতে পারে।" }
+      ],
+      "banglishTip": "Opposite of waiting until a deadline breaks."
+    },
+    {
+      "id": "dict-033",
+      "en": "quantify",
+      "phonetic": "/ˈkwɒn.tɪ.faɪ/",
+      "pos": "verb",
+      "category": "Jobs & Interviews",
+      "bn": "সংখ্যায় বা পরিমাপে প্রকাশ করা",
+      "bnKeywords": "shongkhay prokash kora porimap kora",
+      "synonyms": ["measure", "calculate", "put a number on", "gauge"],
+      "antonyms": ["guess", "generalize"],
+      "collocations": ["quantify impact", "quantify results", "hard to quantify"],
+      "examples": [
+        { "en": "Try to quantify your internship impact—for example, 'cut manual entry time by 3 hours a week'.", "bn": "ইন্টার্নশিপের সাফল্য সংখ্যায় প্রকাশ করুন—যেমন, 'সপ্তাহে ৩ ঘণ্টা ম্যানুয়াল কাজ কমিয়েছি'।" },
+        { "en": "Even in club events, you can quantify turnout, sponsors secured, or budget saved.", "bn": "ক্লাবের ইভেন্টেও উপস্থিতি, স্পনসর সংখ্যা বা সাশ্রয় করা বাজেট দিয়ে ফলাফল দেখানো যায়।" }
+      ],
+      "banglishTip": "Numbers turn ordinary CV bullets into standout achievements."
+    },
+    {
+      "id": "dict-034",
+      "en": "resilient",
+      "phonetic": "/rɪˈzɪl.i.ənt/",
+      "pos": "adj",
+      "category": "IELTS & Writing",
+      "bn": "চাপ বা ধাক্কা সামলে দ্রুত ঘুরে দাঁড়াতে সক্ষম, সহনশীল",
+      "bnKeywords": "dhakka shamle ghure darano",
+      "synonyms": ["tough", "adaptable", "durable", "buoyant"],
+      "antonyms": ["fragile", "brittle", "vulnerable"],
+      "collocations": ["flood-resilient", "resilient mindset", "resilient infrastructure"],
+      "examples": [
+        { "en": "Flood-resilient roads cost slightly more upfront yet save crores in monsoon repairs.", "bn": "বন্যাসহিষ্ণু রাস্তা বানাতে শুরুতে সামান্য বেশি খরচ হলেও বর্ষার মেরামতে কোটি টাকা সাশ্রয় হয়।" },
+        { "en": "Bouncing back from a tough second semester showed how resilient she really was.", "bn": "কঠিন দ্বিতীয় সেমিস্টার কাটিয়ে ঘুরে দাঁড়ানো তার দৃঢ় মানসিকতার পরিচয় দেয়।" }
+      ],
+      "banglishTip": "Strong word for both climate/IELTS essays and personal interview stories."
+    },
+    {
+      "id": "dict-035",
+      "en": "retainer",
+      "phonetic": "/rɪˈteɪ.nər/",
+      "pos": "noun",
+      "category": "Office & Executive",
+      "bn": "নিয়মিত মাসিক বা চুক্তিভিত্তিক সেবার ফি",
+      "bnKeywords": "mashik chukti fee",
+      "synonyms": ["monthly fee", "ongoing contract", "service fee"],
+      "antonyms": ["one-off payment", "hourly rate"],
+      "collocations": ["monthly retainer", "core retainer", "retainer agreement"],
+      "examples": [
+        { "en": "Rather than discounting our monthly retainer, we included an extra onboarding workshop.", "bn": "মাসিক রিটেইনার ফি না কমিয়ে আমরা প্রথম মাসে একটি বাড়তি অনবোর্ডিং ওয়ার্কশপ যুক্ত করেছি।" },
+        { "en": "Moving two freelance clients onto retainers stabilized my income during final exams.", "bn": "ফাইনাল পরীক্ষার সময় দুজন ক্লায়েন্টকে মাসিক রিটেইনারে আনা আমার আয় স্থিতিশীল করেছিল।" }
+      ],
+      "banglishTip": "Essential vocabulary for Bangladeshi agencies and freelancers."
+    },
+    {
+      "id": "dict-036",
+      "en": "scalable",
+      "phonetic": "/ˈskeɪ.lə.bəl/",
+      "pos": "adj",
+      "category": "Office & Executive",
+      "bn": "ব্যবহারকারী বা চাহিদা বাড়লেও সহজে বড় করা যায় এমন",
+      "bnKeywords": "boro kora jay emon",
+      "synonyms": ["expandable", "adaptable", "sustainable", "growth-ready"],
+      "antonyms": ["rigid", "fragile", "bottlenecked"],
+      "collocations": ["scalable process", "scalable architecture", "not scalable"],
+      "examples": [
+        { "en": "Manually texting fifty customers works at first, though it isn't scalable once orders hit five hundred.", "bn": "শুরুতে ৫০ জনকে হাতে মেসেজ পাঠানো চললেও ৫০০ অর্ডার এলে তা আর চালিয়ে নেওয়া সম্ভব নয়।" },
+        { "en": "We built a lightweight template so organizers could reuse it as a scalable campus guide.", "bn": "আমরা একটি হালকা টেমপ্লেট বানিয়েছি যেন আয়োজকরা পরের বারও সহজে এটি ব্যবহার করতে পারেন।" }
+      ],
+      "banglishTip": "Common product and operations term."
+    },
+    {
+      "id": "dict-037",
+      "en": "scope",
+      "phonetic": "/skoʊp/",
+      "pos": "noun / verb",
+      "category": "Office & Executive",
+      "bn": "প্রজেক্টের কাজের নির্দিষ্ট সীমা বা পরিধি",
+      "bnKeywords": "kajer shima poridhi",
+      "synonyms": ["boundary", "range", "deliverables", "remit"],
+      "antonyms": ["unlimited", "unbounded"],
+      "collocations": ["out of scope", "scope creep", "lock the scope"],
+      "examples": [
+        { "en": "Any requests after design freeze will be scoped as phase two with a fresh timeline.", "bn": "ডিজাইন চূড়ান্ত হওয়ার পরের যেকোনো বাড়তি কাজ নতুন সময়সীমাসহ দ্বিতীয় ধাপে ধরা হবে।" },
+        { "en": "Narrowing the survey scope to three Dhaka wards kept our timeline realistic.", "bn": "সার্ভের পরিধি ঢাকার তিনটি ওয়ার্ডে সীমাবদ্ধ রাখায় আমাদের সময়সীমা বাস্তবসম্মত ছিল।" }
+      ],
+      "banglishTip": "Protects freelancers and teams from unpaid extra work ('scope creep')."
+    },
+    {
+      "id": "dict-038",
+      "en": "streamline",
+      "phonetic": "/ˈstriːm.laɪn/",
+      "pos": "verb",
+      "category": "Office & Executive",
+      "bn": "জটিলতা কমিয়ে কাজকে সহজ ও দ্রুততর করা",
+      "bnKeywords": "shohoj o druto kora",
+      "synonyms": ["simplify", "speed up", "optimize", "trim"],
+      "antonyms": ["complicate", "slow down", "bloat"],
+      "collocations": ["streamline workflow", "streamline onboarding", "streamline reporting"],
+      "examples": [
+        { "en": "Automating our daily stock sheet streamlined morning handoffs by forty minutes.", "bn": "দৈনিক স্টক শিট স্বয়ংক্রিয় করা সকালের হ্যান্ডঅফ চল্লিশ মিনিট কমিয়ে সহজ করেছে।" },
+        { "en": "We streamlined the signup form from nine fields down to three.", "bn": "আমরা সাইন-আপ ফর্মটি নয়টি ঘর থেকে কমিয়ে তিনটিতে এনে সহজ করেছি।" }
+      ],
+      "banglishTip": "One of the strongest resume verbs for operations and engineering."
+    },
+    {
+      "id": "dict-039",
+      "en": "substantially",
+      "phonetic": "/səbˈstæn.ʃəl.i/",
+      "pos": "adv",
+      "category": "IELTS & Writing",
+      "bn": "উল্লেখযোগ্য পরিমাণে, বেশ বড় আকারে",
+      "bnKeywords": "ullekhjoggo porimane onek",
+      "synonyms": ["significantly", "markedly", "considerably", "notably"],
+      "antonyms": ["slightly", "marginally", "barely"],
+      "collocations": ["decline substantially", "differ substantially", "substantially higher"],
+      "examples": [
+        { "en": "Natural gas's share declined substantially between 2015 and 2025.", "bn": "২০১৫ থেকে ২০২৫ সালের মধ্যে প্রাকৃতিক গ্যাসের অংশ উল্লেখযোগ্যভাবে কমেছে।" },
+        { "en": "Practicing ten minutes aloud every morning improves speaking fluency substantially.", "bn": "প্রতিদিন সকালে দশ মিনিট জোরে অনুশীলন করলে বলার সাবলীলতা উল্লেখযোগ্যভাবে বাড়ে।" }
+      ],
+      "banglishTip": "Cleaner academic upgrade for 'very much'."
+    },
+    {
+      "id": "dict-040",
+      "en": "sustainable",
+      "phonetic": "/səˈsteɪ.nə.bəl/",
+      "pos": "adj",
+      "category": "IELTS & Writing",
+      "bn": "টেকসই, দীর্ঘমেয়াদে পরিবেশ বা সামর্থ্যের ক্ষতি না করে চালিয়ে যাওয়া যায় এমন",
+      "bnKeywords": "tekshoi dirghomeyadi",
+      "synonyms": ["lasting", "viable", "eco-friendly", "maintainable"],
+      "antonyms": ["short-lived", "unsustainable", "exhausting"],
+      "collocations": ["sustainable pace", "sustainable growth", "environmentally sustainable"],
+      "examples": [
+        { "en": "Thirty minutes a day is a sustainable habit; four hours a night usually burns you out.", "bn": "দিনে ত্রিশ মিনিট একটি টেকসই অভ্যাস; প্রতি রাতে চার ঘণ্টা পড়লে সাধারণত ক্লান্তি চলে আসে।" },
+        { "en": "Solar microgrids offer a sustainable alternative to diesel generators in coastal villages.", "bn": "উপকূলীয় গ্রামগুলোতে ডিজেল জেনারেটরের চেয়ে সোলার মাইক্রোগ্রিড একটি টেকসই বিকল্প।" }
+      ],
+      "banglishTip": "Useful both for green energy essays and healthy work habits."
+    },
+    {
+      "id": "dict-041",
+      "en": "tactful",
+      "phonetic": "/ˈtækt.fəl/",
+      "pos": "adj",
+      "category": "Daily Life",
+      "bn": "অন্যের অনুভূতিতে আঘাত না দিয়ে কৌশলী ও ভদ্রভাবে কথা বলা",
+      "bnKeywords": "bhodro kousholi kotha bola",
+      "synonyms": ["diplomatic", "considerate", "thoughtful", "polite"],
+      "antonyms": ["tactless", "blunt", "insensitive"],
+      "collocations": ["tactful reminder", "tactful way to say no", "be tactful"],
+      "examples": [
+        { "en": "Asking 'Is anything blocking you?' is a tactful way to nudge a late teammate.", "bn": "'কোনো সমস্যা হচ্ছে কি?'—দেরি করা সহকর্মীকে মনে করিয়ে দেওয়ার এটি একটি ভদ্র ও কৌশলী উপায়।" },
+        { "en": "A tactful answer keeps the room calm even during tough Q&A sessions.", "bn": "কঠিন প্রশ্নোত্তর পর্বেও ভদ্র ও কৌশলী উত্তর পরিবেশ শান্ত রাখে।" }
+      ],
+      "banglishTip": "Use 'tactful' instead of 'clever talking'."
+    },
+    {
+      "id": "dict-042",
+      "en": "tentative",
+      "phonetic": "/ˈten.tə.tɪv/",
+      "pos": "adj",
+      "category": "Office & Executive",
+      "bn": "প্রাথমিক বা অস্থায়ী (এখনো চূড়ান্ত নয়)",
+      "bnKeywords": "prathomik osthayi churantho noy",
+      "synonyms": ["provisional", "initial", "working", "unconfirmed"],
+      "antonyms": ["final", "confirmed", "locked"],
+      "collocations": ["tentative date", "tentative plan", "tentatively scheduled"],
+      "examples": [
+        { "en": "Let's put a tentative 3 PM slot on Thursday until the client confirms.", "bn": "ক্লায়েন্ট নিশ্চিত না করা পর্যন্ত চলো বৃহস্পতিবার বিকেল ৩টার একটি অস্থায়ী সময় ঠিক রাখি।" },
+        { "en": "Here is our tentative budget breakdown for the campus tech fest.", "bn": "ক্যাম্পাস টেক ফেস্টের জন্য আমাদের প্রাথমিক বাজেটের খসড়া এখানে দেওয়া হলো।" }
+      ],
+      "banglishTip": "Great word for scheduling when dates aren't 100% locked."
+    },
+    {
+      "id": "dict-043",
+      "en": "thorough",
+      "phonetic": "/ˈθɜːr.oʊ/",
+      "pos": "adj",
+      "category": "Campus & Academic",
+      "bn": "পুঙ্খানুপুঙ্খ, নিখুঁত ও কোনো কিছু বাদ না দিয়ে করা",
+      "bnKeywords": "punkhanupunkho nikhut purapuri",
+      "synonyms": ["careful", "detailed", "comprehensive", "meticulous"],
+      "antonyms": ["careless", "rushed", "superficial"],
+      "collocations": ["thorough review", "thorough testing", "thanks for the thorough look"],
+      "examples": [
+        { "en": "Thanks for the thorough review—catching that edge case saved us a rollback.", "bn": "নিখুঁতভাবে দেখে দেওয়ার জন্য ধন্যবাদ—ওই ত্রুটিটা ধরা পড়ায় রোলব্যাকের ঝামেলা বাঁচল।" },
+        { "en": "Always do a thorough read of the probation and notice clauses before signing an offer.", "bn": "অফার লেটার সাইন করার আগে প্রবেশন ও নোটিশ শর্তগুলো ভালোভাবে পড়ে নিন।" }
+      ],
+      "banglishTip": "Pronounced 'THUR-oh' (not 'through')."
+    },
+    {
+      "id": "dict-044",
+      "en": "trade-off",
+      "phonetic": "/ˈtreɪd.ɔːf/",
+      "pos": "noun",
+      "category": "Office & Executive",
+      "bn": "একটি সুবিধা পেতে গিয়ে অন্য একটি ছাড় দেওয়ার ভারসাম্য",
+      "bnKeywords": "bharshammoy ektar jonno onnota chhara",
+      "synonyms": ["compromise", "balance", "give-and-take", "exchange"],
+      "antonyms": ["win-win", "free lunch"],
+      "collocations": ["clear trade-off", "weigh the trade-offs", "budget trade-off"],
+      "examples": [
+        { "en": "Shipping tonight without Safari testing is a risky trade-off.", "bn": "সাফারি টেস্টিং ছাড়া আজ রাতে রিলিজ করা একটি ঝুঁকিপূর্ণ আপস।" },
+        { "en": "Good product managers explain trade-offs clearly instead of saying 'no' flatly.", "bn": "দক্ষ প্রোডাক্ট ম্যানেজাররা সরাসরি 'না' না বলে সুবিধা-অসুবিধার ভারসাম্য স্পষ্ট করে বোঝান।" }
+      ],
+      "banglishTip": "Explaining 'trade-offs' makes you sound senior immediately."
+    },
+    {
+      "id": "dict-045",
+      "en": "transparent",
+      "phonetic": "/trænsˈpær.ənt/",
+      "pos": "adj",
+      "category": "Jobs & Interviews",
+      "bn": "স্বচ্ছ, খোলামেলা ও কোনো কিছু না লুকানো",
+      "bnKeywords": "shoccho kholamela kono kichu na lukano",
+      "synonyms": ["open", "candid", "clear", "straightforward"],
+      "antonyms": ["secretive", "opaque", "evasive"],
+      "collocations": ["to be transparent", "transparent pricing", "transparent process"],
+      "examples": [
+        { "en": "To be transparent as I manage timelines, I have another offer pending for Friday.", "bn": "সময়সীমা সামলানোর স্বার্থে খোলাখুলি জানাচ্ছি, শুক্রবার আমার আরেকটি অফারের শেষ দিন।" },
+        { "en": "Transparent promotion criteria help local companies retain top engineering talent.", "bn": "স্বচ্ছ পদোন্নতির নীতিমালা দেশীয় কোম্পানিগুলোকে দক্ষ প্রকৌশলী ধরে রাখতে সাহায্য করে।" }
+      ],
+      "banglishTip": "Saying 'To be transparent...' sounds mature and trustworthy."
+    },
+    {
+      "id": "dict-046",
+      "en": "unwell",
+      "phonetic": "/ʌnˈwel/",
+      "pos": "adj",
+      "category": "Daily Life",
+      "bn": "অসুস্থ, শরীর ভালো না থাকা (ভদ্র অফিসিয়াল শব্দ)",
+      "bnKeywords": "oshustho shorir kharap",
+      "synonyms": ["under the weather", "sick", "out sick", "ill"],
+      "antonyms": ["healthy", "well", "fit"],
+      "collocations": ["feeling unwell", "unwell today", "stomach bug"],
+      "examples": [
+        { "en": "I'm feeling unwell today and need to take a sick day—Rafi has my backup notes.", "bn": "আজ আমার শরীরটা ভালো নেই, তাই ছুটিতে আছি—আমার নোটগুলো রাফির কাছে আছে।" },
+        { "en": "I was unwell with a stomach bug yesterday and will catch up on the lab work tonight.", "bn": "গতকাল পেটের সমস্যার কারণে অসুস্থ ছিলাম, আজ রাতেই ল্যাবের কাজ দেখে নেব।" }
+      ],
+      "banglishTip": "Use 'unwell' or 'stomach bug' in emails—never write 'loose motion' to a professor or boss."
+    },
+    {
+      "id": "dict-047",
+      "en": "validate",
+      "phonetic": "/ˈvæl.ɪ.deɪt/",
+      "pos": "verb",
+      "category": "Campus & Academic",
+      "bn": "তথ্য বা ধারণার সত্যতা ও কার্যকারিতা যাচাই করা",
+      "bnKeywords": "jachai kora proman kora",
+      "synonyms": ["verify", "confirm", "test", "corroborate"],
+      "antonyms": ["disprove", "invalidate", "assume"],
+      "collocations": ["validate with users", "validate assumptions", "validate numbers"],
+      "examples": [
+        { "en": "If I had two more weeks, I'd validate the prototype with five local merchants.", "bn": "আরও দুই সপ্তাহ পেলে আমি পাঁচজন স্থানীয় ব্যবসায়ীর সাথে প্রোটোটাইপটি যাচাই করতাম।" },
+        { "en": "Always validate input lengths before saving user data.", "bn": "ব্যবহারকারীর তথ্য সংরক্ষণের আগে অবশ্যই ইনপুটের দৈর্ঘ্য যাচাই করে নেবেন।" }
+      ],
+      "banglishTip": "Stronger than 'check' in research and product interviews."
+    },
+    {
+      "id": "dict-048",
+      "en": "viable",
+      "phonetic": "/ˈvaɪ.ə.bəl/",
+      "pos": "adj",
+      "category": "IELTS & Writing",
+      "bn": "টিঁকে থাকার মতো, কার্যকর ও বাস্তবায়নযোগ্য",
+      "bnKeywords": "karjokor tike thakar moto",
+      "synonyms": ["feasible", "workable", "practical", "sustainable"],
+      "antonyms": ["unworkable", "impossible", "futile"],
+      "collocations": ["viable alternative", "economically viable", "viable solution"],
+      "examples": [
+        { "en": "Dedicated bus corridors are the most viable short-term fix for Dhaka traffic.", "bn": "ঢাকার যানজট কমাতে নির্দিষ্ট বাস করিডোর সবচেয়ে কার্যকর স্বল্পমেয়াদী সমাধান।" },
+        { "en": "Without steady electricity, cold storage isn't financially viable for rural farmers.", "bn": "নিরবচ্ছিন্ন বিদ্যুৎ ছাড়া গ্রামীণ কৃষকদের জন্য কোল্ড স্টোরেজ আর্থিকভাবে লাভজনক হয় না।" }
+      ],
+      "banglishTip": "Band 8+ IELTS synonym for 'good / workable'."
+    },
+    {
+      "id": "dict-049",
+      "en": "অভিধান (dictionary / glossary)",
+      "phonetic": "/o-bhi-dhan/",
+      "pos": "noun",
+      "category": "Campus & Academic",
+      "bn": "শব্দের অর্থ, উচ্চারণ ও ব্যবহারের বই বা সংগ্রহ",
+      "bnKeywords": "obhidhan shobdo ortho dictionary",
+      "synonyms": ["dictionary", "lexicon", "glossary", "wordbook"],
+      "antonyms": [],
+      "collocations": ["bilingual dictionary", "technical glossary", "look up in a dictionary"],
+      "examples": [
+        { "en": "Always check collocations in a good dictionary instead of translating word-for-word.", "bn": "শব্দ ধরে অনুবাদ না করে ভালো অভিধানে শব্দের স্বাভাবিক ব্যবহার দেখে নিন।" },
+        { "en": "Keeping a personal glossary of fifty workplace verbs boosts writing speed fast.", "bn": "কর্মক্ষেত্রের পঞ্চাশটি কাজের ভার্ব নিয়ে নিজের একটি শব্দভাণ্ডার রাখলে লেখার গতি দ্রুত বাড়ে।" }
+      ],
+      "banglishTip": "Search Bangla words or Romanized Bangla ('obhidhan', 'shobdo') anytime!"
+    },
+    {
+      "id": "dict-050",
+      "en": "সাবলীল (fluent / articulate)",
+      "phonetic": "/sha-bo-lil/",
+      "pos": "adj",
+      "category": "Daily Life",
+      "bn": "বাধাহীন, স্বচ্ছন্দ ও স্বাভাবিক গতিতে কথা বলা বা লেখা",
+      "bnKeywords": "shabolil fluent kotha bola",
+      "synonyms": ["fluent", "effortless", "smooth", "articulate"],
+      "antonyms": ["choppy", "halting", "hesitant"],
+      "collocations": ["fluent English", "speak effortlessly", "smooth flow"],
+      "examples": [
+        { "en": "You don't need a Western accent to speak fluent, globally understood English.", "bn": "সাবলীল ও সবার বোধগম্য ইংরেজি বলার জন্য পশ্চিমা অ্যাকসেন্টের দরকার নেই।" },
+        { "en": "Reading phrases aloud for ten minutes daily builds fluent muscle memory.", "bn": "প্রতিদিন দশ মিনিট জোরে বাক্যাংশ পড়লে সাবলীল বলার অভ্যাস তৈরি হয়।" }
+      ],
+      "banglishTip": "Fluency means smooth flow without panic, not speaking at 200 WPM."
+    },
+    {
+      "id": "dict-051",
+      "en": "সমন্বয় (coordination / alignment)",
+      "phonetic": "/sho-mon-noy/",
+      "pos": "noun",
+      "category": "Office & Executive",
+      "bn": "বিভিন্ন দল বা কাজের মধ্যে সুষ্ঠু মিল ও যোগাযোগ রক্ষা করা",
+      "bnKeywords": "shomonnoy coordination alignment mil",
+      "synonyms": ["coordination", "alignment", "sync", "collaboration"],
+      "antonyms": ["miscommunication", "friction", "chaos"],
+      "collocations": ["cross-team coordination", "stay in sync", "smooth handoff"],
+      "examples": [
+        { "en": "Clear written recaps prevent coordination gaps between design and engineering.", "bn": "স্পষ্ট লিখিত সারসংক্ষেপ ডিজাইন ও ইঞ্জিনিয়ারিং দলের মধ্যে সমন্বয়ের ঘাটতি দূর করে।" },
+        { "en": "Thanks for coordinating the client demo smoothly across three time zones.", "bn": "তিনটি ভিন্ন টাইমজোনের মধ্যে ক্লায়েন্ট ডেমোটি চমৎকারভাবে সমন্বয় করার জন্য ধন্যবাদ।" }
+      ],
+      "banglishTip": "Use 'coordinate' or 'align' when describing teamwork on your CV."
+    },
+    {
+      "id": "dict-052",
+      "en": "অনুরোধ (request / ask)",
+      "phonetic": "/o-nu-rodh/",
+      "pos": "noun / verb",
+      "category": "Daily Life",
+      "bn": "ভদ্রভাবে কিছু চাওয়া বা আবেদন করা",
+      "bnKeywords": "onurodh request ask chaowa",
+      "synonyms": ["request", "ask", "favor", "appeal"],
+      "antonyms": ["demand", "order", "command"],
+      "collocations": ["polite request", "narrow the ask", "targeted request"],
+      "examples": [
+        { "en": "Busy seniors reply twice as fast when you make a specific, five-minute request.", "bn": "নির্দিষ্ট ও পাঁচ মিনিটের অনুরোধ করলে ব্যস্ত সিনিয়ররা দ্বিগুণ দ্রুত উত্তর দেন।" },
+        { "en": "Skip 'humbly request' in modern emails—'Could you please...' sounds warm and confident.", "bn": "আধুনিক ইমেইলে 'humbly request' বাদ দিয়ে 'Could you please...' ব্যবহার করুন।" }
+      ],
+      "banglishTip": "Avoid old-fashioned 'humbly beg' or 'kindly oblige'."
+    },
+    {
+      "id": "dict-053",
+      "en": "সম্মতি (consent / sign-off)",
+      "phonetic": "/shom-mo-ti/",
+      "pos": "noun",
+      "category": "Office & Executive",
+      "bn": "অনুমোদন, রাজি হওয়া বা লিখিত সম্মতি",
+      "bnKeywords": "shommoti anumodon sign-off approval",
+      "synonyms": ["approval", "sign-off", "consent", "green light"],
+      "antonyms": ["rejection", "veto", "objection"],
+      "collocations": ["written sign-off", "get approval", "final consent"],
+      "examples": [
+        { "en": "Before we start extra billable work, we need written sign-off on the updated scope.", "bn": "বাড়তি কাজ শুরু করার আগে আপডেট করা পরিধির ওপর লিখিত সম্মতি প্রয়োজন।" },
+        { "en": "Once legal gives the green light, we'll publish the updated policy page.", "bn": "লিগ্যাল টিম সম্মতি দিলেই আমরা আপডেট করা নীতিমালার পাতা প্রকাশ করব।" }
+      ],
+      "banglishTip": "'Sign-off' and 'green light' are everyday workplace favorites."
+    },
+    {
+      "id": "dict-054",
+      "en": "অগ্রাধিকার (priority)",
+      "phonetic": "/og-ra-dhi-kar/",
+      "pos": "noun",
+      "category": "Jobs & Interviews",
+      "bn": "কোনো কাজ বা বিষয়কে সবার আগে গুরুত্ব দেওয়া",
+      "bnKeywords": "ogradhikar priority age kora",
+      "synonyms": ["priority", "top focus", "primary goal", "first order"],
+      "antonyms": ["afterthought", "low priority"],
+      "collocations": ["top priority", "shift priorities", "priority trade-off"],
+      "examples": [
+        { "en": "Protecting Friday's checkout stability is our top priority this week.", "bn": "এই সপ্তাহে শুক্রবারের চেকআউট স্থিতিশীল রাখা আমাদের সর্বোচ্চ অগ্রাধিকার।" },
+        { "en": "Which priority matters more—shipping tomorrow morning or completing full QA?", "bn": "কোন অগ্রাধিকারটি বেশি জরুরি—কাল সকালে পাঠানো নাকি পুরো QA শেষ করা?" }
+      ],
+      "banglishTip": "Ask 'What is the top priority?' instead of saying 'I cannot do both'."
+    },
+    {
+      "id": "dict-055",
+      "en": "পর্যালোচনা (review / audit)",
+      "phonetic": "/por-ja-lo-cho-na/",
+      "pos": "noun / verb",
+      "category": "Campus & Academic",
+      "bn": "কোনো কাজ, ড্রাফট বা হিসাব খুঁটিয়ে দেখা ও মতামত দেওয়া",
+      "bnKeywords": "porjalochona review audit dekha",
+      "synonyms": ["review", "audit", "assessment", "walkthrough"],
+      "antonyms": ["neglect", "guesswork"],
+      "collocations": ["peer review", "quick look", "five-minute review"],
+      "examples": [
+        { "en": "Before I format the appendix, could you review the methodology section on page two?", "bn": "অ্যাপেনডিক্স সাজানোর আগে দুই নম্বর পৃষ্ঠার মেথডলজি অংশটি একটু পর্যালোচনা করে দেবেন?" },
+        { "en": "A regular code review catches edge cases long before users see them.", "bn": "নিয়মিত কোড পর্যালোচনা ব্যবহারকারীদের চোখে পড়ার আগেই সূক্ষ্ম ত্রুটি ধরে ফেলে।" }
+      ],
+      "banglishTip": "Say 'take a 5-minute look' or 'review' instead of 'kindly peruse'."
+    },
+    {
+      "id": "dict-056",
+      "en": "আত্মবিশ্বাস (confidence / poise)",
+      "phonetic": "/at-to-bish-wash/",
+      "pos": "noun",
+      "category": "Jobs & Interviews",
+      "bn": "নিজের দক্ষতা ও কথার ওপর শান্ত আস্থা",
+      "bnKeywords": "attobishwash confidence poise bhorosha",
+      "synonyms": ["confidence", "poise", "composure", "assurance"],
+      "antonyms": ["self-doubt", "nervousness", "panic"],
+      "collocations": ["quiet confidence", "speak with poise", "build confidence"],
+      "examples": [
+        { "en": "Slowing down by ten percent makes you sound twice as confident in interviews.", "bn": "কথা বলার গতি দশ শতাংশ কমালে ইন্টারভিউয়ে আপনার আত্মবিশ্বাস দ্বিগুণ স্পষ্ট শোনায়।" },
+        { "en": "Preparation turns interview nervousness into calm composure.", "bn": "ভালো প্রস্তুতি ইন্টারভিউয়ের নার্ভাসনেসকে শান্ত আত্মবিশ্বাসে পরিণত করে।" }
+      ],
+      "banglishTip": "Real confidence is calm pacing, never shouting or rushing."
+    },
+    {
+      "id": "dict-057",
+      "en": "বিকল্প (alternative / option)",
+      "phonetic": "/bi-kol-po/",
+      "pos": "noun",
+      "category": "Daily Life",
+      "bn": "একটি পথের বদলে অন্য একটি বেছে নেওয়ার সুযোগ বা প্রস্তাব",
+      "bnKeywords": "bikolpo alternative option upay",
+      "synonyms": ["alternative", "option", "workaround", "fallback"],
+      "antonyms": ["dead end", "ultimatum"],
+      "collocations": ["viable alternative", "two clean options", "fallback option"],
+      "examples": [
+        { "en": "Instead of saying 'no', offer two clean alternatives with clear dates.", "bn": "সরাসরি 'না' না বলে স্পষ্ট তারিখসহ দুটি সুন্দর বিকল্প প্রস্তাব দিন।" },
+        { "en": "If live speech recognition isn't supported, the app falls back to audio recording.", "bn": "লাইভ স্পিচ রিকগনিশন না থাকলে অ্যাপটি বিকল্প হিসেবে ভয়েস রেকর্ডিং চালু করে।" }
+      ],
+      "banglishTip": "Always bring one alternative whenever flagging a blocker."
+    },
+    {
+      "id": "dict-058",
+      "en": "প্রস্তাব (proposal / pitch)",
+      "phonetic": "/pro-stab/",
+      "pos": "noun",
+      "category": "Office & Executive",
+      "bn": "কোনো কাজের পরিকল্পনা বা আনুষ্ঠানিক প্রস্তাবনা",
+      "bnKeywords": "prostab proposal pitch plan",
+      "synonyms": ["proposal", "pitch", "recommendation", "plan"],
+      "antonyms": ["rejection", "complaint"],
+      "collocations": ["submit a proposal", "following up on a proposal", "phased proposal"],
+      "examples": [
+        { "en": "Following up on Monday's proposal—please let me know if you'd like us to hold Friday's slot.", "bn": "সোমবারের প্রস্তাবের প্রেক্ষিতে জানাচ্ছি—শুক্রবারের স্লটটি ধরে রাখতে চাইলে জানাবেন।" },
+        { "en": "Keep client proposals scannable with scope, timeline, and investment on page one.", "bn": "ক্লায়েন্ট প্রস্তাবের প্রথম পৃষ্ঠাতেই কাজের পরিধি, সময় ও বাজেট স্পষ্ট রাখুন।" }
+      ],
+      "banglishTip": "Great business vocabulary."
+    },
+    {
+      "id": "dict-059",
+      "en": "অবদান (contribution / impact)",
+      "phonetic": "/o-bo-dan/",
+      "pos": "noun",
+      "category": "Jobs & Interviews",
+      "bn": "কোনো দলগত কাজে নিজের নির্দিষ্ট অংশ বা ইতিবাচক ভূমিকা",
+      "bnKeywords": "obodan contribution impact bhumika",
+      "synonyms": ["contribution", "impact", "ownership", "role"],
+      "antonyms": ["bystander", "free-riding"],
+      "collocations": ["individual contribution", "measurable impact", "meaningful contribution"],
+      "examples": [
+        { "en": "In group project interviews, always name your individual contribution clearly with 'I personally...'", "bn": "গ্রুপ প্রজেক্টের ইন্টারভিউয়ে 'I personally...' বলে নিজের সুনির্দিষ্ট অবদান স্পষ্ট করুন।" },
+        { "en": "Her SQL cleanup made a measurable impact on weekend delivery accuracy.", "bn": "তার SQL ক্লিনআপ সাপ্তাহিক ডেলিভারির নির্ভুলতায় উল্লেখযোগ্য অবদান রেখেছে।" }
+      ],
+      "banglishTip": "Don't hide behind 'we all did everything together'."
+    },
+    {
+      "id": "dict-060",
+      "en": "সমালোচনা (critique / feedback)",
+      "phonetic": "/sho-ma-lo-cho-na/",
+      "pos": "noun",
+      "category": "Campus & Academic",
+      "bn": "কোনো কাজের ভালো-মন্দ বিশ্লেষণ বা মতামত",
+      "bnKeywords": "shomalochona critique feedback",
+      "synonyms": ["critique", "feedback", "evaluation", "review"],
+      "antonyms": ["blind praise", "flattery"],
+      "collocations": ["fair critique", "candid feedback", "welcome critique"],
+      "examples": [
+        { "en": "That's a fair critique—we limited our sample to Dhaka due to semester time limits.", "bn": "যৌক্তিক সমালোচনা—সেমিস্টারের সময়ের সীমাবদ্ধতার কারণে আমরা স্যাম্পল ঢাকায় সীমাবদ্ধ রেখেছিলাম।" },
+        { "en": "Separating critique of your slide from critique of you personally makes growth effortless.", "bn": "স্লাইডের সমালোচনাকে ব্যক্তিগত সমালোচনা থেকে আলাদা করতে পারলে উন্নতি খুব সহজ হয়।" }
+      ],
+      "banglishTip": "Saying 'That is a fair critique' in a viva shows academic maturity."
+    }
+  ]
+}

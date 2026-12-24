@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Vasha Dock">
+  <rect width="512" height="512" rx="108" fill="#1C1917"/>
+  <rect x="52" y="52" width="408" height="408" rx="76" fill="none" stroke="#FAF9F7" stroke-opacity="0.14" stroke-width="4"/>
+  <path d="M128 156h58l62 162 62-162h58l-91 212h-58L128 156z" fill="#FAF9F7"/>
+  <path d="M384 156v212" stroke="#10B981" stroke-width="26" stroke-linecap="round"/>
+  <path d="M384 320c24-5 40-21 40-46" fill="none" stroke="#F59E0B" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="384" cy="156" r="13" fill="#6366F1"/>
+</svg>
