@@ -6855,11 +6855,19 @@
       replaceHistorySnapshot();
     } catch (err) {
       console.error('Failed to load Vasha Dock curriculum:', err);
+      const isFileProto = location.protocol === 'file:';
       mainEl.innerHTML = `
         <div class="dock-card mx-auto max-w-lg p-8 text-center">
           <h1 class="font-display text-xl font-bold text-ink">Couldn’t load lessons</h1>
           <p class="mt-2 text-sm text-muted leading-relaxed">
-            If you opened <code>index.html</code> directly via <code>file://</code>, browsers block local JSON fetches. Please run a local server (or host on GitHub Pages) to load <code>data/lessons.json</code>.
+            ${
+              isFileProto
+                ? 'You opened <code>index.html</code> directly via <code>file://</code>, where browsers block local JSON fetches. Please run a local server or host on GitHub Pages.'
+                : 'Could not fetch <code>data/lessons.json</code> from this host. Make sure the <code>data/</code> folder is uploaded alongside <code>index.html</code>.'
+            }
+          </p>
+          <p class="mt-2 rounded-lg border border-line bg-paper px-3 py-2 text-xs text-muted">
+            ${escapeHtml(err && err.message ? err.message : 'Unknown network/JSON error')}
           </p>
           <button type="button" id="retry-load-btn" class="btn-primary mt-5 text-sm">Retry</button>
         </div>
