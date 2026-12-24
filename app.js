@@ -1217,9 +1217,17 @@
     }
     if (headerXpEl) headerXpEl.textContent = state.xp + ' XP';
 
+    const mobileMenuStreak = document.getElementById('mobile-menu-streak');
+    const mobileMenuXp = document.getElementById('mobile-menu-xp');
+    if (mobileMenuStreak) mobileMenuStreak.textContent = String(state.streak || 0);
+    if (mobileMenuXp) mobileMenuXp.textContent = state.xp + ' XP';
+
     const userPill = document.getElementById('header-user-pill');
     const userInitial = document.getElementById('header-user-initial');
     const userNameEl = document.getElementById('header-user-name');
+    const mobileMenuUserBtn = document.getElementById('mobile-menu-user-btn');
+    const mobileMenuUserInitial = document.getElementById('mobile-menu-user-initial');
+    const mobileMenuUserName = document.getElementById('mobile-menu-user-name');
     const displayName = getUserName();
     if (userPill && userInitial && userNameEl) {
       if (displayName) {
@@ -1232,6 +1240,15 @@
         userPill.hidden = true;
         userPill.classList.add('hidden');
         userPill.classList.remove('lg:inline-flex');
+      }
+    }
+    if (mobileMenuUserBtn && mobileMenuUserInitial && mobileMenuUserName) {
+      if (displayName) {
+        mobileMenuUserBtn.hidden = false;
+        mobileMenuUserName.textContent = displayName;
+        mobileMenuUserInitial.textContent = displayName.charAt(0).toUpperCase();
+      } else {
+        mobileMenuUserBtn.hidden = true;
       }
     }
 
@@ -6861,18 +6878,92 @@
     const installDialogNativeBtn = document.getElementById('install-dialog-native-btn');
     const installDialogSteps = document.getElementById('install-dialog-steps');
 
+    const mobileMenuInstallBtn = document.getElementById('mobile-menu-install-btn');
+    const mobileHeaderMenuBtn = document.getElementById('mobile-header-menu-btn');
+    const mobileHeaderMenu = document.getElementById('mobile-header-menu');
+    const mobileMenuIconOpen = document.getElementById('mobile-menu-icon-open');
+    const mobileMenuIconClose = document.getElementById('mobile-menu-icon-close');
+    const mobileMenuThemeBtn = document.getElementById('mobile-menu-theme-btn');
+    const mobileMenuThemeLabel = document.getElementById('mobile-menu-theme-label');
+    const mobileMenuSettingsBtn = document.getElementById('mobile-menu-settings-btn');
+    const mobileMenuUserBtn = document.getElementById('mobile-menu-user-btn');
+
+    function setMobileMenuOpen(open) {
+      if (!mobileHeaderMenu || !mobileHeaderMenuBtn) return;
+      mobileHeaderMenu.hidden = !open;
+      mobileHeaderMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (mobileMenuIconOpen) mobileMenuIconOpen.classList.toggle('hidden', open);
+      if (mobileMenuIconClose) mobileMenuIconClose.classList.toggle('hidden', !open);
+    }
+
+    function syncMobileThemeLabel() {
+      if (!mobileMenuThemeLabel) return;
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      mobileMenuThemeLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    }
+    syncMobileThemeLabel();
+
+    if (mobileHeaderMenuBtn && mobileHeaderMenu) {
+      mobileHeaderMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playSound('tap');
+        setMobileMenuOpen(mobileHeaderMenu.hidden);
+      });
+
+      mobileHeaderMenu.querySelectorAll('.mobile-menu-nav-item').forEach((btn) => {
+        btn.addEventListener('click', () => setMobileMenuOpen(false));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!mobileHeaderMenu.hidden && !mobileHeaderMenu.contains(e.target) && !mobileHeaderMenuBtn.contains(e.target)) {
+          setMobileMenuOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !mobileHeaderMenu.hidden) {
+          setMobileMenuOpen(false);
+        }
+      });
+    }
+
+    if (mobileMenuThemeBtn) {
+      mobileMenuThemeBtn.addEventListener('click', () => {
+        const themeBtn = document.getElementById('theme-toggle-btn');
+        if (themeBtn) themeBtn.click();
+        syncMobileThemeLabel();
+        setMobileMenuOpen(false);
+      });
+    }
+
+    if (mobileMenuSettingsBtn) {
+      mobileMenuSettingsBtn.addEventListener('click', () => {
+        setMobileMenuOpen(false);
+        openSettingsModal();
+      });
+    }
+
+    if (mobileMenuUserBtn) {
+      mobileMenuUserBtn.addEventListener('click', () => {
+        setMobileMenuOpen(false);
+        openSettingsModal();
+      });
+    }
+
     function updateInstallButtonUI() {
-      if (!installAppBtn) return;
-      if (isStandaloneDisplay()) {
-        installAppBtn.hidden = true;
-        return;
+      const standalone = isStandaloneDisplay();
+      if (installAppBtn) {
+        installAppBtn.hidden = standalone;
+        if (!standalone) {
+          installAppBtn.setAttribute(
+            'title',
+            deferredInstallPrompt ? 'Install Vasha Dock app' : 'How to install Vasha Dock on this device'
+          );
+        }
       }
-      // Show Install button whenever not already running as an installed standalone PWA
-      installAppBtn.hidden = false;
-      installAppBtn.setAttribute(
-        'title',
-        deferredInstallPrompt ? 'Install Vasha Dock app' : 'How to install Vasha Dock on this device'
-      );
+      if (mobileMenuInstallBtn) {
+        mobileMenuInstallBtn.hidden = standalone;
+      }
     }
 
     function openInstallGuide() {
@@ -6956,6 +7047,13 @@
       });
     }
 
+    if (mobileMenuInstallBtn) {
+      mobileMenuInstallBtn.addEventListener('click', () => {
+        setMobileMenuOpen(false);
+        triggerNativeInstallPrompt();
+      });
+    }
+
     if (installDialogNativeBtn) {
       installDialogNativeBtn.addEventListener('click', () => {
         triggerNativeInstallPrompt();
@@ -6974,6 +7072,7 @@
       window.__vashaDeferredInstallPrompt = null;
       if (installDialog && installDialog.open) installDialog.close();
       if (installAppBtn) installAppBtn.hidden = true;
+      if (mobileMenuInstallBtn) mobileMenuInstallBtn.hidden = true;
       showToast('Vasha Dock is ready on your home screen.');
     });
   }
