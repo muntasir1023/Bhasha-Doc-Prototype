@@ -132,7 +132,7 @@
   const DICT_CACHE_KEY = 'vasha_dock_dict_cache_v1';
   const loadedTrackFiles = new Set();
   let state = createDefaultState();
-  let deferredInstallPrompt = null;
+  let deferredInstallPrompt = window.__vashaDeferredInstallPrompt || null;
   let activeSpeechBtn = null;
   let scrollSaveTimer = null;
   let toastTimer = null;
@@ -4759,10 +4759,31 @@
     }
   ];
 
+  function getActiveListeningTraps(category) {
+    const base = practiceBank && Array.isArray(practiceBank.listeningTraps) && practiceBank.listeningTraps.length > 0
+      ? practiceBank.listeningTraps
+      : LISTENING_TRAPS;
+    if (!category || category === 'All') return base;
+    const filtered = base.filter((item) => item.category === category);
+    return filtered.length > 0 ? filtered : base;
+  }
+
+  function getActiveListeningDictations(category) {
+    const dedicated = practiceBank && Array.isArray(practiceBank.listeningDictations)
+      ? practiceBank.listeningDictations
+      : [];
+    const speaking = getActiveSpeakingPrompts('All');
+    const combined = dedicated.length > 0 ? [...dedicated, ...speaking] : speaking;
+    if (!category || category === 'All') return combined;
+    const filtered = combined.filter((item) => item.category === category);
+    return filtered.length > 0 ? filtered : combined;
+  }
+
   function ensureListeningRuntime() {
     if (!listeningRuntime) {
       listeningRuntime = {
         mode: 'dictation', // 'dictation' | 'traps'
+        category: 'All',
         promptIdx: Math.floor(Math.random() * 12),
         trapIdx: 0,
         rate: 0.95,
@@ -4779,10 +4800,22 @@
   function renderListeningLab(container) {
     if (!container) return;
     const rt = ensureListeningRuntime();
-    const promptList = getActiveSpeakingPrompts('All');
-    const promptObj = promptList[rt.promptIdx % promptList.length];
-    const trapObj = LISTENING_TRAPS[rt.trapIdx % LISTENING_TRAPS.length];
+    const promptList = getActiveListeningDictations(rt.category);
+    const trapList = getActiveListeningTraps(rt.category);
+    const activePromptIdx = rt.promptIdx % promptList.length;
+    const activeTrapIdx = rt.trapIdx % trapList.length;
+    const promptObj = promptList[activePromptIdx];
+    const trapObj = trapList[activeTrapIdx];
     const activeAudioText = rt.mode === 'traps' ? trapObj.audio : promptObj.target;
+
+    const listenCategories = ['All', 'Daily Life', 'Campus & Viva', 'IELTS & Study', 'Interviews & HR', 'Office & Clients'];
+    const categoryPillsHtml = listenCategories
+      .map((cat) => `
+        <button type="button" data-listen-category="${escapeHtml(cat)}" class="rounded-full border px-3 py-1 text-xs font-medium transition ${
+          rt.category === cat ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text font-semibold' : 'border-line bg-white text-muted hover:text-ink'
+        }">${escapeHtml(cat)}</button>
+      `)
+      .join('');
 
     const rateButtonsHtml = [
       { rate: 0.78, label: '0.8x Slow' },
@@ -4893,11 +4926,19 @@
               rt.mode === 'traps' ? 'border-ink bg-ink text-white' : 'border-line bg-white text-muted hover:text-ink'
             }">Catch IELTS / Call Traps</button>
           </div>
-          <button type="button" id="listen-next-btn" class="btn-secondary px-3 py-1.5 text-xs">
-            ${ICONS.refresh}
-            <span>Next Clip</span>
-          </button>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-medium text-muted tabular-nums">
+              Clip ${rt.mode === 'traps' ? activeTrapIdx + 1 : activePromptIdx + 1} / ${rt.mode === 'traps' ? trapList.length : promptList.length}
+            </span>
+            <button type="button" id="listen-next-btn" class="btn-secondary px-3 py-1.5 text-xs">
+              ${ICONS.refresh}
+              <span>Next Clip</span>
+            </button>
+          </div>
         </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5">${categoryPillsHtml}</div>
 
         <!-- Audio Player Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4">
@@ -4923,6 +4964,21 @@
         playSound('tap');
         stopSpeaking();
         rt.mode = btn.dataset.listenMode;
+        rt.typedText = '';
+        rt.dictationResult = null;
+        rt.trapChoiceIdx = null;
+        rt.showTranscript = false;
+        renderListeningLab(container);
+      });
+    });
+
+    container.querySelectorAll('[data-listen-category]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playSound('tap');
+        stopSpeaking();
+        rt.category = btn.dataset.listenCategory || 'All';
+        rt.promptIdx = 0;
+        rt.trapIdx = 0;
         rt.typedText = '';
         rt.dictationResult = null;
         rt.trapChoiceIdx = null;
@@ -4994,7 +5050,8 @@
       btn.addEventListener('click', () => {
         if (rt.trapChoiceIdx !== null) return;
         const chosenIdx = Number(btn.dataset.trapChoice);
-        const trapObj = LISTENING_TRAPS[rt.trapIdx % LISTENING_TRAPS.length];
+        const trapList = getActiveListeningTraps(rt.category);
+        const trapObj = trapList[rt.trapIdx % trapList.length];
         rt.trapChoiceIdx = chosenIdx;
         rt.showTranscript = true;
         if (chosenIdx === trapObj.answerIdx) {
@@ -6798,32 +6855,124 @@
     window.addEventListener('online', () => showToast('Back online.'));
     window.addEventListener('offline', () => showToast('Offline mode — cached lessons remain available.'));
 
+    const installDialog = document.getElementById('install-dialog');
+    const installDialogClose = document.getElementById('install-dialog-close');
+    const installDialogNativeWrap = document.getElementById('install-dialog-native-wrap');
+    const installDialogNativeBtn = document.getElementById('install-dialog-native-btn');
+    const installDialogSteps = document.getElementById('install-dialog-steps');
+
+    function updateInstallButtonUI() {
+      if (!installAppBtn) return;
+      if (isStandaloneDisplay()) {
+        installAppBtn.hidden = true;
+        return;
+      }
+      // Show Install button whenever not already running as an installed standalone PWA
+      installAppBtn.hidden = false;
+      installAppBtn.setAttribute(
+        'title',
+        deferredInstallPrompt ? 'Install Vasha Dock app' : 'How to install Vasha Dock on this device'
+      );
+    }
+
+    function openInstallGuide() {
+      if (!installDialog) return;
+      if (installDialogNativeWrap) {
+        installDialogNativeWrap.hidden = !deferredInstallPrompt;
+      }
+      if (installDialogSteps) {
+        const ua = navigator.userAgent || '';
+        const isIOS = isIOSDevice();
+        const isAndroid = /Android/i.test(ua);
+        if (isIOS) {
+          installDialogSteps.innerHTML =
+            '<p class="font-semibold text-ink">On iPhone or iPad (Safari):</p>' +
+            '<ol class="list-decimal space-y-1.5 pl-4">' +
+            '<li>Tap the <strong>Share</strong> button at the bottom (or top) of Safari.</li>' +
+            '<li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>' +
+            '<li>Tap <strong>Add</strong> to launch Vasha Dock full-screen offline.</li>' +
+            '</ol>';
+        } else if (isAndroid) {
+          installDialogSteps.innerHTML =
+            '<p class="font-semibold text-ink">On Android (Chrome / Edge):</p>' +
+            '<ol class="list-decimal space-y-1.5 pl-4">' +
+            '<li>Tap the <strong>⋮ Menu</strong> in the top-right corner of your browser.</li>' +
+            '<li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>' +
+            '<li>Confirm <strong>Install</strong> to add Vasha Dock to your home screen.</li>' +
+            '</ol>';
+        } else {
+          installDialogSteps.innerHTML =
+            '<p class="font-semibold text-ink">On Desktop (Chrome / Edge):</p>' +
+            '<ol class="list-decimal space-y-1.5 pl-4">' +
+            '<li>Click the <strong>Install</strong> icon in the right side of the address bar, or open the browser <strong>⋮ Menu</strong>.</li>' +
+            '<li>Choose <strong>Install Vasha Dock</strong> (or <strong>Cast, save, and share → Install page as app</strong>).</li>' +
+            '<li>Vasha Dock will open in its own distraction-free window.</li>' +
+            '</ol>';
+        }
+      }
+      if (typeof installDialog.showModal === 'function') {
+        installDialog.showModal();
+      } else {
+        installDialog.setAttribute('open', '');
+      }
+    }
+
+    async function triggerNativeInstallPrompt() {
+      if (!deferredInstallPrompt) {
+        openInstallGuide();
+        return;
+      }
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      window.__vashaDeferredInstallPrompt = null;
+      try {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('Vasha Dock installed to your device.');
+          if (installDialog && installDialog.open) installDialog.close();
+          if (installAppBtn) installAppBtn.hidden = true;
+          return;
+        }
+      } catch (err) {
+        // Dismissed or unavailable; keep install button available via guide
+      }
+      updateInstallButtonUI();
+    }
+
+    updateInstallButtonUI();
+
     // Custom PWA Install Prompt (beforeinstallprompt)
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      if (installAppBtn) installAppBtn.hidden = false;
+      window.__vashaDeferredInstallPrompt = e;
+      updateInstallButtonUI();
     });
 
     if (installAppBtn) {
-      installAppBtn.addEventListener('click', async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        try {
-          const choice = await deferredInstallPrompt.userChoice;
-          if (choice && choice.outcome === 'accepted') {
-            showToast('Vasha Dock installed to your device.');
-          }
-        } catch (err) {
-          // Dismissed safely
-        }
-        deferredInstallPrompt = null;
-        installAppBtn.hidden = true;
+      installAppBtn.addEventListener('click', () => {
+        triggerNativeInstallPrompt();
+      });
+    }
+
+    if (installDialogNativeBtn) {
+      installDialogNativeBtn.addEventListener('click', () => {
+        triggerNativeInstallPrompt();
+      });
+    }
+
+    if (installDialogClose && installDialog) {
+      installDialogClose.addEventListener('click', () => installDialog.close());
+      installDialog.addEventListener('click', (e) => {
+        if (e.target === installDialog) installDialog.close();
       });
     }
 
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
+      window.__vashaDeferredInstallPrompt = null;
+      if (installDialog && installDialog.open) installDialog.close();
       if (installAppBtn) installAppBtn.hidden = true;
       showToast('Vasha Dock is ready on your home screen.');
     });
