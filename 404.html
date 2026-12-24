@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-track="beginner">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>404 — Page Not Found | Vasha Dock</title>
+  <meta name="theme-color" content="#FAF9F7">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
+
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('vasha_dock_state_v1') || localStorage.getItem('bhasha_dock_state_v1');
+        var themePref = 'light';
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && ['beginner', 'intermediate', 'professional', 'ielts'].indexOf(parsed.activeTrack) !== -1) {
+            document.documentElement.setAttribute('data-track', parsed.activeTrack);
+          }
+          if (parsed && parsed.settings && ['light', 'dark', 'system'].indexOf(parsed.settings.theme) !== -1) {
+            themePref = parsed.settings.theme;
+          }
+        }
+        var resolvedTheme = themePref === 'system'
+          ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : themePref;
+        document.documentElement.setAttribute('data-theme', resolvedTheme);
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', resolvedTheme === 'dark' ? '#141210' : '#FAF9F7');
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            paper: '#FAF9F7',
+            ink: '#1C1917',
+            muted: '#57534E',
+            line: '#E7E5E4'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="bg-paper text-ink antialiased min-h-screen flex flex-col">
+  <header class="dock-header sticky top-0 z-40">
+    <div class="header-inner mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:h-16 sm:px-6">
+      <a href="./" class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-ink text-white shadow-sm" aria-hidden="true">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
+            <path d="M5.5 6h2.7l3.2 9.2L14.6 6h2.7l-4.6 12h-2.6L5.5 6Z" fill="currentColor"/>
+            <path d="M19 6v12" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="font-display text-base font-bold tracking-tight text-ink">Vasha Dock</span>
+      </a>
+      <a href="./" class="btn-secondary px-3 py-1.5 text-xs">Open App</a>
+    </div>
+  </header>
+
+  <main class="flex flex-1 items-center justify-center px-4 py-12">
+    <section class="error-card-enter dock-card w-full max-w-lg p-7 text-center sm:p-10">
+      <div class="error-stage-orb" aria-hidden="true">
+        <span class="error-radar-ring"></span>
+        <span class="error-radar-ring error-radar-ring-delayed"></span>
+        <div class="error-dock-float">
+          <svg class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="2.2"/>
+            <line x1="12" y1="7.2" x2="12" y2="19"/>
+            <path d="M5 13a7 7 0 0 0 14 0"/>
+            <line x1="9" y1="10" x2="15" y2="10"/>
+          </svg>
+        </div>
+      </div>
+
+      <svg class="error-wave-drift mx-auto mt-2 h-4 w-32 text-[var(--accent)] opacity-60" viewBox="0 0 120 14" fill="none" aria-hidden="true">
+        <path d="M2 7c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 26 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+
+      <p class="font-display mt-3 inline-flex items-center rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-0.5 text-xs font-bold tracking-wider accent-text">
+        404 · OFF COURSE
+      </p>
+      <h1 class="font-display mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">This dock doesn’t exist yet</h1>
+      <p class="mt-2 text-sm leading-relaxed text-muted">
+        The link you followed may be mistyped or moved. Head back to Vasha Dock to continue your lessons, Practice Lab, or Dictionary.
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+        <a href="./" class="btn-primary px-5 py-2.5 text-sm">
+          <span>Return to Vasha Dock</span>
+        </a>
+        <button type="button" onclick="history.back()" class="btn-secondary px-4 py-2.5 text-sm">Go Back</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
