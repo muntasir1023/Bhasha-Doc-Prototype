@@ -169,8 +169,8 @@
       version: 1,
       activeTrack: 'beginner',
       activeFocusGoal: 'all',
-      activeView: 'roadmap', // 'roadmap' | 'lesson' | 'practice' | 'saved'
-      activePracticeTab: 'typing', // 'typing' | 'speaking' | 'drills'
+      activeView: 'home', // 'home' | 'roadmap' | 'lesson' | 'practice' | 'dictionary' | 'saved'
+      activePracticeTab: 'typing', // 'typing' | 'speaking' | 'listening' | 'drills'
       activeUnitId: null,
       activeLessonId: null,
       activeStep: 0, // 0: fixer, 1: tone, 2: dialogue, 3: shadowing, 4: challenge, 5: summary
@@ -217,7 +217,7 @@
 
     const activeTrack = VALID_TRACKS.includes(input.activeTrack) ? input.activeTrack : 'beginner';
     const activeFocusGoal = FOCUS_GOALS.some((g) => g.id === input.activeFocusGoal) ? input.activeFocusGoal : 'all';
-    const activeView = ['roadmap', 'lesson', 'practice', 'dictionary', 'saved'].includes(input.activeView) ? input.activeView : 'roadmap';
+    const activeView = ['home', 'roadmap', 'lesson', 'practice', 'dictionary', 'saved'].includes(input.activeView) ? input.activeView : 'home';
     const activePracticeTab = ['typing', 'speaking', 'listening', 'drills'].includes(input.activePracticeTab) ? input.activePracticeTab : 'typing';
     const activeStep = Number.isInteger(input.activeStep) && input.activeStep >= 0 && input.activeStep <= 5
       ? input.activeStep
@@ -1267,7 +1267,9 @@
       ? 'practice'
       : state.activeView === 'dictionary'
       ? 'dictionary'
-      : 'roadmap';
+      : state.activeView === 'roadmap' || state.activeView === 'lesson'
+      ? 'roadmap'
+      : 'home';
 
     document.querySelectorAll('.nav-link-btn').forEach((btn) => {
       const target = btn.dataset.nav;
@@ -1294,9 +1296,9 @@
     if (bottomDock) bottomDock.classList.toggle('hidden', hideBottomDock);
     if (bottomSpacer) bottomSpacer.classList.toggle('hidden', hideBottomDock);
 
-    // Show persistent Header Back button on every non-root view (Lesson / Practice / Saved)
+    // Show persistent Header Back button on every non-root view (Courses / Lesson / Practice / Dictionary / Saved)
     if (headerBackBtn) {
-      const showBack = state.activeView !== 'roadmap';
+      const showBack = state.activeView !== 'home';
       headerBackBtn.hidden = !showBack;
       if (showBack) {
         const label = getBackDestinationLabel();
@@ -1313,12 +1315,13 @@
     if (state.activeView === 'saved') {
       if (previousViewBeforeSaved === 'practice') return 'Back to Practice Lab';
       if (previousViewBeforeSaved === 'dictionary') return 'Back to Dictionary';
+      if (previousViewBeforeSaved === 'roadmap') return 'Back to Courses';
       return previousViewBeforeSaved === 'lesson' && state.activeLessonId
         ? 'Back to Lesson'
-        : 'Back to Roadmap';
+        : 'Back to Home';
     }
-    if (state.activeView === 'practice' || state.activeView === 'dictionary') {
-      return 'Back to Roadmap';
+    if (state.activeView === 'roadmap' || state.activeView === 'practice' || state.activeView === 'dictionary') {
+      return 'Back to Home';
     }
     if (state.activeView === 'lesson') {
       if (state.activeStep === 5) return 'Back to Practice';
@@ -1326,7 +1329,7 @@
       if (state.activeStep === 3) return 'Back to Dialogue';
       if (state.activeStep === 2) return 'Back to Tone';
       if (state.activeStep === 1) return 'Back to Fixer';
-      return 'Back to Roadmap';
+      return 'Back to Courses';
     }
     return 'Back';
   }
@@ -1387,7 +1390,7 @@
       return;
     }
 
-    // 2. From Saved Phrases -> return to previous view (lesson, practice, or roadmap)
+    // 2. From Saved Phrases -> return to previous view
     if (state.activeView === 'saved') {
       if (previousViewBeforeSaved === 'lesson' && findLessonContext(state.activeLessonId)) {
         state.activeView = 'lesson';
@@ -1395,8 +1398,10 @@
         state.activeView = 'practice';
       } else if (previousViewBeforeSaved === 'dictionary') {
         state.activeView = 'dictionary';
-      } else {
+      } else if (previousViewBeforeSaved === 'roadmap') {
         state.activeView = 'roadmap';
+      } else {
+        state.activeView = 'home';
       }
       state.scrollY = 0;
       saveState();
@@ -1405,9 +1410,9 @@
       return;
     }
 
-    // 3. From Practice Lab or Dictionary -> return to Roadmap
-    if (state.activeView === 'practice' || state.activeView === 'dictionary') {
-      state.activeView = 'roadmap';
+    // 3. From Courses, Practice Lab, or Dictionary -> return to Home
+    if (state.activeView === 'roadmap' || state.activeView === 'practice' || state.activeView === 'dictionary') {
+      state.activeView = 'home';
       state.scrollY = 0;
       saveState();
       pushHistorySnapshot();
@@ -1518,6 +1523,8 @@
       renderPracticeView();
     } else if (state.activeView === 'dictionary') {
       renderDictionaryView();
+    } else if (state.activeView === 'roadmap') {
+      renderRoadmapView();
     } else if (state.activeView === 'lesson') {
       const ctx = findLessonContext(state.activeLessonId);
       if (ctx) {
@@ -1527,12 +1534,12 @@
         }
         renderLessonView(ctx);
       } else {
-        state.activeView = 'roadmap';
+        state.activeView = 'home';
         state.activeLessonId = null;
-        renderRoadmapView();
+        renderHomeView();
       }
     } else {
-      renderRoadmapView();
+      renderHomeView();
     }
 
     if (restoreScrollY !== null) {
@@ -1548,7 +1555,407 @@
   }
 
   // ---------------------------------------------------------------------------
-  // VIEW 1: Track Switcher & Chapter / Unit Roadmap
+  // VIEW 0: Clean, Lively Home Dashboard
+  // ---------------------------------------------------------------------------
+  const HOME_SPARKS = [
+    {
+      tag: 'Banglish → Natural',
+      prompt: 'Instead of "I am giving exam tomorrow", what sounds natural?',
+      options: ['I am taking an exam tomorrow.', 'I am doing an exam tomorrow.', 'I am putting an exam tomorrow.'],
+      answerIdx: 0,
+      note: 'In English, students "take" or "sit for" an exam—teachers "give" it.'
+    },
+    {
+      tag: 'Polite Email',
+      prompt: 'Which closing sounds warm and professional?',
+      options: ['Do the needful ASAP.', 'Looking forward to your thoughts.', 'Reply me fast please.'],
+      answerIdx: 1,
+      note: '"Looking forward to your thoughts" is polite, clear, and modern.'
+    },
+    {
+      tag: 'Daily Conversation',
+      prompt: 'How do you politely ask someone to repeat?',
+      options: ['Tell again.', 'Sorry, could you catch that again?', 'Sorry, could you say that again?'],
+      answerIdx: 2,
+      note: '"Sorry, could you say that again?" is natural everywhere.'
+    },
+    {
+      tag: 'Office & Clients',
+      prompt: 'Best way to say "I will send it after some time"?',
+      options: ['I will send it shortly.', 'I will send it back time.', 'I will give it after sometime.'],
+      answerIdx: 0,
+      note: '"Shortly" or "in a little while" sounds crisp and fluent.'
+    },
+    {
+      tag: 'Pronunciation & Idiom',
+      prompt: 'What does "call it a day" mean?',
+      options: ['Schedule a morning meeting', 'Stop working for today', 'Make a phone call'],
+      answerIdx: 1,
+      note: '"Let’s call it a day" = let’s wrap up work for today.'
+    },
+    {
+      tag: 'Campus & Viva',
+      prompt: 'How do you respectfully disagree in a viva?',
+      options: ['You are totally wrong.', 'I see your point, though our data suggests…', 'No sir, impossible.'],
+      answerIdx: 1,
+      note: 'Acknowledging first ("I see your point, though…") sounds confident and academic.'
+    }
+  ];
+
+  function getDailyPhraseForTrack(track) {
+    const entries = getTrackLessons(track);
+    const phrasePool = [];
+    for (const entry of entries) {
+      if (Array.isArray(entry.lesson.shadowing)) {
+        for (const s of entry.lesson.shadowing) {
+          if (s && s.phrase) {
+            phrasePool.push({
+              phrase: s.phrase,
+              meaningBn: s.meaningBn || '',
+              tip: s.tip || '',
+              unitLabel: 'Unit ' + entry.unit.number + ' · ' + entry.lesson.title
+            });
+          }
+        }
+      }
+    }
+    const daySeed = new Date().getDate() + new Date().getMonth() * 31;
+    return phrasePool.length
+      ? phrasePool[(daySeed + (window.__vashaPhraseOffset || 0)) % phrasePool.length]
+      : {
+          phrase: 'Could we align on the next step before Friday?',
+          meaningBn: 'শুক্রবারের আগে পরবর্তী ধাপটা কি ঠিক করে নিতে পারি?',
+          tip: 'Calm, confident workplace phrasing.',
+          unitLabel: (track && track.bookTitle) || 'Vasha Dock'
+        };
+  }
+
+  function renderHomeView() {
+    const track = getActiveRoadmapTrack();
+    const allEntries = track ? getTrackLessons(track) : [];
+    const totalLessons = allEntries.length || (track ? Number(track.totalLessons) || 0 : 0);
+    const completedInTrack = allEntries.filter((e) => state.completedLessons.includes(e.lesson.id)).length;
+    const trackProgressPct = totalLessons ? Math.round((completedInTrack / totalLessons) * 100) : 0;
+    const suggested = track ? getSuggestedLessonForTrack(track) : null;
+    const hasStartedTrack = completedInTrack > 0 || allEntries.some((e) => Boolean(state.lessonProgress[e.lesson.id]));
+
+    const todayXp = getTodayXp();
+    const dailyGoal = (state.settings && state.settings.dailyGoalXp) || 60;
+    const dailyPct = Math.min(100, Math.round((todayXp / dailyGoal) * 100));
+    const ringRadius = 21;
+    const ringCirc = 2 * Math.PI * ringRadius;
+    const ringOffset = ringCirc - (dailyPct / 100) * ringCirc;
+
+    const hr = new Date().getHours();
+    const greeting = hr < 5
+      ? 'Late-night focus'
+      : hr < 12
+      ? 'Good morning'
+      : hr < 17
+      ? 'Good afternoon'
+      : 'Good evening';
+
+    const userName = getUserName();
+    const dailyPhrase = getDailyPhraseForTrack(track);
+    const dailyPhraseSaved = isPhraseSaved('daily_' + dailyPhrase.phrase.slice(0, 24));
+
+    const sparkIdx = (window.__vashaHomeSparkIdx || 0) % HOME_SPARKS.length;
+    const spark = HOME_SPARKS[sparkIdx];
+    const sparkChoice = typeof window.__vashaHomeSparkChoice === 'number' ? window.__vashaHomeSparkChoice : null;
+    const sparkAnswered = sparkChoice !== null;
+    const sparkRight = sparkAnswered && sparkChoice === spark.answerIdx;
+
+    const typingBest = (state.practiceStats && state.practiceStats.typingBestWpm) || 0;
+    const speakingBest = (state.practiceStats && state.practiceStats.speakingBestAccuracy) || 0;
+
+    mainEl.innerHTML = `
+      <div class="view-enter space-y-5 pb-8">
+        <!-- Cheerful Welcome & Daily Momentum Hero -->
+        <section class="dock-card stagger-in overflow-hidden p-5 sm:p-7">
+          <div class="flex flex-col justify-between gap-5 md:flex-row md:items-center">
+            <div class="min-w-0 space-y-2">
+              <div class="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 text-[11px] font-semibold accent-text">
+                ${ICONS.spark}
+                <span>${escapeHtml(greeting)}${userName ? ', ' + escapeHtml(userName) : ''}</span>
+              </div>
+              <h1 class="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+                ${todayXp >= dailyGoal ? 'Goal crushed today—keep glowing!' : 'Ready for a calm 5-minute win?'}
+              </h1>
+              <p class="text-sm text-muted">
+                ${todayXp >= dailyGoal
+                  ? `You earned ${todayXp} XP today. Try a quick spark or explore another lesson.`
+                  : `${Math.max(0, dailyGoal - todayXp)} XP left to reach your ${dailyGoal} XP daily goal.`}
+              </p>
+
+              ${
+                !userName
+                  ? `
+                    <form id="quick-name-form" class="mt-2 flex max-w-xs items-center gap-2 rounded-xl border border-line bg-paper p-1.5">
+                      <input type="text" id="quick-name-input" maxlength="32" placeholder="Your name (e.g., Rafi)..." class="min-w-0 flex-1 bg-transparent px-2 py-1 text-xs text-ink focus:outline-none">
+                      <button type="submit" class="rounded-lg bg-ink px-2.5 py-1 text-[11px] font-semibold text-white transition hover:opacity-90">Save</button>
+                    </form>
+                  `
+                  : ''
+              }
+
+              <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                ${
+                  suggested
+                    ? `
+                      <button type="button" data-open-lesson="${escapeHtml(suggested.lesson.id)}" class="btn-primary px-5 py-2.5 text-sm">
+                        <span>${hasStartedTrack ? 'Continue Lesson' : 'Start Learning'}</span>
+                        ${ICONS.arrowRight}
+                      </button>
+                    `
+                    : ''
+                }
+                <button type="button" data-nav="roadmap" class="btn-secondary px-4 py-2.5 text-sm">
+                  <span>All Courses</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Lively Daily Progress Ring -->
+            <div class="flex items-center gap-4 self-start rounded-2xl border border-line bg-paper px-4 py-3 md:self-center">
+              <div class="relative flex h-16 w-16 shrink-0 items-center justify-center" title="${todayXp} / ${dailyGoal} XP today">
+                <svg class="h-16 w-16 -rotate-90" viewBox="0 0 52 52" aria-hidden="true">
+                  <circle class="daily-ring-track" cx="26" cy="26" r="${ringRadius}" fill="none" stroke-width="4.5"/>
+                  <circle class="daily-ring-fill" cx="26" cy="26" r="${ringRadius}" fill="none" stroke-width="4.5" stroke-linecap="round"
+                    stroke-dasharray="${ringCirc.toFixed(2)}" stroke-dashoffset="${ringOffset.toFixed(2)}"/>
+                </svg>
+                <span class="font-display absolute text-xs font-bold text-ink tabular-nums">${dailyPct}%</span>
+              </div>
+              <div class="text-xs">
+                <p class="font-display font-bold text-ink tabular-nums">${todayXp} / ${dailyGoal} XP</p>
+                <p class="text-muted">Today’s goal</p>
+                <p class="mt-0.5 font-semibold accent-text tabular-nums">${state.streak || 0} day streak</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lively Quick Spark + Daily Phrase -->
+        <section class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <!-- Fun 1-Tap Quick Spark Quiz -->
+          <div class="dock-card stagger-in flex flex-col justify-between p-5 lg:col-span-6" style="animation-delay: 40ms">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold accent-text">
+                  ${ICONS.zap}
+                  <span>Quick Spark · ${escapeHtml(spark.tag)}</span>
+                </span>
+                <button type="button" id="home-next-spark-btn" class="text-xs font-semibold text-muted transition hover:text-ink">Next →</button>
+              </div>
+              <p class="font-display mt-3 text-base font-semibold text-ink">${escapeHtml(spark.prompt)}</p>
+              <div class="mt-3 space-y-2">
+                ${spark.options.map((opt, idx) => {
+                  let cls = 'border-line bg-paper text-ink hover:border-[var(--accent-border)]';
+                  if (sparkAnswered) {
+                    if (idx === spark.answerIdx) cls = 'border-emerald-300 bg-emerald-50 text-emerald-900 font-semibold';
+                    else if (idx === sparkChoice) cls = 'border-red-300 bg-red-50 text-red-900';
+                  }
+                  return `
+                    <button type="button" data-home-spark="${idx}" ${sparkAnswered ? 'disabled' : ''} class="w-full rounded-xl border px-3.5 py-2.5 text-left text-xs transition sm:text-sm ${cls}">
+                      ${escapeHtml(opt)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+            ${
+              sparkAnswered
+                ? `
+                  <div class="mt-3 rounded-xl border p-3 text-xs ${sparkRight ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900'}">
+                    <p class="font-semibold">${sparkRight ? 'Spot on! (+5 XP)' : 'Good try!'}</p>
+                    <p class="mt-0.5">${escapeHtml(spark.note)}</p>
+                  </div>
+                `
+                : ''
+            }
+          </div>
+
+          <!-- Interactive Daily Phrase Pulse -->
+          <div class="dock-card stagger-in flex flex-col justify-between p-5 lg:col-span-6" style="animation-delay: 80ms">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <span class="inline-flex items-center gap-1 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold accent-text">
+                  ${ICONS.spark}
+                  <span>Daily Phrase</span>
+                </span>
+                <button type="button" id="shuffle-daily-phrase-btn" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-muted transition hover:border-stone-300 hover:text-ink" title="Next phrase" aria-label="Next phrase">
+                  ${ICONS.refresh}
+                </button>
+              </div>
+              <p class="font-display mt-3 text-lg font-semibold leading-snug text-ink">
+                “${escapeHtml(dailyPhrase.phrase)}”
+              </p>
+              ${dailyPhrase.meaningBn ? `<p class="font-bangla mt-1.5 text-sm text-muted">${escapeHtml(dailyPhrase.meaningBn)}</p>` : ''}
+              ${dailyPhrase.tip ? `<p class="mt-2 text-xs text-muted">${escapeHtml(dailyPhrase.tip)}</p>` : ''}
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+              <button type="button" data-speak-text="${escapeHtml(dailyPhrase.phrase)}" class="btn-secondary px-3 py-1.5 text-xs">
+                ${ICONS.speaker}
+                <span>Listen</span>
+              </button>
+              <button type="button" id="daily-say-it-btn" data-say-phrase="${escapeHtml(dailyPhrase.phrase)}" class="btn-secondary px-3 py-1.5 text-xs">
+                ${ICONS.mic}
+                <span>Speak</span>
+              </button>
+              <button type="button" id="daily-save-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-muted transition hover:text-ink">
+                ${dailyPhraseSaved ? ICONS.bookmarkFilled : ICONS.bookmark}
+                <span>${dailyPhraseSaved ? 'Saved' : 'Save'}</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Clean 3-Tile Studio Shortcuts -->
+        <section class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <button type="button" data-nav="roadmap" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] accent-text">${ICONS.book}</span>
+              <span class="text-xs font-semibold accent-text tabular-nums">${trackProgressPct}%</span>
+            </div>
+            <h2 class="font-display mt-3 text-base font-bold text-ink group-hover:text-[var(--accent)]">Courses &amp; Roadmap</h2>
+            <p class="mt-0.5 text-xs text-muted">${track ? escapeHtml(track.name) + ' · ' + completedInTrack + '/' + totalLessons + ' lessons' : 'Browse all tracks'}</p>
+          </button>
+
+          <button type="button" data-nav="practice" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] accent-text">${ICONS.mic}</span>
+              <span class="text-xs font-semibold text-muted tabular-nums">${typingBest ? typingBest + ' WPM' : speakingBest ? speakingBest + '%' : '4 modes'}</span>
+            </div>
+            <h2 class="font-display mt-3 text-base font-bold text-ink group-hover:text-[var(--accent)]">Practice Lab</h2>
+            <p class="mt-0.5 text-xs text-muted">Typing, Speaking, Listening &amp; Sprint</p>
+          </button>
+
+          <button type="button" data-nav="dictionary" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] accent-text">${ICONS.search}</span>
+              <span class="text-xs font-semibold text-muted">EN ↔ BN</span>
+            </div>
+            <h2 class="font-display mt-3 text-base font-bold text-ink group-hover:text-[var(--accent)]">Dictionary</h2>
+            <p class="mt-0.5 text-xs text-muted">Meanings, synonyms &amp; spelling help</p>
+          </button>
+        </section>
+      </div>
+    `;
+
+    bindHomeEvents(dailyPhrase, track);
+  }
+
+  function bindHomeEvents(dailyPhrase, track) {
+    const quickNameForm = document.getElementById('quick-name-form');
+    const quickNameInput = document.getElementById('quick-name-input');
+    if (quickNameForm && quickNameInput) {
+      quickNameForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = quickNameInput.value.trim().slice(0, 32);
+        if (!val) return;
+        if (!state.userProfile) state.userProfile = { name: '', goals: [] };
+        state.userProfile.name = val;
+        playSound('correct');
+        saveState({ keepScroll: true });
+        render({ scrollToTop: false });
+        showToast('Welcome, ' + val + '!');
+      });
+    }
+
+    mainEl.querySelectorAll('[data-home-spark]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (typeof window.__vashaHomeSparkChoice === 'number') return;
+        const chosen = Number(btn.dataset.homeSpark);
+        const sparkIdx = (window.__vashaHomeSparkIdx || 0) % HOME_SPARKS.length;
+        const spark = HOME_SPARKS[sparkIdx];
+        window.__vashaHomeSparkChoice = chosen;
+        if (chosen === spark.answerIdx) {
+          awardXp(5, btn, false);
+          saveState({ keepScroll: true });
+        } else {
+          playSound('wrong');
+        }
+        render({ scrollToTop: false });
+      });
+    });
+
+    const nextSparkBtn = document.getElementById('home-next-spark-btn');
+    if (nextSparkBtn) {
+      nextSparkBtn.addEventListener('click', () => {
+        playSound('tap');
+        window.__vashaHomeSparkIdx = ((window.__vashaHomeSparkIdx || 0) + 1) % HOME_SPARKS.length;
+        window.__vashaHomeSparkChoice = null;
+        render({ scrollToTop: false });
+      });
+    }
+
+    mainEl.querySelectorAll('[data-speak-text]').forEach((btn) => {
+      btn.addEventListener('click', () => speakText(btn.dataset.speakText, btn));
+    });
+
+    const shuffleBtn = document.getElementById('shuffle-daily-phrase-btn');
+    if (shuffleBtn) {
+      shuffleBtn.addEventListener('click', () => {
+        playSound('tap');
+        window.__vashaPhraseOffset = (window.__vashaPhraseOffset || 0) + 1;
+        render({ scrollToTop: false });
+      });
+    }
+
+    const sayItBtn = document.getElementById('daily-say-it-btn');
+    if (sayItBtn) {
+      sayItBtn.addEventListener('click', () => {
+        playSound('tap');
+        stopSpeaking();
+        window.__vashaSpeakingPrompt = sayItBtn.dataset.sayPhrase || '';
+        state.activePracticeTab = 'speaking';
+        state.activeView = 'practice';
+        state.scrollY = 0;
+        saveState();
+        pushHistorySnapshot();
+        render({ scrollToTop: true });
+      });
+    }
+
+    const saveDailyBtn = document.getElementById('daily-save-btn');
+    if (saveDailyBtn && dailyPhrase) {
+      saveDailyBtn.addEventListener('click', () => {
+        const phraseId = 'daily_' + dailyPhrase.phrase.slice(0, 24);
+        toggleSavedPhrase({
+          id: phraseId,
+          english: dailyPhrase.phrase,
+          bangla: dailyPhrase.meaningBn || '',
+          trackId: track ? track.id : 'beginner',
+          trackName: track ? track.name : 'Beginner',
+          unitLabel: dailyPhrase.unitLabel,
+          sourceType: 'Daily Phrase',
+          tag: 'Daily Warm-Up'
+        });
+        playSound('tap');
+        render({ scrollToTop: false });
+      });
+    }
+
+    mainEl.querySelectorAll('[data-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.nav;
+        stopSpeaking();
+        cleanupPracticeTimers();
+        state.activeView = target;
+        state.scrollY = 0;
+        saveState();
+        pushHistorySnapshot();
+        render({ scrollToTop: true });
+      });
+    });
+
+    mainEl.querySelectorAll('[data-open-lesson]').forEach((btn) => {
+      btn.addEventListener('click', () => openLesson(btn.dataset.openLesson));
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // VIEW 1: Track Switcher & Chapter / Unit Roadmap (Courses Page)
   // ---------------------------------------------------------------------------
   function renderRoadmapView() {
     const track = getActiveRoadmapTrack();
@@ -1576,22 +1983,22 @@
       .map((t) => {
         const isSelected = t.id === track.id;
         const hrs = isBlueprintMode ? 20 : Math.round((getTrackLessons(t).reduce((s, e) => s + getLessonMinutes(e.lesson), 0) || (Number(t.estimatedHours) || 1) * 60) / 60 * 10) / 10;
-        const label = isBlueprintMode ? `${t.name} · 20 hrs` : `Book ${t.number} · ${hrs || 1} hrs`;
+        const label = isBlueprintMode ? '20 hrs' : `${hrs || 1} hrs`;
         return `
           <button
             type="button"
             role="tab"
             aria-selected="${isSelected}"
             data-track-tab="${escapeHtml(t.id)}"
-            class="track-tab flex flex-1 flex-col items-start rounded-xl border px-3.5 py-3 text-left sm:flex-row sm:items-center sm:justify-between sm:px-4 ${
+            class="track-tab flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left sm:px-3.5 ${
               isSelected ? 'border-[var(--accent-border)] bg-white text-ink' : 'border-transparent text-muted hover:text-ink'
             }"
           >
-            <div class="flex items-center gap-2">
-              <span class="h-2 w-2 rounded-full dot-${escapeHtml(t.id)}" aria-hidden="true"></span>
-              <span class="font-display text-sm font-semibold sm:text-[15px]">${escapeHtml(t.name)}</span>
+            <div class="flex min-w-0 items-center gap-2">
+              <span class="h-2 w-2 shrink-0 rounded-full dot-${escapeHtml(t.id)}" aria-hidden="true"></span>
+              <span class="font-display truncate text-xs font-semibold sm:text-sm">${escapeHtml(t.name)}</span>
             </div>
-            <span class="mt-0.5 pl-4 text-[11px] font-medium text-muted sm:mt-0 sm:pl-0 tabular-nums">${escapeHtml(label)}</span>
+            <span class="hidden shrink-0 text-[11px] font-medium text-muted sm:inline tabular-nums">${escapeHtml(label)}</span>
           </button>
         `;
       })
@@ -1609,7 +2016,7 @@
         const unitPct = unitTotal ? Math.round((unitDone / unitTotal) * 100) : 0;
         const unitMinutes = unit.lessons.reduce((sum, l) => sum + getLessonMinutes(l), 0);
         const unitInProgress = unitDone === 0 && unit.lessons.some((l) => Boolean(state.lessonProgress[l.id]));
-        const isExpanded = !isBlueprintMode || expandedUnitId === unit.id;
+        const isExpanded = expandedUnitId === unit.id;
 
         let statusBadge = '<span class="rounded-full border border-line bg-paper px-2.5 py-0.5 text-[11px] font-medium text-muted">Not started</span>';
         if (unitDone === unitTotal && unitTotal > 0) {
@@ -1627,9 +2034,9 @@
                 const ctaLabel = isDone ? 'Review' : isStarted ? 'Continue' : 'Start';
 
                 return `
-                  <div class="flex flex-col justify-between gap-3 border-t border-line px-5 py-4 transition hover:bg-[#FCFBF9] sm:flex-row sm:items-center sm:px-6">
+                  <div class="flex flex-col justify-between gap-2.5 border-t border-line px-4 py-3.5 transition hover:bg-[#FCFBF9] sm:flex-row sm:items-center sm:px-6">
                     <div class="flex items-start gap-3">
-                      <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
+                      <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                         isDone
                           ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
                           : isStarted
@@ -1638,23 +2045,22 @@
                       }" aria-hidden="true">
                         ${
                           isDone
-                            ? '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+                            ? '<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
                             : `<span class="h-1.5 w-1.5 rounded-full ${isStarted ? 'accent-bg' : 'bg-stone-300'}"></span>`
                         }
                       </span>
                       <div class="min-w-0">
-                        <h4 class="font-display text-[15px] font-semibold text-ink">${escapeHtml(lesson.title)}</h4>
-                        <p class="mt-0.5 text-sm text-muted leading-snug">${escapeHtml(lesson.goal)}</p>
-                        <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                        <h4 class="font-display text-sm font-semibold text-ink sm:text-[15px]">${escapeHtml(lesson.title)}</h4>
+                        <p class="mt-0.5 line-clamp-1 text-xs text-muted sm:line-clamp-none sm:text-sm">${escapeHtml(lesson.goal)}</p>
+                        <div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted">
                           <span class="inline-flex items-center gap-1">${ICONS.clock}${escapeHtml(getLessonDurationLabel(lesson))}</span>
                           <span class="tabular-nums font-medium accent-text">+${escapeHtml(lesson.xp)} XP</span>
-                          <span class="rounded-md bg-stone-100 px-2 py-0.5 font-medium text-stone-600">${escapeHtml(lesson.focus)}</span>
-                          ${isStarted ? `<span class="tabular-nums font-medium text-ink">${Math.round(ratio * 100)}% done</span>` : ''}
+                          ${isStarted ? `<span class="tabular-nums font-medium text-ink">${Math.round(ratio * 100)}%</span>` : ''}
                         </div>
                       </div>
                     </div>
-                    <div class="pl-9 sm:pl-0 shrink-0">
-                      <button type="button" data-open-lesson="${escapeHtml(lesson.id)}" class="${isDone || !suggested || suggested.lesson.id !== lesson.id ? 'btn-secondary' : 'btn-primary'} w-full text-sm sm:w-auto">
+                    <div class="pl-8 sm:pl-0 shrink-0">
+                      <button type="button" data-open-lesson="${escapeHtml(lesson.id)}" class="${isDone || !suggested || suggested.lesson.id !== lesson.id ? 'btn-secondary' : 'btn-primary'} w-full px-3.5 py-2 text-xs sm:w-auto sm:text-sm">
                         <span>${ctaLabel}</span>
                         ${ICONS.arrowRight}
                       </button>
@@ -1684,37 +2090,33 @@
 
         return `
           <article class="dock-card overflow-hidden ${isGoalMatch ? 'border-[var(--accent-border)]' : ''}">
-            <div class="p-5 sm:p-6">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="flex items-start gap-4">
-                  <span class="font-display tabular-nums text-3xl font-bold leading-none ${unitDone > 0 || unitInProgress ? 'accent-text' : 'text-stone-300'} sm:text-4xl">${escapeHtml(unit.number)}</span>
-                  <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                      <h3 class="font-display text-lg font-bold tracking-tight text-ink sm:text-xl">${escapeHtml(unit.title)}</h3>
-                      ${matchedGoalLabels.map((lbl) => `<span class="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold accent-text">${escapeHtml(lbl)}</span>`).join('')}
+            <div class="p-4 sm:p-6">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex min-w-0 items-start gap-3 sm:gap-4">
+                  <span class="font-display tabular-nums text-2xl font-bold leading-none ${unitDone > 0 || unitInProgress ? 'accent-text' : 'text-stone-300'} sm:text-3xl">${escapeHtml(unit.number)}</span>
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <h3 class="font-display text-base font-bold tracking-tight text-ink sm:text-lg">${escapeHtml(unit.title)}</h3>
+                      ${matchedGoalLabels.slice(0, 1).map((lbl) => `<span class="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold accent-text">${escapeHtml(lbl)}</span>`).join('')}
                     </div>
                     ${
                       unit.titleBn && shouldShowBanglaDirectly(track)
-                        ? `<p class="font-bangla text-sm font-medium accent-text">${escapeHtml(unit.titleBn)}</p>`
+                        ? `<p class="font-bangla text-xs font-medium accent-text sm:text-sm">${escapeHtml(unit.titleBn)}</p>`
                         : ''
                     }
-                    <p class="mt-1 max-w-xl text-sm text-muted leading-relaxed">${escapeHtml(unit.description)}</p>
+                    <p class="mt-1 line-clamp-2 max-w-xl text-xs text-muted leading-relaxed sm:line-clamp-none sm:text-sm">${escapeHtml(unit.description)}</p>
                   </div>
                 </div>
-                <div class="shrink-0">${statusBadge}</div>
+                <div class="hidden shrink-0 sm:block">${statusBadge}</div>
               </div>
 
               <!-- Unit Progress Bar & Expand Toggle -->
-              <div class="mt-5 flex items-center gap-3">
+              <div class="mt-3.5 flex items-center gap-3">
                 <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-100">
                   <div class="accent-progress-fill h-full rounded-full" style="width: ${unitPct}%"></div>
                 </div>
-                <span class="tabular-nums text-xs font-medium text-muted shrink-0">${unitDone} / ${unitTotal} lessons · ${escapeHtml(formatHoursLabel(unitMinutes))}</span>
-                ${
-                  isBlueprintMode
-                    ? `<button type="button" data-toggle-unit="${escapeHtml(unit.id)}" class="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-[var(--accent-border)]">${isExpanded ? 'Hide' : 'Open'}</button>`
-                    : ''
-                }
+                <span class="tabular-nums text-[11px] font-medium text-muted shrink-0">${unitDone}/${unitTotal} · ${escapeHtml(formatHoursLabel(unitMinutes))}</span>
+                <button type="button" data-toggle-unit="${escapeHtml(unit.id)}" class="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-[var(--accent-border)]">${isExpanded ? 'Hide' : 'Open'}</button>
               </div>
             </div>
             <div>${lessonsHtml}</div>
@@ -1723,269 +2125,81 @@
       })
       .join('');
 
-    const todayXp = getTodayXp();
-    const dailyGoal = (state.settings && state.settings.dailyGoalXp) || 60;
-    const dailyPct = Math.min(100, Math.round((todayXp / dailyGoal) * 100));
-    const ringRadius = 21;
-    const ringCirc = 2 * Math.PI * ringRadius;
-    const ringOffset = ringCirc - (dailyPct / 100) * ringCirc;
-
-    const hr = new Date().getHours();
-    const greeting = hr < 5
-      ? 'Late-night focus'
-      : hr < 12
-      ? 'Good morning'
-      : hr < 17
-      ? 'Good afternoon'
-      : 'Good evening';
-
-    // Pick a fresh Phrase of the Day from the active track's shadowing bank
-    const phrasePool = [];
-    for (const entry of allEntries) {
-      if (Array.isArray(entry.lesson.shadowing)) {
-        for (const s of entry.lesson.shadowing) {
-          if (s && s.phrase) {
-            phrasePool.push({
-              phrase: s.phrase,
-              meaningBn: s.meaningBn || '',
-              tip: s.tip || '',
-              unitLabel: 'Unit ' + entry.unit.number + ' · ' + entry.lesson.title
-            });
-          }
-        }
-      }
-    }
-    const daySeed = new Date().getDate() + new Date().getMonth() * 31;
-    const dailyPhrase = phrasePool.length
-      ? phrasePool[(daySeed + (window.__vashaPhraseOffset || 0)) % phrasePool.length]
-      : {
-          phrase: 'Could we align on the next step before Friday?',
-          meaningBn: 'শুক্রবারের আগে পরবর্তী ধাপটা কি ঠিক করে নিতে পারি?',
-          tip: 'Calm, confident workplace phrasing.',
-          unitLabel: track.bookTitle
-        };
-    const dailyPhraseSaved = isPhraseSaved('daily_' + dailyPhrase.phrase.slice(0, 24));
-
-    const typingBest = (state.practiceStats && state.practiceStats.typingBestWpm) || 0;
-    const speakingBest = (state.practiceStats && state.practiceStats.speakingBestAccuracy) || 0;
-    const listeningBest = (state.practiceStats && state.practiceStats.listeningBestAccuracy) || 0;
-    const drillBest = (state.practiceStats && state.practiceStats.drillBestScore) || 0;
-
-    const userName = getUserName();
     const userPossessive = getUserPossessive();
-    const selectedGoalIds = (state.userProfile && Array.isArray(state.userProfile.goals)) ? state.userProfile.goals : [];
-    const userGoalLabels = selectedGoalIds
-      .map((id) => FOCUS_GOALS.find((g) => g.id === id))
-      .filter(Boolean)
-      .map((g) => g.label);
-    const userGoal = userGoalLabels.join(' · ');
-    const totalAllBooksLessons = (curriculum.tracks || []).reduce((sum, t) => sum + (Number(t.totalLessons) || 20), 0);
-    const completedAllBooksLessons = state.completedLessons.length;
 
     mainEl.innerHTML = `
-      <div class="view-enter space-y-6 pb-8">
-        <!-- Lively Daily Momentum & Practice Studio Strip -->
-        <section class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <!-- Daily Momentum & Goal Ring -->
-          <div class="dock-card stagger-in flex flex-col justify-between p-5 lg:col-span-5">
-            <div class="flex items-center justify-between gap-4">
-              <div class="min-w-0">
-                <p class="text-[11px] font-semibold uppercase tracking-widest accent-text">${escapeHtml(greeting)}${userName ? ', ' + escapeHtml(userName) : ''}</p>
-                <h2 class="font-display mt-0.5 text-lg font-bold tracking-tight text-ink">${userPossessive ? escapeHtml(userPossessive) + ' Momentum' : 'Today’s Momentum'}</h2>
-                <p class="mt-0.5 text-xs text-muted">
-                  ${todayXp >= dailyGoal
-                    ? 'Daily goal hit! Keep your streak alive or test your speed.'
-                    : `${Math.max(0, dailyGoal - todayXp)} XP left to hit today’s ${dailyGoal} XP goal.`}
-                </p>
-                ${userGoal ? `<p class="mt-1 inline-flex items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-medium accent-text">Target: ${escapeHtml(userGoal)}</p>` : ''}
-              </div>
-              <div class="relative flex h-14 w-14 shrink-0 items-center justify-center" title="${todayXp} / ${dailyGoal} XP today">
-                <svg class="h-14 w-14 -rotate-90" viewBox="0 0 52 52" aria-hidden="true">
-                  <circle class="daily-ring-track" cx="26" cy="26" r="${ringRadius}" fill="none" stroke-width="4.5"/>
-                  <circle class="daily-ring-fill" cx="26" cy="26" r="${ringRadius}" fill="none" stroke-width="4.5" stroke-linecap="round"
-                    stroke-dasharray="${ringCirc.toFixed(2)}" stroke-dashoffset="${ringOffset.toFixed(2)}"/>
-                </svg>
-                <span class="font-display absolute text-xs font-bold text-ink tabular-nums">${dailyPct}%</span>
-              </div>
-            </div>
-
-            ${
-              !userName
-                ? `
-                  <form id="quick-name-form" class="mt-3 flex items-center gap-2 rounded-xl border border-line bg-paper p-2">
-                    <input type="text" id="quick-name-input" maxlength="32" placeholder="Your name (e.g., Rafi)..." class="min-w-0 flex-1 bg-transparent px-2 py-1 text-xs text-ink focus:outline-none">
-                    <button type="submit" class="rounded-lg bg-ink px-2.5 py-1 text-[11px] font-semibold text-white transition hover:opacity-90">Save</button>
-                  </form>
-                `
-                : ''
-            }
-
-            <!-- 4 Multi-Purpose Practice Lab Launchers -->
-            <div class="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-3.5 sm:grid-cols-4">
-              <button type="button" data-launch-practice="typing" class="group rounded-xl border border-line bg-paper px-2.5 py-2 text-left transition hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)]">
-                <div class="flex items-center justify-between gap-1 text-muted group-hover:text-[var(--accent)]">
-                  ${ICONS.keyboard}
-                  <span class="text-[10px] font-semibold tabular-nums">${typingBest ? typingBest + ' WPM' : 'Test'}</span>
-                </div>
-                <p class="font-display mt-1 text-xs font-semibold text-ink">Typing</p>
-              </button>
-              <button type="button" data-launch-practice="speaking" class="group rounded-xl border border-line bg-paper px-2.5 py-2 text-left transition hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)]">
-                <div class="flex items-center justify-between gap-1 text-muted group-hover:text-[var(--accent)]">
-                  ${ICONS.mic}
-                  <span class="text-[10px] font-semibold tabular-nums">${speakingBest ? speakingBest + '%' : 'Mic'}</span>
-                </div>
-                <p class="font-display mt-1 text-xs font-semibold text-ink">Speaking</p>
-              </button>
-              <button type="button" data-launch-practice="listening" class="group rounded-xl border border-line bg-paper px-2.5 py-2 text-left transition hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)]">
-                <div class="flex items-center justify-between gap-1 text-muted group-hover:text-[var(--accent)]">
-                  ${ICONS.speaker}
-                  <span class="text-[10px] font-semibold tabular-nums">${listeningBest ? listeningBest + '%' : 'Audio'}</span>
-                </div>
-                <p class="font-display mt-1 text-xs font-semibold text-ink">Listening</p>
-              </button>
-              <button type="button" data-launch-practice="drills" class="group rounded-xl border border-line bg-paper px-2.5 py-2 text-left transition hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)]">
-                <div class="flex items-center justify-between gap-1 text-muted group-hover:text-[var(--accent)]">
-                  ${ICONS.zap}
-                  <span class="text-[10px] font-semibold tabular-nums">${drillBest ? drillBest + ' pts' : '60s'}</span>
-                </div>
-                <p class="font-display mt-1 text-xs font-semibold text-ink">Sprint</p>
-              </button>
-            </div>
+      <div class="view-enter space-y-4 pb-8 sm:space-y-5">
+        <!-- Clean Category & Level Switcher -->
+        <section class="space-y-2.5">
+          <div class="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
+            ${FOCUS_GOALS.map((g) => {
+              const isGoalActive = (state.activeFocusGoal || 'all') === g.id;
+              return `
+                <button type="button" data-focus-goal="${g.id}" class="shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                  isGoalActive
+                    ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text'
+                    : 'border-line bg-white text-muted hover:text-ink'
+                }">${escapeHtml(g.label)}</button>
+              `;
+            }).join('')}
           </div>
 
-          <!-- Interactive Phrase of the Day -->
-          <div class="dock-card stagger-in flex flex-col justify-between p-5 lg:col-span-7" style="animation-delay: 50ms">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="inline-flex items-center gap-1 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold accent-text">
-                    ${ICONS.spark}
-                    <span>Phrase Pulse</span>
-                  </span>
-                  <span class="truncate text-[11px] text-muted">${escapeHtml(dailyPhrase.unitLabel)}</span>
-                </div>
-                <p class="font-display mt-2.5 text-base font-semibold leading-snug text-ink sm:text-lg">
-                  “${escapeHtml(dailyPhrase.phrase)}”
-                </p>
-                ${dailyPhrase.meaningBn ? `<p class="font-bangla mt-1 text-sm text-muted">${escapeHtml(dailyPhrase.meaningBn)}</p>` : ''}
-              </div>
-              <button type="button" id="shuffle-daily-phrase-btn" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-muted transition hover:border-stone-300 hover:text-ink" title="Next phrase" aria-label="Next phrase">
-                ${ICONS.refresh}
-              </button>
-            </div>
-
-            <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3.5">
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" data-speak-text="${escapeHtml(dailyPhrase.phrase)}" class="btn-secondary px-3 py-1.5 text-xs">
-                  ${ICONS.speaker}
-                  <span>Listen</span>
-                </button>
-                <button type="button" id="daily-say-it-btn" data-say-phrase="${escapeHtml(dailyPhrase.phrase)}" class="btn-secondary px-3 py-1.5 text-xs">
-                  ${ICONS.mic}
-                  <span>Try Saying It</span>
-                </button>
-                <button type="button" id="daily-save-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-muted transition hover:text-ink">
-                  ${dailyPhraseSaved ? ICONS.bookmarkFilled : ICONS.bookmark}
-                  <span>${dailyPhraseSaved ? 'Saved' : 'Save'}</span>
-                </button>
-              </div>
-              ${dailyPhrase.tip ? `<span class="text-[11px] text-muted">${escapeHtml(dailyPhrase.tip)}</span>` : ''}
-            </div>
-          </div>
-        </section>
-
-        <!-- Editorial Header & Track Mode -->
-        <section class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold accent-text">
-              ${ICONS.book}
-              <span>${escapeHtml(track.modeLabel)}</span>
-            </span>
-            <span class="text-xs font-medium text-muted tabular-nums">5 categories · 60 hrs each (300+ hrs total) · Offline-ready</span>
-          </div>
-
-          <!-- Goal / Category Switcher (60 hrs per category across Beginner, Intermediate & Expert) -->
-          <div class="space-y-1.5">
-            <p class="px-0.5 text-[11px] font-semibold uppercase tracking-wider text-muted">Choose Category (60 hrs across 3 levels each)</p>
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${FOCUS_GOALS.map((g) => {
-                const isGoalActive = (state.activeFocusGoal || 'all') === g.id;
-                return `
-                  <button type="button" data-focus-goal="${g.id}" class="rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                    isGoalActive
-                      ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text'
-                      : 'border-line bg-white text-muted hover:text-ink'
-                  }">${escapeHtml(g.label)}</button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <!-- Segmented Level / Book Switcher -->
-          <div role="tablist" aria-label="Choose learning track" class="grid grid-cols-1 gap-1 rounded-2xl border border-line bg-[#F3F1EC] p-1.5 sm:grid-cols-3 ${isBlueprintMode ? '' : 'lg:grid-cols-4'}">
+          <div role="tablist" aria-label="Choose learning track" class="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-[#F3F1EC] p-1 sm:grid-cols-3 ${isBlueprintMode ? '' : 'lg:grid-cols-4'}">
             ${trackTabsHtml}
           </div>
         </section>
 
         <!-- Active Book Progress Summary Card -->
-        <section class="dock-card p-6 sm:p-7">
-          <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <section class="dock-card p-5 sm:p-6">
+          <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div class="max-w-2xl">
-              <div class="flex flex-wrap items-center gap-2">
-                <p class="font-display text-xs font-semibold uppercase tracking-widest accent-text">${escapeHtml(track.bookTitle)}</p>
-                <span class="rounded-full border border-line bg-paper px-2.5 py-0.5 text-[11px] font-medium text-muted tabular-nums">Overall: ${completedAllBooksLessons} / ${totalAllBooksLessons} lessons</span>
-              </div>
-              <h1 class="font-display mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                ${userPossessive ? escapeHtml(userPossessive) + ' ' : ''}${escapeHtml(track.name)} English Track
+              <p class="font-display text-[11px] font-semibold uppercase tracking-widest accent-text">${escapeHtml(track.bookTitle)}</p>
+              <h1 class="font-display mt-1 text-xl font-bold tracking-tight text-ink sm:text-2xl">
+                ${userPossessive ? escapeHtml(userPossessive) + ' ' : ''}${escapeHtml(track.name)} Track
               </h1>
-              <p class="mt-2 text-[15px] leading-relaxed text-muted">${escapeHtml(track.subtitle)}</p>
+              <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-muted sm:line-clamp-none sm:text-sm">${escapeHtml(track.subtitle)}</p>
             </div>
 
             ${
               suggested
                 ? `
                   <div class="shrink-0">
-                    <button type="button" data-open-lesson="${escapeHtml(suggested.lesson.id)}" class="btn-primary w-full px-5 py-3 text-[15px] md:w-auto">
+                    <button type="button" data-open-lesson="${escapeHtml(suggested.lesson.id)}" class="btn-primary w-full px-5 py-2.5 text-sm md:w-auto">
                       <span>${completedInTrack === totalLessons && totalLessons > 0 ? 'Review Book' : hasStartedTrack ? 'Continue Learning' : 'Start Book ' + escapeHtml(track.number)}</span>
                       ${ICONS.arrowRight}
                     </button>
-                    <p class="mt-2 text-center text-[11px] text-muted md:text-right">
-                      Up next: ${escapeHtml(suggested.lesson.title)}
-                    </p>
                   </div>
                 `
                 : ''
             }
           </div>
 
-          <div class="mt-6 border-t border-line pt-5">
+          <div class="mt-4 border-t border-line pt-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
-              <span class="text-ink tabular-nums">${completedInTrack} of ${totalLessons} lessons · ${escapeHtml(formatHoursLabel(completedMinutes))} / ${escapeHtml(formatHoursLabel(totalMinutes))}</span>
-              <span class="accent-text tabular-nums">${trackProgressPct}% complete</span>
+              <span class="text-ink tabular-nums">${completedInTrack} / ${totalLessons} lessons</span>
+              <span class="accent-text tabular-nums">${trackProgressPct}%</span>
             </div>
-            <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-100">
+            <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-stone-100">
               <div class="accent-progress-fill h-full rounded-full" style="width: ${trackProgressPct}%"></div>
             </div>
           </div>
         </section>
 
         <!-- Chapter / Unit Roadmap -->
-        <section class="space-y-4">
-          <div class="flex items-end justify-between px-1">
-            <div>
-              <h2 class="font-display text-lg font-bold tracking-tight text-ink">Unit Roadmap</h2>
-              <p class="text-xs text-muted">Each realistic ${isBlueprintMode ? '5-min' : '3–5 min'} lesson combines Fixer drills, Tone Shifter, Dialogue, Shadowing, and a Practice Prompt.</p>
-            </div>
+        <section class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="font-display text-base font-bold tracking-tight text-ink sm:text-lg">Units</h2>
+            <span class="text-xs text-muted tabular-nums">${(track.units || []).length} units</span>
           </div>
-          <div class="space-y-4">${unitsHtml}</div>
+          <div class="space-y-3">${unitsHtml}</div>
         </section>
       </div>
     `;
 
-    bindRoadmapEvents(dailyPhrase, track);
+    bindRoadmapEvents();
   }
 
-  function bindRoadmapEvents(dailyPhrase, track) {
+  function bindRoadmapEvents() {
     const quickNameForm = document.getElementById('quick-name-form');
     const quickNameInput = document.getElementById('quick-name-input');
     if (quickNameForm && quickNameInput) {
@@ -6543,7 +6757,7 @@
     if (brandBtn) {
       brandBtn.addEventListener('click', () => {
         stopSpeaking();
-        state.activeView = 'roadmap';
+        state.activeView = 'home';
         state.scrollY = 0;
         saveState();
         pushHistorySnapshot();
@@ -6566,8 +6780,10 @@
           state.activeView = 'practice';
         } else if (target === 'dictionary') {
           state.activeView = 'dictionary';
-        } else {
+        } else if (target === 'roadmap') {
           state.activeView = 'roadmap';
+        } else {
+          state.activeView = 'home';
         }
         state.scrollY = 0;
         saveState();
