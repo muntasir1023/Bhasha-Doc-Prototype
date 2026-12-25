@@ -66,12 +66,12 @@
 }
 
 :root[data-track="professional"] {
-  --accent: #B45309;
-  --accent-hover: #92400E;
-  --accent-soft: #FFFBEB;
-  --accent-soft-strong: #FEF3C7;
-  --accent-border: #FDE68A;
-  --accent-ring: rgba(180, 83, 9, 0.22);
+  --accent: #0369A1;
+  --accent-hover: #075985;
+  --accent-soft: #F0F9FF;
+  --accent-soft-strong: #E0F2FE;
+  --accent-border: #BAE6FD;
+  --accent-ring: rgba(3, 105, 161, 0.22);
 }
 
 :root[data-track="ielts"] {
@@ -457,7 +457,7 @@ summary:focus-visible {
 /* Subtle Accent Dots on Track Tabs */
 .dot-beginner { background-color: #047857; }
 .dot-intermediate { background-color: #4338CA; }
-.dot-professional { background-color: #B45309; }
+.dot-professional { background-color: #0369A1; }
 .dot-ielts { background-color: #0F766E; }
 
 /* Custom Editorial Tone Shifter Range Slider */
@@ -964,13 +964,13 @@ details.hint-box summary::-webkit-details-marker {
 }
 
 :root[data-theme="dark"][data-track="professional"] {
-  --accent: #F59E0B;
-  --accent-hover: #D97706;
-  --accent-soft: rgba(245, 158, 11, 0.14);
-  --accent-soft-strong: rgba(245, 158, 11, 0.24);
-  --accent-border: rgba(252, 211, 77, 0.34);
-  --accent-ring: rgba(245, 158, 11, 0.28);
-  --accent-ink: #1F1203;
+  --accent: #38BDF8;
+  --accent-hover: #0EA5E9;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-soft-strong: rgba(56, 189, 248, 0.24);
+  --accent-border: rgba(125, 211, 252, 0.34);
+  --accent-ring: rgba(56, 189, 248, 0.28);
+  --accent-ink: #071926;
 }
 
 :root[data-theme="dark"][data-track="ielts"] {
