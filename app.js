@@ -123,6 +123,8 @@
   let expandedUnitId = null;
   let practiceBank = null;
   let practiceLoadPromise = null;
+  let gamesBank = null;
+  let gamesLoadPromise = null;
   let dictionaryBank = null;
   let dictionaryLoadPromise = null;
   let dictSearchQuery = '';
@@ -219,6 +221,18 @@
         drillBestScore: 0,
         drillsCompleted: 0
       },
+      gameStats: {
+        builder: { bestScore: 0, bestCombo: 0, played: 0, correct: 0 },
+        swipe: { bestScore: 0, bestCombo: 0, played: 0, correct: 0 },
+        prep: { bestScore: 0, bestCombo: 0, played: 0, correct: 0 },
+        pairs: { bestScore: 0, bestCombo: 0, played: 0, correct: 0 },
+        scramble: { bestScore: 0, bestCombo: 0, played: 0, correct: 0 },
+        synonym: { bestScore: 0, bestCombo: 0, played: 0, correct: 0 },
+        antonym: { bestScore: 0, bestCombo: 0, played: 0, correct: 0 },
+        idiom: { bestScore: 0, bestCombo: 0, played: 0, correct: 0 },
+        grammar: { bestScore: 0, bestCombo: 0, played: 0, correct: 0 },
+        tone: { bestScore: 0, bestCombo: 0, played: 0, correct: 0 }
+      },
       settings: {
         speechRate: 0.95,
         voiceURI: '',
@@ -240,7 +254,7 @@
     const activeTrack = VALID_TRACKS.includes(input.activeTrack) ? input.activeTrack : 'beginner';
     const activeFocusGoal = FOCUS_GOALS.some((g) => g.id === input.activeFocusGoal) ? input.activeFocusGoal : 'daily';
     const activeView = ['home', 'roadmap', 'lesson', 'practice', 'games', 'dictionary', 'saved'].includes(input.activeView) ? input.activeView : 'home';
-    const activePracticeTab = ['typing', 'speaking', 'listening', 'drills', 'games', 'toolkit'].includes(input.activePracticeTab) ? input.activePracticeTab : 'typing';
+    const activePracticeTab = ['typing', 'speaking', 'listening', 'drills', 'toolkit'].includes(input.activePracticeTab) ? input.activePracticeTab : 'typing';
     const activeStep = Number.isInteger(input.activeStep) && input.activeStep >= 0 && input.activeStep <= 5
       ? input.activeStep
       : 0;
@@ -407,6 +421,21 @@
         : base.skillXp,
       userProfile,
       practiceStats,
+      gameStats: (() => {
+        const out = {};
+        const modes = ['builder', 'swipe', 'prep', 'pairs', 'scramble', 'synonym', 'antonym', 'idiom', 'grammar', 'tone'];
+        const rawG = input.gameStats && typeof input.gameStats === 'object' ? input.gameStats : {};
+        modes.forEach((m) => {
+          const g = rawG[m] && typeof rawG[m] === 'object' ? rawG[m] : {};
+          out[m] = {
+            bestScore: Math.max(0, Math.round(Number(g.bestScore) || 0)),
+            bestCombo: Math.max(0, Math.round(Number(g.bestCombo) || 0)),
+            played: Math.max(0, Math.round(Number(g.played) || 0)),
+            correct: Math.max(0, Math.round(Number(g.correct) || 0))
+          };
+        });
+        return out;
+      })(),
       settings: {
         speechRate,
         voiceURI: typeof rawSettings.voiceURI === 'string' ? rawSettings.voiceURI : '',
@@ -672,7 +701,7 @@
     return state.dailyXpToday || 0;
   }
 
-  function awardXp(amount, anchorEl, celebrate) {
+  function awardXp(amount, anchorEl, celebrate, customSound) {
     const pts = Math.max(0, Math.round(Number(amount) || 0));
     if (!pts) return;
     touchStudyActivity();
@@ -688,7 +717,7 @@
         showToast('Daily goal reached (' + goal + ' XP)! Great momentum.');
       }
     } else {
-      playSound('correct');
+      playSound(customSound || 'correct');
     }
   }
 
@@ -766,6 +795,52 @@
         playTone(554.37, 0.07, 0.15, 0.052, 'sine');
         playTone(659.25, 0.14, 0.17, 0.055, 'sine');
         playTone(880.0, 0.21, 0.32, 0.06, 'sine');
+      } else if (type === 'game-builder') {
+        // Rising marimba triad
+        playTone(523.25, 0, 0.09, 0.045, 'triangle');
+        playTone(659.25, 0.05, 0.09, 0.045, 'triangle');
+        playTone(783.99, 0.1, 0.16, 0.05, 'triangle');
+      } else if (type === 'game-swipe') {
+        // Snappy arcade pop
+        playTone(480, 0, 0.07, 0.045, 'sine', 760);
+        playTone(880, 0.05, 0.1, 0.04, 'sine');
+      } else if (type === 'game-prep') {
+        // Crystal wheel sparkle
+        playTone(783.99, 0, 0.08, 0.04, 'sine');
+        playTone(987.77, 0.05, 0.12, 0.042, 'sine');
+      } else if (type === 'game-pairs') {
+        // Clear tuning-fork harmonic
+        playTone(587.33, 0, 0.14, 0.044, 'sine');
+        playTone(880.0, 0.04, 0.18, 0.036, 'sine');
+      } else if (type === 'game-scramble') {
+        // Playful 4-step xylophone cascade
+        playTone(523.25, 0, 0.06, 0.04, 'triangle');
+        playTone(587.33, 0.04, 0.06, 0.04, 'triangle');
+        playTone(659.25, 0.08, 0.06, 0.04, 'triangle');
+        playTone(783.99, 0.12, 0.14, 0.046, 'triangle');
+      } else if (type === 'game-synonym') {
+        // Warm dual-chord pluck
+        playTone(440.0, 0, 0.13, 0.042, 'sine');
+        playTone(659.25, 0.02, 0.15, 0.042, 'sine');
+      } else if (type === 'game-antonym') {
+        // Mirror octave bounce
+        playTone(659.25, 0, 0.07, 0.04, 'triangle');
+        playTone(329.63, 0.05, 0.08, 0.038, 'triangle');
+        playTone(659.25, 0.1, 0.14, 0.044, 'sine');
+      } else if (type === 'game-idiom') {
+        // Reveal shimmer
+        playTone(392.0, 0, 0.09, 0.04, 'sine');
+        playTone(493.88, 0.05, 0.1, 0.042, 'sine');
+        playTone(739.99, 0.1, 0.17, 0.046, 'sine');
+      } else if (type === 'game-grammar') {
+        // Crisp precision ding
+        playTone(698.46, 0, 0.08, 0.042, 'sine');
+        playTone(1046.5, 0.06, 0.15, 0.045, 'sine');
+      } else if (type === 'game-tone') {
+        // Smooth 3-note jazz glide
+        playTone(440.0, 0, 0.09, 0.04, 'sine');
+        playTone(554.37, 0.05, 0.09, 0.04, 'sine');
+        playTone(698.46, 0.1, 0.16, 0.044, 'sine');
       }
     } catch (err) {
       // Ignore Web Audio blocks when autoplay policy restricts before gesture
@@ -2100,6 +2175,10 @@
     if (drillRuntime && drillRuntime.timerId) {
       clearInterval(drillRuntime.timerId);
       drillRuntime.timerId = null;
+    }
+    if (toolkitRuntime && toolkitRuntime.cueTimerId) {
+      clearInterval(toolkitRuntime.cueTimerId);
+      toolkitRuntime.cueTimerId = null;
     }
   }
 
@@ -6544,6 +6623,71 @@
     return gamesRuntime;
   }
 
+  async function ensureGamesLoaded() {
+    if (gamesBank) return gamesBank;
+    if (gamesLoadPromise) return gamesLoadPromise;
+    gamesLoadPromise = (async () => {
+      try {
+        const res = await fetchJsonAsset('./data/games.json');
+        if (res && res.ok) {
+          gamesBank = await res.json();
+        }
+      } catch (err) {
+        console.warn('Could not load data/games.json, using starter game bank:', err);
+      }
+      return gamesBank;
+    })();
+    return gamesLoadPromise;
+  }
+
+  function getGamePool(mode) {
+    if (gamesBank && Array.isArray(gamesBank[mode]) && gamesBank[mode].length > 0) {
+      return gamesBank[mode];
+    }
+    const fallbacks = {
+      builder: GAME_SENTENCES,
+      swipe: BANGLISH_SWIPE_CARDS,
+      prep: PREP_WHEEL_ITEMS,
+      pairs: MINIMAL_PAIR_ITEMS,
+      scramble: WORD_SCRAMBLE_ITEMS,
+      synonym: SYNONYM_SPRINT_ITEMS,
+      antonym: ANTONYM_FLIP_ITEMS,
+      idiom: IDIOM_DECODER_ITEMS,
+      grammar: GRAMMAR_DOCTOR_ITEMS,
+      tone: TONE_MATCHER_ITEMS
+    };
+    return fallbacks[mode] || GAME_SENTENCES;
+  }
+
+  function getGameStats(mode) {
+    if (!state.gameStats) state.gameStats = {};
+    if (!state.gameStats[mode]) {
+      state.gameStats[mode] = { bestScore: 0, bestCombo: 0, played: 0, correct: 0 };
+    }
+    return state.gameStats[mode];
+  }
+
+  function recordGameOutcome(mode, isWin, basePts, anchorEl) {
+    const rt = ensureGamesRuntime();
+    const gs = getGameStats(mode);
+    gs.played += 1;
+    bumpDailyQuest('practice');
+    if (isWin) {
+      gs.correct += 1;
+      rt.combo += 1;
+      const mult = rt.combo >= 5 ? 3 : rt.combo >= 3 ? 2 : 1;
+      const pts = basePts * mult;
+      rt.sessionScore = (rt.sessionScore || 0) + pts;
+      if (rt.sessionScore > gs.bestScore) gs.bestScore = rt.sessionScore;
+      if (rt.combo > gs.bestCombo) gs.bestCombo = rt.combo;
+      awardXp(pts, anchorEl, rt.sessionScore >= 50 && rt.sessionScore === gs.bestScore, 'game-' + mode);
+    } else {
+      rt.combo = 0;
+      playSound('wrong');
+    }
+    saveState({ keepScroll: true });
+  }
+
   function renderGamesView() {
     const isBn = getUiLang() === 'bn';
     mainEl.innerHTML = `
@@ -6554,14 +6698,14 @@
             <span>${escapeHtml(t('backToHome'))}</span>
           </button>
           <span class="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold accent-text">
-            ${isBn ? '১০টি ইংরেজি মিনি-গেম' : '10 English Mini-Games'}
+            ${isBn ? '১০টি গেম · ৩০,০০০+ প্রশ্ন' : '10 Games · 30,000+ Items'}
           </span>
         </div>
 
         <section class="dock-card p-5 sm:p-6">
           <p class="font-display text-xs font-semibold uppercase tracking-widest accent-text">${isBn ? 'খেলতে খেলতে ইংরেজি শিখুন' : 'Play & Learn Arcade'}</p>
           <h1 class="font-display mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl ${isBn ? 'font-bangla' : ''}">${escapeHtml(t('gamesTitle'))}</h1>
-          <p class="mt-1 text-sm text-muted ${isBn ? 'font-bangla' : ''}">${isBn ? '১০টি সম্পূর্ণ আলাদা মজার গেমের মাধ্যমে বাক্য গঠন, শব্দভাণ্ডার, ব্যাকরণ ও উচ্চারণ অনুশীলন করুন।' : 'Build sentences, catch Banglish traps, decode idioms, sharpen listening, and master grammar across 10 distinct games.'}</p>
+          <p class="mt-1 text-sm text-muted ${isBn ? 'font-bangla' : ''}">${isBn ? 'প্রতিটি গেমে ৩,০০০টি করে প্রশ্ন, নিজস্ব সাউন্ড ইফেক্ট এবং আলাদা বেস্ট স্কোর ট্র্যাকিং রয়েছে।' : '3,000 unique items per game with distinct sound effects and individual Best Score tracking.'}</p>
         </section>
 
         <div id="games-stage-container"></div>
@@ -6573,12 +6717,22 @@
 
     const stage = document.getElementById('games-stage-container');
     renderGamesLab(stage);
+    if (!gamesBank) {
+      ensureGamesLoaded().then(() => {
+        if (state.activeView === 'games') {
+          renderGamesLab(document.getElementById('games-stage-container'));
+        }
+      });
+    }
   }
 
   function renderGamesLab(container) {
     if (!container) return;
     const rt = ensureGamesRuntime();
     const isBn = getUiLang() === 'bn';
+    const pool = getGamePool(rt.mode);
+    const gs = getGameStats(rt.mode);
+    const acc = gs.played ? Math.round((gs.correct / gs.played) * 100) : 0;
     const modes = [
       { id: 'builder', en: '1. Sentence Builder', bn: '১. বাক্য গঠন' },
       { id: 'swipe', en: '2. Spot Banglish', bn: '২. বাংলিশ ধরো' },
@@ -6594,7 +6748,7 @@
 
     let body = '';
     if (rt.mode === 'builder') {
-      const item = GAME_SENTENCES[rt.idx % GAME_SENTENCES.length];
+      const item = pool[rt.idx % pool.length];
       if (!rt.shuffledOrder || rt.shuffledOrder.length !== item.words.length) {
         rt.shuffledOrder = item.words.map((_, i) => i).sort((a, b) => ((a * 7 + rt.idx * 3) % 11) - ((b * 7 + rt.idx * 3) % 11));
       }
@@ -6626,7 +6780,7 @@
         </div>
       `;
     } else if (rt.mode === 'swipe') {
-      const card = BANGLISH_SWIPE_CARDS[rt.idx % BANGLISH_SWIPE_CARDS.length];
+      const card = pool[rt.idx % pool.length];
       body = `
         <div class="space-y-4 text-center">
           <div class="rounded-2xl border border-line bg-paper p-6">
@@ -6641,7 +6795,7 @@
         </div>
       `;
     } else if (rt.mode === 'prep') {
-      const item = PREP_WHEEL_ITEMS[rt.idx % PREP_WHEEL_ITEMS.length];
+      const item = pool[rt.idx % pool.length];
       body = `
         <div class="space-y-4">
           <div class="rounded-xl border border-line bg-paper p-5">
@@ -6654,7 +6808,7 @@
         </div>
       `;
     } else if (rt.mode === 'pairs') {
-      const item = MINIMAL_PAIR_ITEMS[rt.idx % MINIMAL_PAIR_ITEMS.length];
+      const item = pool[rt.idx % pool.length];
       const targetWord = item.pair[item.targetIdx];
       body = `
         <div class="space-y-4 text-center">
@@ -6668,7 +6822,7 @@
         </div>
       `;
     } else if (rt.mode === 'scramble') {
-      const item = WORD_SCRAMBLE_ITEMS[rt.idx % WORD_SCRAMBLE_ITEMS.length];
+      const item = pool[rt.idx % pool.length];
       const scrambled = item.word.split('').sort((a, b) => a.charCodeAt(0) - b.charCodeAt(0)).join(' · ');
       body = `
         <div class="space-y-4">
@@ -6684,8 +6838,7 @@
         </div>
       `;
     } else if (rt.mode === 'synonym' || rt.mode === 'antonym') {
-      const list = rt.mode === 'synonym' ? SYNONYM_SPRINT_ITEMS : ANTONYM_FLIP_ITEMS;
-      const item = list[rt.idx % list.length];
+      const item = pool[rt.idx % pool.length];
       body = `
         <div class="space-y-4">
           <div class="rounded-xl border border-line bg-paper p-5">
@@ -6703,7 +6856,7 @@
         </div>
       `;
     } else if (rt.mode === 'idiom') {
-      const item = IDIOM_DECODER_ITEMS[rt.idx % IDIOM_DECODER_ITEMS.length];
+      const item = pool[rt.idx % pool.length];
       body = `
         <div class="space-y-4">
           <div class="rounded-xl border border-line bg-paper p-5">
@@ -6716,7 +6869,7 @@
         </div>
       `;
     } else if (rt.mode === 'grammar') {
-      const item = GRAMMAR_DOCTOR_ITEMS[rt.idx % GRAMMAR_DOCTOR_ITEMS.length];
+      const item = pool[rt.idx % pool.length];
       body = `
         <div class="space-y-4">
           <div class="rounded-xl border border-red-200 bg-red-50/70 p-4">
@@ -6729,7 +6882,7 @@
         </div>
       `;
     } else {
-      const item = TONE_MATCHER_ITEMS[rt.idx % TONE_MATCHER_ITEMS.length];
+      const item = pool[rt.idx % pool.length];
       body = `
         <div class="space-y-4">
           <div class="rounded-xl border border-line bg-paper p-5">
@@ -6747,10 +6900,34 @@
       <div class="dock-card p-5 sm:p-7 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap gap-1.5">
-            ${modes.map((m) => `<button type="button" data-game-mode="${m.id}" class="rounded-full border px-3 py-1.5 text-xs font-semibold transition ${rt.mode === m.id ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text' : 'border-line bg-white text-muted hover:text-ink'}">${escapeHtml(isBn ? m.bn : m.en)}</button>`).join('')}
+            ${modes.map((m) => {
+              const mStats = getGameStats(m.id);
+              return `<button type="button" data-game-mode="${m.id}" class="rounded-full border px-3 py-1.5 text-xs font-semibold transition ${rt.mode === m.id ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text' : 'border-line bg-white text-muted hover:text-ink'}">${escapeHtml(isBn ? m.bn : m.en)}${mStats.bestScore ? ` · ${mStats.bestScore}` : ''}</button>`;
+            }).join('')}
           </div>
           <button type="button" id="game-next-btn" class="btn-secondary px-3 py-1.5 text-xs">${ICONS.refresh}<span>${isBn ? 'পরেরটি' : 'Next'}</span></button>
         </div>
+
+        <!-- Per-Game Live Scoreboard -->
+        <div class="grid grid-cols-4 gap-2 rounded-xl border border-line bg-paper p-2.5 text-center text-xs tabular-nums">
+          <div>
+            <p class="text-[10px] uppercase text-muted">${isBn ? 'স্কোর' : 'Score'}</p>
+            <p class="font-display font-bold text-ink">${rt.sessionScore || 0}</p>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase text-muted">${isBn ? 'বেস্ট' : 'Best'}</p>
+            <p class="font-display font-bold accent-text">${gs.bestScore}</p>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase text-muted">${isBn ? 'কম্বো' : 'Combo'}</p>
+            <p class="font-display font-bold text-ink">${rt.combo}x</p>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase text-muted">${isBn ? 'সঠিক' : 'Accuracy'}</p>
+            <p class="font-display font-bold text-ink">${acc}% · ${(rt.idx % pool.length) + 1}/${pool.length}</p>
+          </div>
+        </div>
+
         ${body}
         ${rt.feedback ? `<div class="rounded-xl border p-3 text-xs font-medium ${rt.feedback.ok ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900'}">${escapeHtml(rt.feedback.msg)}</div>` : ''}
       </div>
@@ -6759,7 +6936,9 @@
     container.querySelectorAll('[data-game-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         rt.mode = btn.dataset.gameMode;
-        rt.idx = 0;
+        rt.idx = Math.floor(Math.random() * getGamePool(rt.mode).length);
+        rt.sessionScore = 0;
+        rt.combo = 0;
         rt.pickedIndices = [];
         rt.shuffledOrder = null;
         rt.scrambleInput = '';
@@ -6800,17 +6979,18 @@
     const checkBtn = document.getElementById('game-builder-check');
     if (checkBtn) {
       checkBtn.addEventListener('click', () => {
-        const item = GAME_SENTENCES[rt.idx % GAME_SENTENCES.length];
+        const item = pool[rt.idx % pool.length];
         const userStr = rt.pickedIndices.map((i) => item.words[i]).join(' ');
         const targetStr = item.words.join(' ');
-        bumpDailyQuest('practice');
         if (userStr === targetStr) {
-          rt.feedback = { ok: true, msg: (isBn ? 'দারুণ! (+১০ XP) — ' : 'Spot on! (+10 XP) — ') + '"' + targetStr + '"' };
-          awardXp(10, checkBtn, false);
-          saveState({ keepScroll: true });
+          rt.feedback = { ok: true, msg: (isBn ? 'দারুণ! — ' : 'Spot on! — ') + '"' + targetStr + '"' };
+          recordGameOutcome('builder', true, 10, checkBtn);
+          rt.idx += 1;
+          rt.pickedIndices = [];
+          rt.shuffledOrder = null;
         } else {
           rt.feedback = { ok: false, msg: (isBn ? 'প্রায় হয়েছে! সঠিক ক্রম: ' : 'Almost! Correct order: ') + '"' + targetStr + '"' };
-          playSound('wrong');
+          recordGameOutcome('builder', false, 0, checkBtn);
         }
         renderGamesLab(container);
       });
@@ -6818,61 +6998,56 @@
 
     container.querySelectorAll('[data-swipe-ans]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const card = BANGLISH_SWIPE_CARDS[rt.idx % BANGLISH_SWIPE_CARDS.length];
+        const card = pool[rt.idx % pool.length];
         const picked = btn.dataset.swipeAns === 'true';
-        bumpDailyQuest('practice');
         const note = isBn && card.noteBn ? card.noteBn : card.note;
         if (picked === card.isNatural) {
-          rt.combo += 1;
-          rt.feedback = { ok: true, msg: (isBn ? 'সঠিক! (+৮ XP) ' : 'Correct! (+8 XP) ') + note };
-          awardXp(8, btn, false);
-          saveState({ keepScroll: true });
+          rt.feedback = { ok: true, msg: (isBn ? 'সঠিক! ' : 'Correct! ') + note };
+          recordGameOutcome('swipe', true, 8, btn);
         } else {
-          rt.combo = 0;
           rt.feedback = { ok: false, msg: note };
-          playSound('wrong');
+          recordGameOutcome('swipe', false, 0, btn);
         }
         rt.idx += 1;
         renderGamesLab(container);
       });
     });
 
-    const handleQuizChoice = (btn, list, attrKey) => {
-      const item = list[rt.idx % list.length];
+    const handleQuizChoice = (btn, attrKey) => {
+      const item = pool[rt.idx % pool.length];
       const chosen = Number(btn.getAttribute(attrKey));
-      bumpDailyQuest('practice');
       const tip = isBn && item.tipBn ? item.tipBn : item.tip;
       if (chosen === item.ans) {
-        rt.feedback = { ok: true, msg: (isBn ? 'চমৎকার! (+৮ XP) ' : 'Clean! (+8 XP) ') + tip };
-        awardXp(8, btn, false);
-        saveState({ keepScroll: true });
+        rt.feedback = { ok: true, msg: (isBn ? 'চমৎকার! ' : 'Clean! ') + tip };
+        recordGameOutcome(rt.mode, true, 8, btn);
+        rt.idx += 1;
       } else {
         rt.feedback = { ok: false, msg: tip };
-        playSound('wrong');
+        recordGameOutcome(rt.mode, false, 0, btn);
       }
       renderGamesLab(container);
     };
 
-    container.querySelectorAll('[data-prep-ans]').forEach((btn) => btn.addEventListener('click', () => handleQuizChoice(btn, PREP_WHEEL_ITEMS, 'data-prep-ans')));
-    container.querySelectorAll('[data-lex-ans]').forEach((btn) => btn.addEventListener('click', () => handleQuizChoice(btn, rt.mode === 'synonym' ? SYNONYM_SPRINT_ITEMS : ANTONYM_FLIP_ITEMS, 'data-lex-ans')));
-    container.querySelectorAll('[data-idiom-ans]').forEach((btn) => btn.addEventListener('click', () => handleQuizChoice(btn, IDIOM_DECODER_ITEMS, 'data-idiom-ans')));
-    container.querySelectorAll('[data-gram-ans]').forEach((btn) => btn.addEventListener('click', () => handleQuizChoice(btn, GRAMMAR_DOCTOR_ITEMS, 'data-gram-ans')));
-    container.querySelectorAll('[data-tone-ans]').forEach((btn) => btn.addEventListener('click', () => handleQuizChoice(btn, TONE_MATCHER_ITEMS, 'data-tone-ans')));
+    container.querySelectorAll('[data-prep-ans]').forEach((btn) => btn.addEventListener('click', () => handleQuizChoice(btn, 'data-prep-ans')));
+    container.querySelectorAll('[data-lex-ans]').forEach((btn) => btn.addEventListener('click', () => handleQuizChoice(btn, 'data-lex-ans')));
+    container.querySelectorAll('[data-idiom-ans]').forEach((btn) => btn.addEventListener('click', () => handleQuizChoice(btn, 'data-idiom-ans')));
+    container.querySelectorAll('[data-gram-ans]').forEach((btn) => btn.addEventListener('click', () => handleQuizChoice(btn, 'data-gram-ans')));
+    container.querySelectorAll('[data-tone-ans]').forEach((btn) => btn.addEventListener('click', () => handleQuizChoice(btn, 'data-tone-ans')));
 
     const scrambleInput = document.getElementById('game-scramble-input');
     const scrambleCheck = document.getElementById('game-scramble-check');
     if (scrambleInput) scrambleInput.addEventListener('input', (e) => { rt.scrambleInput = e.target.value; });
     if (scrambleCheck) {
       scrambleCheck.addEventListener('click', () => {
-        const item = WORD_SCRAMBLE_ITEMS[rt.idx % WORD_SCRAMBLE_ITEMS.length];
-        bumpDailyQuest('practice');
+        const item = pool[rt.idx % pool.length];
         if (String(rt.scrambleInput || '').trim().toUpperCase() === item.word) {
-          rt.feedback = { ok: true, msg: (isBn ? 'সঠিক বানান! (+১০ XP) ' : 'Correct spelling! (+10 XP) ') + item.word };
-          awardXp(10, scrambleCheck, false);
-          saveState({ keepScroll: true });
+          rt.feedback = { ok: true, msg: (isBn ? 'সঠিক বানান! ' : 'Correct spelling! ') + item.word };
+          recordGameOutcome('scramble', true, 10, scrambleCheck);
+          rt.idx += 1;
+          rt.scrambleInput = '';
         } else {
           rt.feedback = { ok: false, msg: (isBn ? 'সঠিক শব্দটি হলো: ' : 'Correct word: ') + item.word };
-          playSound('wrong');
+          recordGameOutcome('scramble', false, 0, scrambleCheck);
         }
         renderGamesLab(container);
       });
@@ -6880,17 +7055,16 @@
 
     container.querySelectorAll('[data-pair-ans]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const item = MINIMAL_PAIR_ITEMS[rt.idx % MINIMAL_PAIR_ITEMS.length];
+        const item = pool[rt.idx % pool.length];
         const chosen = Number(btn.dataset.pairAns);
-        bumpDailyQuest('practice');
         const tip = isBn && item.tipBn ? item.tipBn : item.tip;
         if (chosen === item.targetIdx) {
-          rt.feedback = { ok: true, msg: (isBn ? 'নিখুঁত শ্রবণ! (+৮ XP) ' : 'Sharp ear! (+8 XP) ') + tip };
-          awardXp(8, btn, false);
-          saveState({ keepScroll: true });
+          rt.feedback = { ok: true, msg: (isBn ? 'নিখুঁত শ্রবণ! ' : 'Sharp ear! ') + tip };
+          recordGameOutcome('pairs', true, 8, btn);
+          rt.idx += 1;
         } else {
           rt.feedback = { ok: false, msg: (isBn ? 'শব্দটি ছিল "' : 'That was "') + item.pair[item.targetIdx] + '". ' + tip };
-          playSound('wrong');
+          recordGameOutcome('pairs', false, 0, btn);
         }
         renderGamesLab(container);
       });
