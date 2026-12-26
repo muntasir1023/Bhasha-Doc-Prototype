@@ -1242,7 +1242,105 @@ details.hint-box summary::-webkit-details-marker {
 @media (prefers-reduced-motion: reduce) {
   .lang-modal-enter[open],
   .lang-orb-float,
-  .lang-switch-fade {
+  .lang-switch-fade,
+  .vasha-correct-pop,
+  .vasha-wrong-shake,
+  .vasha-sparkle-particle,
+  .vasha-tap-ripple,
+  .vasha-wrong-ring {
     animation: none !important;
   }
+}
+
+/* Tactile Press, Cheerful Correct & Wrong Feedback Visuals */
+@keyframes vashaTapRipple {
+  0% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.1);
+  }
+}
+
+.vasha-tap-ripple {
+  position: fixed;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+  pointer-events: none;
+  z-index: 9999;
+  animation: vashaTapRipple 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes vashaCorrectPop {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  35% { transform: scale(1.022); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.24); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.vasha-correct-pop {
+  animation: vashaCorrectPop 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes vashaWrongShake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-7px); box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.22); }
+  38% { transform: translateX(6px); }
+  58% { transform: translateX(-5px); }
+  78% { transform: translateX(4px); }
+}
+
+.vasha-wrong-shake {
+  animation: vashaWrongShake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes vashaSparkleBurst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+  }
+  70% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, -36px))) scale(1.15) rotate(var(--srot, 120deg));
+  }
+}
+
+.vasha-sparkle-particle {
+  position: fixed;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 9999;
+  animation: vashaSparkleBurst 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes vashaWrongRing {
+  0% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.2);
+  }
+}
+
+.vasha-wrong-ring {
+  position: fixed;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 2.5px solid #e11d48;
+  background: rgba(225, 29, 72, 0.12);
+  pointer-events: none;
+  z-index: 9999;
+  animation: vashaWrongRing 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
