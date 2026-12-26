@@ -769,6 +769,32 @@
     return list;
   }
 
+  function getLevelTopicTitle(topicTitle, levelId, lessonIdx) {
+    if (levelId === 'intermediate') {
+      const intAngles = [
+        'Handling Nuance in',
+        'Structuring Arguments for',
+        'Clarifying & Following Up on',
+        'Resolving Friction in',
+        'Connecting Ideas Around',
+        'Responding Under Pressure in'
+      ];
+      return `${intAngles[lessonIdx % intAngles.length]} ${topicTitle}`;
+    }
+    if (levelId === 'professional') {
+      const expAngles = [
+        'Executive Framing:',
+        'Strategic Alignment on',
+        'High-Stakes Negotiation:',
+        'Stakeholder Buy-In for',
+        'Risk & Trade-Offs in',
+        'Decision-Ready Brief:'
+      ];
+      return `${expAngles[lessonIdx % expAngles.length]} ${topicTitle}`;
+    }
+    return topicTitle;
+  }
+
   function buildBlueprintLesson(catObj, levelId, unitObj, topicTitle, lessonIdx) {
     const lessonNum = String(lessonIdx + 1).padStart(2, '0');
     const lessonId = `bp-${catObj.id}-${levelId}-${unitObj.num}-${lessonNum}`;
@@ -776,113 +802,172 @@
     const isExpert = levelId === 'professional';
     const levelLabel = isBeginner ? 'Beginner' : isExpert ? 'Expert' : 'Intermediate';
     const xp = isBeginner ? 40 : isExpert ? 60 : 50;
+    const leveledTitle = getLevelTopicTitle(topicTitle, levelId, lessonIdx);
 
-    // Gather category-relevant drills from loaded books when available
     const seed = (unitObj.num.charCodeAt(0) * 31) + (unitObj.num.charCodeAt(1) * 17) + lessonIdx * 13 + catObj.id.length * 7;
     const topicLower = topicTitle.toLowerCase();
 
     const toneTarget = isBeginner
       ? `Excuse me, regarding ${topicLower}—could you explain the clearest next step?`
       : isExpert
-      ? `To keep us aligned on ${topicLower}, here is our recommended option and timeline.`
-      : `Quick check-in on ${topicLower}: could we confirm the next step by 4 PM?`;
+      ? `To protect our timeline on ${topicLower}, I recommend committing to Option A and reviewing metrics Thursday.`
+      : `Even though ${topicLower} had a minor delay, we can still stay on track if we confirm Option A today.`;
+
+    const fixer1Options = isBeginner
+      ? [
+          {
+            id: 'a',
+            text: `Hi, could you help me with ${topicLower}? Here is what I need.`,
+            correct: true,
+            note: 'Simple, polite, and easy to understand.'
+          },
+          {
+            id: 'b',
+            text: `Respected sir/madam, I humbly request you to look into ${topicLower} urgently!!`,
+            correct: false,
+            note: 'Overly stiff and uses outdated textbook phrasing.'
+          },
+          {
+            id: 'c',
+            text: `About ${topicLower}, tell me fast what to do.`,
+            correct: false,
+            note: 'Too blunt—add a polite opener.'
+          }
+        ]
+      : isExpert
+      ? [
+          {
+            id: 'a',
+            text: `To keep ${topicLower} on budget, I propose phasing Phase 2 while locking core deliverables Thursday.`,
+            correct: true,
+            note: 'Strategic, decisive, and frames trade-offs cleanly.'
+          },
+          {
+            id: 'b',
+            text: `Kindly do the needful regarding ${topicLower} at your earliest convenience.`,
+            correct: false,
+            note: 'Vague and outdated—executives need concrete options.'
+          },
+          {
+            id: 'c',
+            text: `Quick check on ${topicLower}—can you tell me what to do next?`,
+            correct: false,
+            note: 'Too passive for senior ownership; bring a recommendation.'
+          }
+        ]
+      : [
+          {
+            id: 'a',
+            text: `While ${topicLower} looks tight this week, we can hit Friday’s target if we split it into two steps.`,
+            correct: true,
+            note: 'Strong intermediate contrast + conditional structure ("While..., ...if we...").'
+          },
+          {
+            id: 'b',
+            text: `I am very tensed about ${topicLower}, please help me somehow.`,
+            correct: false,
+            note: 'Avoid "tensed" and vague "somehow"—propose a concrete plan.'
+          },
+          {
+            id: 'c',
+            text: `Hi, I need help with ${topicLower} right now.`,
+            correct: false,
+            note: 'Grammatically fine, though too basic for intermediate problem-solving.'
+          }
+        ];
+
+    const fixer2Options = isBeginner
+      ? [
+          { id: 'a', text: `Say again clearly, network bad.`, correct: false, note: 'Too abrupt; soften with "Sorry".' },
+          { id: 'b', text: `Sorry, could you repeat the last part about ${topicLower}?`, correct: true, note: 'Clear, polite beginner request.' },
+          { id: 'c', text: `Maybe okay, let's see later.`, correct: false, note: 'Too vague.' }
+        ]
+      : isExpert
+      ? [
+          { id: 'a', text: `Let’s figure it out later.`, correct: false, note: 'Leaves ambiguity for stakeholders.' },
+          { id: 'b', text: `Just to lock alignment on ${topicLower}: are we prioritizing speed to market or custom reporting?`, correct: true, note: 'Forces a crisp strategic trade-off decision.' },
+          { id: 'c', text: `Did you mean yes or no?`, correct: false, note: 'Too blunt for executive dialogue.' }
+        ]
+      : [
+          { id: 'a', text: `I didn’t catch that, repeat please.`, correct: false, note: 'Too abrupt for professional or academic settings.' },
+          { id: 'b', text: `If I understood correctly regarding ${topicLower}, we’re prioritizing accuracy before Friday’s review—is that right?`, correct: true, note: 'Paraphrasing what you heard shows active intermediate fluency.' },
+          { id: 'c', text: `Okay, I will try to understand later.`, correct: false, note: 'Never leave a detail unconfirmed when you can paraphrase in 5 seconds.' }
+        ];
 
     return {
       id: lessonId,
       isBlueprint: true,
-      title: topicTitle,
+      title: leveledTitle,
       duration: '5 min',
       durationMinutes: 5,
       xp,
       focus: `${catObj.name} · ${levelLabel}`,
-      goal: `Master natural ${levelLabel.toLowerCase()} English for "${topicTitle}" without word-for-word translation.`,
-      goalBn: isExpert ? null : `${unitObj.titleBn || unitObj.title} — "${topicTitle}" নিয়ে স্বাভাবিক ও আত্মবিশ্বাসী ইংরেজি চর্চা।`,
+      goal: isBeginner
+        ? `Build everyday confidence for "${topicTitle}" using clear, polite sentences.`
+        : isExpert
+        ? `Lead high-stakes decisions on "${topicTitle}" with concise executive framing.`
+        : `Go beyond basics on "${topicTitle}" using contrast clauses, paraphrasing, and structured pushback.`,
+      goalBn: isExpert ? null : isBeginner
+        ? `${unitObj.titleBn || unitObj.title} — "${topicTitle}"-এর সহজ ও ভদ্র প্রাথমিক ব্যবহার।`
+        : `${unitObj.titleBn || unitObj.title} — "${topicTitle}"-এ যুক্তি, শর্ত ও স্পষ্ট ফলো-আপ অনুশীলন।`,
       fixers: [
         {
-          prompt: `Choose the most natural ${levelLabel.toLowerCase()} phrasing for "${topicTitle}":`,
+          prompt: `Choose the best ${levelLabel.toLowerCase()} response for "${topicTitle}":`,
           context: `${catObj.name} · ${unitObj.title}`,
           banglish: isBeginner
             ? `Sir/Bhaiya, please help me fast about ${topicLower}, I am tensed.`
-            : `Kindly do the needful regarding ${topicLower} at your earliest convenience.`,
-          banglaThought: isExpert ? null : `"${topicTitle}" নিয়ে সহজ ও স্পষ্টভাবে কথা বলা।`,
-          options: [
-            {
-              id: 'a',
-              text: isBeginner
-                ? `Hi, could you help me with ${topicLower}? Here is what I need.`
-                : isExpert
-                ? `To keep ${topicLower} on track, I recommend moving forward with Option A by Thursday.`
-                : `Quick update on ${topicLower}—could we align on the next step before 4 PM?`,
-              correct: true,
-              note: 'Clear, calm, and directly actionable without outdated or awkward phrasing.'
-            },
-            {
-              id: 'b',
-              text: `Respected sir/madam, I humbly request you to look into ${topicLower} urgently!!`,
-              correct: false,
-              note: 'Overly stiff and uses outdated colonial phrasing.'
-            },
-            {
-              id: 'c',
-              text: `About ${topicLower}, tell me fast what to do.`,
-              correct: false,
-              note: 'Too blunt—soften the request with context and a polite opener.'
-            }
-          ],
-          beforeLabel: 'Banglish / Stiff',
-          afterLabel: 'Natural & Clear',
-          explanation: `Lead directly with ${topicLower} using calm, modern verbs instead of 'kindly do the needful' or 'tensed'.`,
-          explanationBn: isExpert ? null : 'অতিরিক্ত ভণিতা বা "kindly" না বলে সরাসরি ও ভদ্রভাবে মূল বিষয়ে আসুন।'
+            : isExpert
+            ? `Kindly do the needful regarding ${topicLower} at your earliest convenience.`
+            : `I am very tensed about ${topicLower}, let's see what happens somehow.`,
+          banglaThought: isExpert ? null : isBeginner
+            ? `"${topicTitle}" নিয়ে সহজ ও স্পষ্টভাবে কথা বলা।`
+            : `"${topicTitle}" নিয়ে পরিস্থিতি গুছিয়ে, যুক্তিসহ উপস্থাপন করা।`,
+          options: fixer1Options,
+          beforeLabel: isBeginner ? 'Banglish / Stiff' : 'Vague / Under-leveled',
+          afterLabel: `${levelLabel} Fluency`,
+          explanation: isBeginner
+            ? `Start with a polite opener and state ${topicLower} simply.`
+            : isExpert
+            ? `Lead with a concrete recommendation and trade-off on ${topicLower}.`
+            : `Combine a contrast word ("While" / "Even though") with a clear condition ("if we...") to sound naturally intermediate.`,
+          explanationBn: isExpert ? null : isBeginner
+            ? 'সহজ ও ভদ্রভাবে মূল অনুরোধটি বলুন।'
+            : '"While" বা "Even though" দিয়ে বাস্তব অবস্থা বলে স্পষ্ট সমাধান প্রস্তাব করুন।'
         },
         {
-          prompt: `How do you confirm details smoothly during "${topicTitle}"?`,
+          prompt: `How do you confirm or paraphrase details smoothly during "${topicTitle}"?`,
           context: `${levelLabel} clarity check.`,
-          banglish: `I didn't understand properly, say again.`,
-          banglaThought: isExpert ? null : 'ঠিকমতো বুঝতে পারিনি, আবার বলুন।',
-          options: [
-            {
-              id: 'a',
-              text: `Say again clearly, network bad.`,
-              correct: false,
-              note: 'Too abrupt; always acknowledge what you heard first.'
-            },
-            {
-              id: 'b',
-              text: isExpert
-                ? `Just to confirm alignment on ${topicLower}, are we locking Tuesday or Thursday?`
-                : `Just to make sure I got ${topicLower} right—did you mean Option A or Option B?`,
-              correct: true,
-              note: 'Offering an A/B confirmation gets fast, accurate answers.'
-            },
-            {
-              id: 'c',
-              text: `Maybe okay, let's see later.`,
-              correct: false,
-              note: 'Leaves ambiguity that causes mistakes later.'
-            }
-          ],
+          banglish: isBeginner ? `I didn't understand properly, say again.` : `Tell me clearly yes or no, I am confused.`,
+          banglaThought: isExpert ? null : isBeginner ? 'ঠিকমতো বুঝতে পারিনি, আবার বলুন।' : 'আমি ঠিক বুঝেছি কিনা তা নিজের ভাষায় যাচাই করা।',
+          options: fixer2Options,
           beforeLabel: 'Vague / Abrupt',
-          afterLabel: 'Sharp Confirmation',
-          explanation: 'Restate or offer a clean A/B choice to confirm details without sounding hesitant.',
-          explanationBn: isExpert ? null : 'দুটি বিকল্প দিয়ে নিশ্চিত করলে ভুল বোঝাবুঝি থাকে না।'
+          afterLabel: isBeginner ? 'Polite Ask' : 'Sharp Paraphrase',
+          explanation: isBeginner
+            ? 'Ask politely to repeat the specific part you missed.'
+            : 'Paraphrase what you heard ("If I understood correctly...") so the other person only has to confirm.',
+          explanationBn: isExpert ? null : 'আপনি যা বুঝেছেন তা সংক্ষেপে বলে নিশ্চিত করে নিন।'
         }
       ],
       tones: [
         {
           situation: `Adapting "${topicTitle}" across Casual, Professional, and Executive registers.`,
-          prompt: 'Slide to hear how word choice shifts by audience.',
+          prompt: 'Slide to compare how intermediate/advanced phrasing shifts by audience.',
           levels: [
             {
               label: 'Casual',
               audience: 'Friend or close teammate',
-              sentence: `Hey! Quick question about ${topicLower}—can we sort it out this afternoon?`,
+              sentence: isBeginner
+                ? `Hey! Can you help me quickly with ${topicLower}?`
+                : `Hey—looks like ${topicLower} hit a small snag, mind hopping on a 5-minute call to sort it out?`,
               why: 'Warm, relaxed, and zero friction.',
               whyBn: isExpert ? null : 'বন্ধু বা সহপাঠীর সাথে সহজ কথা।'
             },
             {
               label: 'Professional',
               audience: 'Manager, examiner, or colleague',
-              sentence: `Hi, I wanted to follow up on ${topicLower} so we can finalize details before tomorrow.`,
+              sentence: isBeginner
+                ? `Hi, I wanted to ask about ${topicLower} before tomorrow.`
+                : `To stay on schedule for ${topicLower}, I’ve drafted two options—could we review them before 4 PM?`,
               why: 'Polite, structured, and easy to act on.',
               whyBn: isExpert ? null : 'অফিস বা ক্যাম্পাসের জন্য ভদ্র ও গোছানো।'
             },
@@ -905,16 +990,28 @@
         takeawayBn: isExpert ? null : `"${topicTitle}" নিয়ে আত্মবিশ্বাসের সাথে স্পষ্টভাবে কথা বলা।`,
         turns: [
           {
-            speakerMessage: `Hey—let's quickly cover "${topicTitle}". Where do things stand right now?`,
-            speakerHintBn: isExpert ? null : `"${topicTitle}" নিয়ে এখন কী অবস্থা তা সংক্ষেপে বলো।`,
+            speakerMessage: isBeginner
+              ? `Hey—about "${topicTitle}", what do you need help with today?`
+              : isExpert
+              ? `We only have five minutes before the board sync—where is our risk on "${topicTitle}"?`
+              : `Quick check on "${topicTitle}": we heard there might be a bottleneck. How are we handling it?`,
+            speakerHintBn: isExpert ? null : isBeginner
+              ? `"${topicTitle}" নিয়ে আপনার কী সাহায্য দরকার তা সহজভাবে বলুন।`
+              : `"${topicTitle}"-এর সমস্যা ও সমাধানের পরিকল্পনা সংক্ষেপে বলুন।`,
             choices: [
               {
-                text: `Thanks for checking in! The main part of ${topicLower} is ready, and I just need to confirm one detail with you.`,
+                text: isBeginner
+                  ? `Hi! I finished the first part of ${topicLower}, and I just need to check one step with you.`
+                  : isExpert
+                  ? `Core metrics on ${topicLower} are green; the only risk is vendor sign-off, which we mitigated with a Thursday fallback.`
+                  : `Even though ${topicLower} slowed down yesterday, I isolated the bottleneck and prepared two clean options to keep Friday intact.`,
                 quality: 'best',
                 qualityLabel: 'Best fit',
-                feedback: 'Positive, structured, and moves the conversation forward immediately.',
-                feedbackBn: isExpert ? null : 'ইতিবাচক ও গোছানো উত্তর।',
-                nextReply: 'Great—what is the one detail you need confirmed?'
+                feedback: isBeginner
+                  ? 'Clear and polite beginner update.'
+                  : 'Positive, structured, and pairs any issue with a clear solution.',
+                feedbackBn: isExpert ? null : 'ইতিবাচক ও গোছানো উত্তর—সমস্যার সাথে সমাধানও রয়েছে।',
+                nextReply: isBeginner ? 'Sure! What is the step?' : 'Solid—walk me through the two options.'
               },
               {
                 text: `Actually very busy, didn't get time yet.`,
@@ -927,11 +1024,17 @@
             ]
           },
           {
-            speakerMessage: `What would be the cleanest next step from here?`,
-            speakerHintBn: isExpert ? null : 'এখন পরবর্তী সবচেয়ে ভালো পদক্ষেপ কী হবে?',
+            speakerMessage: isBeginner
+              ? `Okay, when can we finish this?`
+              : `What would be the cleanest next step so nobody is blocked?`,
+            speakerHintBn: isExpert ? null : 'পরবর্তী স্পষ্ট পদক্ষেপ কী হবে?',
             choices: [
               {
-                text: `I'll send a short 3-bullet summary by 5 PM today so everyone stays aligned.`,
+                text: isBeginner
+                  ? `I will finish it by 5 PM today and text you.`
+                  : isExpert
+                  ? `If you approve Option A now, I’ll lock the vendor milestone by 3 PM and circulate a 3-line summary.`
+                  : `I’ll share a short summary of both options by 4 PM so we can lock the decision before tomorrow morning.`,
                 quality: 'best',
                 qualityLabel: 'Best fit',
                 feedback: 'Specific deliverable + exact clock time builds instant trust.',
@@ -959,30 +1062,42 @@
           tip: 'Speak slowly at ~125 WPM.'
         },
         {
-          phrase: `Just to confirm alignment on ${topicLower}, are we locking Tuesday or Thursday?`,
-          meaningBn: isExpert ? 'Executive gloss: Crisp A/B confirmation.' : 'সঠিক সময় বা বিকল্প নিশ্চিত করার ভদ্র উপায়।',
+          phrase: isBeginner
+            ? `Sorry, could you repeat the part about ${topicLower}?`
+            : `If I understood correctly regarding ${topicLower}, we’re prioritizing accuracy first—is that right?`,
+          meaningBn: isExpert ? 'Executive gloss: Crisp paraphrased confirmation.' : 'নিজের ভাষায় নিশ্চিত করার ভদ্র ও স্পষ্ট উপায়।',
           avoid: 'Tell me clearly yes or no.',
-          example: `Just to confirm alignment on ${topicLower}, should we go with Option A?`,
-          tip: 'A/B options get faster replies.'
+          example: `If I understood correctly regarding ${topicLower}, should we go with Option A?`,
+          tip: 'Paraphrasing prevents misunderstandings.'
         },
         {
-          phrase: `I'll share a quick 3-bullet recap before 5 PM.`,
-          meaningBn: isExpert ? 'Executive gloss: Proactive written follow-up.' : 'বিকেল ৫টার আগে সংক্ষিপ্ত সারসংক্ষেপ পাঠাব।',
+          phrase: isBeginner
+            ? `I will send you an update before 5 PM.`
+            : `I’ll circulate a concise 3-bullet recap by 4 PM so everyone stays aligned.`,
+          meaningBn: isExpert ? 'Executive gloss: Proactive written follow-up.' : 'বিকেল ৪টার আগে সংক্ষিপ্ত সারসংক্ষেপ পাঠাব।',
           avoid: 'I will inform later somehow.',
-          example: `After our chat on ${topicLower}, I'll share a quick recap before 5 PM.`,
+          example: `After our chat on ${topicLower}, I’ll circulate a 3-bullet recap by 4 PM.`,
           tip: 'Always attach a clock time.'
         }
       ],
       challenge: {
         type: `${levelLabel} Practice Prompt`,
-        prompt: `Write or speak aloud a 35–55 word real-world response for "${topicTitle}" (${catObj.name}), stating your main point first, one reason, and a clear next step.`,
-        promptBn: isExpert ? null : `"${topicTitle}" নিয়ে ৩৫–৫৫ শব্দে একটি বাস্তব উত্তর লিখুন বা জোরে বলুন: প্রথমে মূল কথা, ১টি কারণ এবং পরবর্তী ধাপ।`,
-        targetWords: '35–55 words',
-        checklist: [
-          'Lead with the main point in sentence 1',
-          'Avoid "kindly do the needful", "myself", or vague "somehow"',
-          'Include one clear time, number, or A/B choice'
-        ],
+        prompt: isBeginner
+          ? `Write or say 25–40 words about "${topicTitle}" (${catObj.name}) using one polite request and a clear time.`
+          : isExpert
+          ? `Write or speak a 60–85 word executive brief on "${topicTitle}" (${catObj.name}): state the recommendation, one trade-off, and the decision deadline.`
+          : `Write or speak a 45–65 word intermediate response for "${topicTitle}" (${catObj.name}) using a contrast ("While / Even though"), a condition ("if we..."), and a concrete next step.`,
+        promptBn: isExpert ? null : isBeginner
+          ? `"${topicTitle}" নিয়ে ২৫–৪০ শব্দে একটি সহজ ও ভদ্র উত্তর লিখুন বা বলুন।`
+          : `"${topicTitle}" নিয়ে ৪৫–৬৫ শব্দে একটি ইন্টারমিডিয়েট উত্তর লিখুন বা বলুন: বাস্তব অবস্থা ("While/Even though"), সমাধান এবং সময়সীমা।`,
+        targetWords: isBeginner ? '25–40 words' : isExpert ? '60–85 words' : '45–65 words',
+        checklist: isBeginner
+          ? ['Use a polite opener', 'Keep sentences short and clear', 'Mention one specific time']
+          : [
+              'Lead with a contrast or main point in sentence 1',
+              'Include a clear condition or trade-off ("if we...", "while...")',
+              'Close with a specific deliverable and clock time'
+            ],
         modelAnswer: `${toneTarget} Specifically, handling this cleanly today prevents delays later this week. Could you confirm by 4 PM whether Option A or Option B works better for you?`,
         modelNote: `Clean ${levelLabel.toLowerCase()} response tailored to ${catObj.name}.`
       },
