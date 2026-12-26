@@ -45,13 +45,18 @@
   }
 
   const FOCUS_GOALS = [
-    { id: 'all', label: 'All Paths', defaultTrack: null, typingPack: 'office', speakingCat: 'All', unitIds: null },
-    { id: 'daily', label: 'Daily Life', defaultTrack: 'beginner', typingPack: 'everyday', speakingCat: 'Daily', unitIds: ['beg-01', 'beg-02', 'beg-03', 'beg-04'] },
-    { id: 'campus', label: 'Campus & Viva', defaultTrack: 'intermediate', typingPack: 'everyday', speakingCat: 'Campus & Viva', unitIds: ['beg-05', 'int-01', 'int-03'] },
-    { id: 'ielts', label: 'IELTS & Study Abroad', defaultTrack: 'ielts', typingPack: 'academic', speakingCat: 'IELTS & Debate', unitIds: ['ielts-01', 'ielts-02'] },
-    { id: 'interviews', label: 'Jobs & Interviews', defaultTrack: 'intermediate', typingPack: 'interviews', speakingCat: 'Interviews & STAR', unitIds: ['int-05', 'pro-03', 'pro-04'] },
-    { id: 'workplace', label: 'Office & Clients', defaultTrack: 'professional', typingPack: 'executive', speakingCat: 'Client & Negotiation', unitIds: ['int-02', 'int-04', 'pro-01', 'pro-02', 'pro-05'] }
+    { id: 'all', label: 'All Paths', labelBn: 'সব পাথ', defaultTrack: null, typingPack: 'office', speakingCat: 'All', unitIds: null },
+    { id: 'daily', label: 'Daily Life', labelBn: 'দৈনন্দিন জীবন', defaultTrack: 'beginner', typingPack: 'everyday', speakingCat: 'Daily', unitIds: ['beg-01', 'beg-02', 'beg-03', 'beg-04'] },
+    { id: 'campus', label: 'Campus & Viva', labelBn: 'ক্যাম্পাস ও ভাইভা', defaultTrack: 'intermediate', typingPack: 'everyday', speakingCat: 'Campus & Viva', unitIds: ['beg-05', 'int-01', 'int-03'] },
+    { id: 'ielts', label: 'IELTS & Study Abroad', labelBn: 'IELTS ও উচ্চশিক্ষা', defaultTrack: 'ielts', typingPack: 'academic', speakingCat: 'IELTS & Debate', unitIds: ['ielts-01', 'ielts-02'] },
+    { id: 'interviews', label: 'Jobs & Interviews', labelBn: 'চাকরি ও ইন্টারভিউ', defaultTrack: 'intermediate', typingPack: 'interviews', speakingCat: 'Interviews & STAR', unitIds: ['int-05', 'pro-03', 'pro-04'] },
+    { id: 'workplace', label: 'Office & Clients', labelBn: 'অফিস ও ক্লায়েন্ট', defaultTrack: 'professional', typingPack: 'executive', speakingCat: 'Client & Negotiation', unitIds: ['int-02', 'int-04', 'pro-01', 'pro-02', 'pro-05'] }
   ];
+
+  function getGoalLabel(g) {
+    if (!g) return '';
+    return getUiLang() === 'bn' && g.labelBn ? g.labelBn : g.label;
+  }
 
   // ---------------------------------------------------------------------------
   // Minimalist Inline SVG Icons (no emoji clutter)
@@ -986,8 +991,14 @@
     };
   }
 
+  const blueprintTrackCache = new Map();
+
   function getBlueprintTrackFor(catId, levelId) {
     if (!blueprintsBank || !blueprintsBank.categories || !blueprintsBank.categories[catId]) return null;
+    const cacheKey = `${catId}:${levelId}`;
+    if (blueprintTrackCache.has(cacheKey)) {
+      return blueprintTrackCache.get(cacheKey);
+    }
     const catObj = blueprintsBank.categories[catId];
     const lvlObj = (blueprintsBank.levels || []).find((l) => l.id === levelId) || blueprintsBank.levels[0];
     if (!catObj || !lvlObj) return null;
@@ -1006,7 +1017,7 @@
       };
     });
 
-    return {
+    const built = {
       id: lvlObj.id,
       isBlueprintTrack: true,
       categoryId: catObj.id,
@@ -1020,6 +1031,8 @@
       estimatedHours: 20,
       units
     };
+    blueprintTrackCache.set(cacheKey, built);
+    return built;
   }
 
   function getActiveRoadmapTrack() {
@@ -2351,7 +2364,7 @@
         return `
           <article class="dock-card overflow-hidden ${isGoalMatch ? 'border-[var(--accent-border)]' : ''}">
             <div class="p-4 sm:p-6">
-              <div class="flex items-start justify-between gap-3">
+              <div role="button" tabindex="0" data-toggle-unit="${escapeHtml(unit.id)}" aria-expanded="${isExpanded}" class="flex cursor-pointer items-start justify-between gap-3 rounded-xl text-left transition hover:opacity-90">
                 <div class="flex min-w-0 items-start gap-3 sm:gap-4">
                   <span class="font-display tabular-nums text-2xl font-bold leading-none ${unitDone > 0 || unitInProgress ? 'accent-text' : 'text-stone-300'} sm:text-3xl">${escapeHtml(unit.number)}</span>
                   <div class="min-w-0">
@@ -2399,12 +2412,12 @@
                   isGoalActive
                     ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text'
                     : 'border-line bg-white text-muted hover:text-ink'
-                }">${escapeHtml(g.label)}</button>
+                }">${escapeHtml(getGoalLabel(g))}</button>
               `;
             }).join('')}
           </div>
 
-          <div role="tablist" aria-label="Choose learning track" class="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-[#F3F1EC] p-1 sm:grid-cols-3 ${isBlueprintMode ? '' : 'lg:grid-cols-4'}">
+          <div role="tablist" aria-label="Choose learning track" class="grid gap-1 rounded-2xl border border-line bg-[#F3F1EC] p-1 ${isBlueprintMode ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}">
             ${trackTabsHtml}
           </div>
         </section>
@@ -2436,7 +2449,7 @@
 
           <div class="mt-4 border-t border-line pt-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
-              <span class="text-ink tabular-nums">${completedInTrack} / ${totalLessons} lessons</span>
+              <span class="text-ink tabular-nums">${completedInTrack} / ${totalLessons} ${getUiLang() === 'bn' ? 'টি পাঠ' : 'lessons'}</span>
               <span class="accent-text tabular-nums">${trackProgressPct}%</span>
             </div>
             <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-stone-100">
@@ -2460,29 +2473,14 @@
   }
 
   function bindRoadmapEvents() {
-    const quickNameForm = document.getElementById('quick-name-form');
-    const quickNameInput = document.getElementById('quick-name-input');
-    if (quickNameForm && quickNameInput) {
-      quickNameForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const val = quickNameInput.value.trim().slice(0, 32);
-        if (!val) return;
-        if (!state.userProfile) state.userProfile = { name: '', goal: '' };
-        state.userProfile.name = val;
-        playSound('correct');
-        saveState({ keepScroll: true });
-        render({ scrollToTop: false });
-        showToast('Welcome, ' + val + '!');
-      });
-    }
-
     mainEl.querySelectorAll('[data-focus-goal]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const goalId = btn.dataset.focusGoal || 'all';
         const goalObj = FOCUS_GOALS.find((g) => g.id === goalId) || FOCUS_GOALS[0];
-        playSound('tap');
+        playSound('nav');
         state.activeFocusGoal = goalObj.id;
-        // Sync Practice Lab defaults to match the user's selected goal
+        expandedUnitId = null;
+
         if (typingRuntime) {
           typingRuntime.packKey = goalObj.typingPack;
           typingRuntime.status = 'idle';
@@ -2495,99 +2493,42 @@
           speakingRuntime.customTarget = '';
           speakingRuntime.result = null;
         }
-        if (goalObj.defaultTrack && VALID_TRACKS.includes(goalObj.defaultTrack) && goalObj.defaultTrack !== state.activeTrack) {
+
+        const nextTrack = goalObj.id === 'all'
+          ? state.activeTrack
+          : (['beginner', 'intermediate', 'professional'].includes(goalObj.defaultTrack) ? goalObj.defaultTrack : 'beginner');
+
+        if (VALID_TRACKS.includes(nextTrack) && nextTrack !== state.activeTrack) {
           stopSpeaking();
-          state.activeTrack = goalObj.defaultTrack;
-          saveState({ keepScroll: true });
-          try {
-            await ensureTrackLoaded(goalObj.defaultTrack);
-          } catch (err) {
-            console.warn('Could not switch track for goal:', err);
-          }
-        } else {
-          saveState({ keepScroll: true });
+          state.activeTrack = nextTrack;
+        }
+        saveState({ keepScroll: true });
+        try {
+          await ensureTrackLoaded(state.activeTrack);
+        } catch (err) {
+          console.warn('Could not load track for goal:', err);
         }
         render({ scrollToTop: false });
-        showToast('Focus set to ' + goalObj.label);
+        showToast((getUiLang() === 'bn' ? 'নির্বাচিত পথ: ' : 'Path: ') + getGoalLabel(goalObj));
       });
     });
 
-    mainEl.querySelectorAll('[data-launch-practice]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        playSound('tap');
-        stopSpeaking();
-        const goalObj = FOCUS_GOALS.find((g) => g.id === (state.activeFocusGoal || 'all')) || FOCUS_GOALS[0];
-        const targetTab = btn.dataset.launchPractice;
-        if (targetTab === 'typing' && goalObj.id !== 'all') {
-          ensureTypingRuntime().packKey = goalObj.typingPack;
-        } else if (targetTab === 'speaking' && goalObj.id !== 'all') {
-          ensureSpeakingRuntime().category = goalObj.speakingCat;
-        }
-        state.activePracticeTab = targetTab;
-        state.activeView = 'practice';
-        state.scrollY = 0;
-        saveState();
-        pushHistorySnapshot();
-        render({ scrollToTop: true });
-      });
-    });
-
-    mainEl.querySelectorAll('[data-speak-text]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        speakText(btn.dataset.speakText, btn);
-      });
-    });
-
-    const shuffleBtn = document.getElementById('shuffle-daily-phrase-btn');
-    if (shuffleBtn) {
-      shuffleBtn.addEventListener('click', () => {
-        playSound('tap');
-        window.__vashaPhraseOffset = (window.__vashaPhraseOffset || 0) + 1;
-        render({ scrollToTop: false });
-      });
-    }
-
-    const sayItBtn = document.getElementById('daily-say-it-btn');
-    if (sayItBtn) {
-      sayItBtn.addEventListener('click', () => {
-        playSound('tap');
-        stopSpeaking();
-        window.__vashaSpeakingPrompt = sayItBtn.dataset.sayPhrase || '';
-        state.activePracticeTab = 'speaking';
-        state.activeView = 'practice';
-        state.scrollY = 0;
-        saveState();
-        pushHistorySnapshot();
-        render({ scrollToTop: true });
-      });
-    }
-
-    const saveDailyBtn = document.getElementById('daily-save-btn');
-    if (saveDailyBtn && dailyPhrase) {
-      saveDailyBtn.addEventListener('click', () => {
-        const phraseId = 'daily_' + dailyPhrase.phrase.slice(0, 24);
-        toggleSavedPhrase({
-          id: phraseId,
-          english: dailyPhrase.phrase,
-          bangla: dailyPhrase.meaningBn || '',
-          trackId: track.id,
-          trackName: track.name,
-          unitLabel: dailyPhrase.unitLabel,
-          sourceType: 'Phrase Pulse',
-          tag: 'Daily Warm-Up'
-        });
-        playSound('tap');
-        render({ scrollToTop: false });
-      });
-    }
-
-    mainEl.querySelectorAll('[data-toggle-unit]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const uid = btn.dataset.toggleUnit;
+    mainEl.querySelectorAll('[data-toggle-unit]').forEach((el) => {
+      const handleToggle = () => {
+        const uid = el.dataset.toggleUnit;
         expandedUnitId = expandedUnitId === uid ? null : uid;
         playSound('tap');
         render({ scrollToTop: false });
-      });
+      };
+      el.addEventListener('click', handleToggle);
+      if (el.tagName !== 'BUTTON') {
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleToggle();
+          }
+        });
+      }
     });
 
     mainEl.querySelectorAll('[data-track-tab]').forEach((btn) => {
