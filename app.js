@@ -49,7 +49,8 @@
     { id: 'campus', label: 'Campus & Viva', labelBn: 'ক্যাম্পাস ও ভাইভা', defaultTrack: 'intermediate', typingPack: 'everyday', speakingCat: 'Campus & Viva', unitIds: ['beg-05', 'int-01', 'int-03'] },
     { id: 'ielts', label: 'IELTS & Study Abroad', labelBn: 'IELTS ও উচ্চশিক্ষা', defaultTrack: 'ielts', typingPack: 'academic', speakingCat: 'IELTS & Debate', unitIds: ['ielts-01', 'ielts-02'] },
     { id: 'interviews', label: 'Jobs & Interviews', labelBn: 'চাকরি ও ইন্টারভিউ', defaultTrack: 'intermediate', typingPack: 'interviews', speakingCat: 'Interviews & STAR', unitIds: ['int-05', 'pro-03', 'pro-04'] },
-    { id: 'workplace', label: 'Office & Clients', labelBn: 'অফিস ও ক্লায়েন্ট', defaultTrack: 'professional', typingPack: 'executive', speakingCat: 'Client & Negotiation', unitIds: ['int-02', 'int-04', 'pro-01', 'pro-02', 'pro-05'] }
+    { id: 'workplace', label: 'Office & Clients', labelBn: 'অফিস ও ক্লায়েন্ট', defaultTrack: 'professional', typingPack: 'executive', speakingCat: 'Client & Negotiation', unitIds: ['int-02', 'int-04', 'pro-01', 'pro-02', 'pro-05'] },
+    { id: 'pronunciation', label: 'Pronunciation & Silent Letters', labelBn: 'উচ্চারণ ও নীরব বর্ণ', defaultTrack: 'beginner', typingPack: 'everyday', speakingCat: 'Daily', unitIds: ['beg-01', 'beg-02'] }
   ];
 
   function getGoalLabel(g) {
@@ -551,7 +552,7 @@
   }
 
   const pathTrackCache = new Map();
-  const PATH_FILES_VALID = ['daily', 'campus', 'ielts', 'interviews', 'workplace'];
+  const PATH_FILES_VALID = ['daily', 'campus', 'ielts', 'interviews', 'workplace', 'pronunciation'];
 
   function getPathLevelSlug(levelId) {
     return levelId === 'professional' ? 'expert' : (levelId === 'intermediate' ? 'intermediate' : 'beginner');
@@ -2600,8 +2601,8 @@
           </div>
         </section>
 
-        <!-- Clean 4-Tile Studio Shortcuts -->
-        <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <!-- Clean 5-Tile Studio Shortcuts -->
+        <section class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <button type="button" data-nav="roadmap" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
             <div class="flex items-center justify-between">
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] accent-text">${ICONS.book}</span>
@@ -2614,10 +2615,19 @@
           <button type="button" data-nav="practice" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
             <div class="flex items-center justify-between">
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] accent-text">${ICONS.mic}</span>
-              <span class="text-xs font-semibold text-muted tabular-nums">${typingBest ? typingBest + ' WPM' : speakingBest ? speakingBest + '%' : '5 modes'}</span>
+              <span class="text-xs font-semibold text-muted tabular-nums">${typingBest ? typingBest + ' WPM' : speakingBest ? speakingBest + '%' : '6 modes'}</span>
             </div>
             <h2 class="font-display mt-3 text-sm font-bold text-ink group-hover:text-[var(--accent)] sm:text-base">${escapeHtml(t('practiceTitle'))}</h2>
             <p class="mt-0.5 text-xs text-muted">${escapeHtml(t('practiceSub'))}</p>
+          </button>
+
+          <button type="button" id="home-open-grammar-btn" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] accent-text">${ICONS.pen}</span>
+              <span class="text-xs font-semibold accent-text">${getUiLang() === 'bn' ? 'চেকার' : 'AI + Fix'}</span>
+            </div>
+            <h2 class="font-display mt-3 text-sm font-bold text-ink group-hover:text-[var(--accent)] sm:text-base">${getUiLang() === 'bn' ? 'গ্রামার ও বট চেকার' : 'Grammar & Bot Check'}</h2>
+            <p class="mt-0.5 text-xs text-muted">${getUiLang() === 'bn' ? 'ভুল সংশোধন ও AI টোন স্কোর' : 'Fix errors & check AI/bot tone'}</p>
           </button>
 
           <button type="button" data-nav="games" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
@@ -2742,6 +2752,19 @@
   }
 
   function bindHomeEvents(dailyPhrase, track) {
+    const openGrammarBtn = document.getElementById('home-open-grammar-btn');
+    if (openGrammarBtn) {
+      openGrammarBtn.addEventListener('click', () => {
+        playSound('nav');
+        state.activePracticeTab = 'grammar';
+        state.activeView = 'practice';
+        state.scrollY = 0;
+        saveState({ keepScroll: true });
+        pushHistorySnapshot();
+        render({ scrollToTop: true });
+      });
+    }
+
     const quickNameForm = document.getElementById('quick-name-form');
     const quickNameInput = document.getElementById('quick-name-input');
     if (quickNameForm && quickNameInput) {
@@ -7548,7 +7571,18 @@
     // Tone & Vocabulary
     { id: 'tn-very-good', cat: 'tone', goals: ['academic', 'professional', 'concise'], regex: /\bvery\s+good\b/gi, fix: () => 'excellent', en: 'Upgrade "very good" to "excellent" or "strong" for formal writing.', bn: 'আনুষ্ঠানিক লেখায় "very good"-এর বদলে "excellent" ব্যবহার করুন।' },
     { id: 'tn-a-lot-of', cat: 'tone', goals: ['academic', 'professional'], regex: /\ba\s+lot\s+of\b/gi, fix: () => 'numerous', en: 'In academic/formal writing, prefer "numerous" or "significant" over "a lot of".', bn: 'একাডেমিক লেখায় "a lot of"-এর বদলে "numerous" বা "many" ভালো শোনায়।' },
-    { id: 'tn-gonna', cat: 'tone', goals: ['academic', 'professional', 'concise'], regex: /\b(gonna|wanna|gotta)\b/gi, fix: (m) => ({ gonna: 'going to', wanna: 'want to', gotta: 'have to' }[m.toLowerCase()] || m), en: 'Avoid text-speak ("gonna/wanna") in formal or academic writing.', bn: 'অফিসিয়াল বা একাডেমিক লেখায় "gonna/wanna" এড়িয়ে চলুন।' }
+    { id: 'tn-gonna', cat: 'tone', goals: ['academic', 'professional', 'concise'], regex: /\b(gonna|wanna|gotta)\b/gi, fix: (m) => ({ gonna: 'going to', wanna: 'want to', gotta: 'have to' }[m.toLowerCase()] || m), en: 'Avoid text-speak ("gonna/wanna") in formal or academic writing.', bn: 'অফিসিয়াল বা একাডেমিক লেখায় "gonna/wanna" এড়িয়ে চলুন।' },
+
+    // Bot / AI-Tone Detection & Humanizer
+    { id: 'bot-delve', cat: 'bot', regex: /\bdelve\s+into\b/gi, fix: () => 'explore', en: 'Common AI cliché ("delve into")—use natural verbs like "explore" or "examine".', bn: 'এটি AI-সদৃশ শব্দ ("delve into")—স্বাভাবিকভাবে "explore" বা "examine" লিখুন।' },
+    { id: 'bot-tapestry', cat: 'bot', regex: /\b(rich\s+)?tapestry\b/gi, fix: () => 'mix', en: 'Classic AI metaphor ("tapestry")—replace with "mix", "blend", or "range".', bn: 'কৃত্রিম বা বট-সদৃশ শব্দ ("tapestry")—"mix" বা "blend" ব্যবহার করুন।' },
+    { id: 'bot-testament', cat: 'bot', regex: /\btestament\s+to\b/gi, fix: () => 'proof of', en: 'Overused AI phrasing ("testament to")—try "proof of" or "shows".', bn: 'বট-সদৃশ বাক্যাংশ ("testament to")—"proof of" বা "shows" বেশি স্বাভাবিক।' },
+    { id: 'bot-worth-noting', cat: 'bot', regex: /\bit\s+is\s+worth\s+noting\s+that\b/gi, fix: () => 'notably,', en: 'Robotic filler ("it is worth noting that")—state the point directly.', bn: 'অতিরিক্ত বট-সদৃশ ভূমিকা বাদ দিয়ে সরাসরি মূল কথা লিখুন।' },
+    { id: 'bot-crucial-role', cat: 'bot', regex: /\bplays?\s+a\s+(crucial|pivotal|vital)\s+role\b/gi, fix: () => 'matters greatly', en: 'AI-heavy phrasing ("plays a crucial/pivotal role")—be specific about how it helps.', bn: 'AI-সদৃশ বাক্যাংশ—নির্দিষ্টভাবে কী ভূমিকা রাখে তা লিখুন।' },
+    { id: 'bot-leverage', cat: 'bot', regex: /\bleveraging?\b|\bleverage\b/gi, fix: (m) => (/ing$/i.test(m) ? 'using' : 'use'), en: 'Corporate/AI buzzword ("leverage")—plain "use" sounds more human.', bn: 'কৃত্রিম শব্দ ("leverage")-এর বদলে সহজভাবে "use" বলুন।' },
+    { id: 'bot-utilize', cat: 'bot', regex: /\butilize[ds]?\b/gi, fix: (m) => (/d$/i.test(m) ? 'used' : /s$/i.test(m) ? 'uses' : 'use'), en: 'Replace stiff "utilize" with natural "use".', bn: '"Utilize"-এর চেয়ে স্বাভাবিক "use" বেশি মানবিক শোনায়।' },
+    { id: 'bot-landscape', cat: 'bot', regex: /\bever-evolving\s+landscape\b/gi, fix: () => 'changing field', en: 'Classic bot cliché ("ever-evolving landscape")—say "changing field" or "market".', bn: 'এটি প্রচলিত AI ক্লিশে—"changing field" লিখুন।' },
+    { id: 'bot-moreover', cat: 'bot', regex: /\b(moreover|furthermore),\s*/gi, fix: () => 'Also, ', en: 'Heavy transition ("Moreover/Furthermore") can feel robotic—try "Also" or "Plus".', bn: 'অতিরিক্ত "Moreover/Furthermore" রোবটিক শোনায়—সহজ সংযোজক ব্যবহার করুন।' }
   ];
 
   let writingStudioRuntime = null;
@@ -7611,11 +7645,28 @@
     }
 
     const words = src.trim() ? src.trim().split(/\s+/).length : 0;
-    const sentences = src.trim() ? Math.max(1, src.split(/[.!?]+/).filter((s) => s.trim().length > 0).length) : 0;
+    const rawSentences = src.trim() ? src.split(/[.!?]+/).map((s) => s.trim()).filter(Boolean) : [];
+    const sentences = rawSentences.length;
     const avgLen = sentences ? Math.round((words / sentences) * 10) / 10 : 0;
-    const penalty = issues.reduce((acc, it) => acc + (it.cat === 'grammar' || it.cat === 'banglish' ? 7 : 4), 0);
+    const penalty = issues.reduce((acc, it) => acc + (it.cat === 'grammar' || it.cat === 'banglish' ? 7 : it.cat === 'bot' ? 3 : 4), 0);
     const score = words === 0 ? 100 : Math.max(18, Math.min(100, 100 - penalty));
-    return { issues, words, sentences, avgLen, score };
+
+    // Bot / AI-Tone Likelihood Score (0-100%)
+    const botHits = issues.filter((it) => it.cat === 'bot').length;
+    const sentLengths = rawSentences.map((s) => s.split(/\s+/).length);
+    let lowVarianceBonus = 0;
+    if (sentLengths.length >= 3) {
+      const mean = sentLengths.reduce((a, b) => a + b, 0) / sentLengths.length;
+      const variance = sentLengths.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / sentLengths.length;
+      if (variance < 6 && mean >= 10) lowVarianceBonus = 14;
+    }
+    const passiveCount = (src.match(/\b(is|are|was|were|been|be)\s+[a-z]+ed\b/gi) || []).length;
+    const passiveBonus = passiveCount >= 2 ? Math.min(16, passiveCount * 5) : 0;
+    const banglishDiscount = issues.filter((it) => it.cat === 'banglish').length * 4;
+    const botScore = words < 5
+      ? 0
+      : Math.max(4, Math.min(96, Math.round(8 + botHits * 18 + lowVarianceBonus + passiveBonus - banglishDiscount)));
+    return { issues, words, sentences, avgLen, score, botScore };
   }
 
   function renderGrammarCheckerLab(container) {
@@ -7632,7 +7683,8 @@
       banglish: { en: 'Banglish', bn: 'বাংলিশ', badge: 'bg-amber-50 text-amber-800 border-amber-200' },
       clarity: { en: 'Clarity', bn: 'স্পষ্টতা', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
       mechanics: { en: 'Mechanics', bn: 'যতিচিহ্ন', badge: 'bg-teal-50 text-teal-700 border-teal-200' },
-      tone: { en: 'Tone', bn: 'টোন', badge: 'bg-purple-50 text-purple-700 border-purple-200' }
+      tone: { en: 'Tone', bn: 'টোন', badge: 'bg-purple-50 text-purple-700 border-purple-200' },
+      bot: { en: 'Bot / AI Tone', bn: 'বট / AI টোন', badge: 'bg-sky-50 text-sky-700 border-sky-200' }
     };
 
     // Build annotated HTML preview
@@ -7655,6 +7707,12 @@
     }
 
     const scoreColor = analysis.score >= 85 ? 'text-emerald-600' : analysis.score >= 65 ? 'text-amber-600' : 'text-rose-600';
+    const botColor = analysis.botScore <= 25 ? 'text-emerald-600' : analysis.botScore <= 55 ? 'text-amber-600' : 'text-sky-600';
+    const botStatusLabel = analysis.botScore <= 25
+      ? (isBn ? 'স্বাভাবিক মানবিক' : 'Human-Like')
+      : analysis.botScore <= 55
+        ? (isBn ? 'হালকা রোবটিক' : 'Mixed Tone')
+        : (isBn ? 'উচ্চ AI/বট টোন' : 'High AI-Tone');
 
     container.innerHTML = `
       <div class="dock-card p-5 sm:p-7 space-y-5">
@@ -7686,10 +7744,14 @@
         </div>
 
         <!-- Scoreboard -->
-        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
           <div class="rounded-xl border border-line bg-paper p-3">
             <p class="text-[11px] font-medium text-muted">${isBn ? 'রাইটিং স্কোর' : 'Writing Score'}</p>
             <p class="font-display text-xl font-bold tabular-nums ${scoreColor}">${analysis.score}<span class="text-xs font-normal text-muted">/100</span></p>
+          </div>
+          <div class="rounded-xl border border-line bg-paper p-3">
+            <p class="text-[11px] font-medium text-muted">${isBn ? 'বট / AI স্কোর' : 'Bot / AI Score'}</p>
+            <p class="font-display text-xl font-bold tabular-nums ${botColor}">${analysis.botScore}% <span class="text-[11px] font-semibold">${escapeHtml(botStatusLabel)}</span></p>
           </div>
           <div class="rounded-xl border border-line bg-paper p-3">
             <p class="text-[11px] font-medium text-muted">${isBn ? 'মোট সমস্যা' : 'Issues Found'}</p>
@@ -7699,7 +7761,7 @@
             <p class="text-[11px] font-medium text-muted">${isBn ? 'শব্দ সংখ্যা' : 'Words'}</p>
             <p class="font-display text-xl font-bold tabular-nums text-ink">${analysis.words}</p>
           </div>
-          <div class="rounded-xl border border-line bg-paper p-3">
+          <div class="rounded-xl border border-line bg-paper p-3 col-span-2 sm:col-span-1">
             <p class="text-[11px] font-medium text-muted">${isBn ? 'গড় বাক্য দৈর্ঘ্য' : 'Avg Sentence'}</p>
             <p class="font-display text-xl font-bold tabular-nums text-ink">${analysis.avgLen} <span class="text-xs font-normal text-muted">w</span></p>
           </div>
