@@ -255,7 +255,7 @@
     const activeTrack = VALID_TRACKS.includes(input.activeTrack) ? input.activeTrack : 'beginner';
     const activeFocusGoal = FOCUS_GOALS.some((g) => g.id === input.activeFocusGoal) ? input.activeFocusGoal : 'daily';
     const activeView = ['home', 'roadmap', 'lesson', 'practice', 'games', 'dictionary', 'saved'].includes(input.activeView) ? input.activeView : 'home';
-    const activePracticeTab = ['typing', 'speaking', 'listening', 'drills', 'toolkit'].includes(input.activePracticeTab) ? input.activePracticeTab : 'typing';
+    const activePracticeTab = ['typing', 'speaking', 'listening', 'drills', 'grammar', 'toolkit'].includes(input.activePracticeTab) ? input.activePracticeTab : 'typing';
     const activeStep = Number.isInteger(input.activeStep) && input.activeStep >= 0 && input.activeStep <= 5
       ? input.activeStep
       : 0;
@@ -5213,8 +5213,8 @@
             </div>
           </div>
 
-          <!-- 5 Practice Mode Tabs -->
-          <div role="tablist" aria-label="Practice Lab modules" class="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-[#F3F1EC] p-1.5 sm:grid-cols-3 lg:grid-cols-5">
+          <!-- 6 Practice Mode Tabs -->
+          <div role="tablist" aria-label="Practice Lab modules" class="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-[#F3F1EC] p-1.5 sm:grid-cols-3 lg:grid-cols-6">
             <button type="button" role="tab" aria-selected="${activeTab === 'typing'}" data-practice-tab="typing"
               class="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-center text-xs font-semibold transition sm:text-sm ${
                 activeTab === 'typing' ? 'border-[var(--accent-border)] bg-white text-ink shadow-sm' : 'border-transparent text-muted hover:text-ink'
@@ -5242,6 +5242,13 @@
               }">
               ${ICONS.zap}
               <span class="truncate">Sprint</span>
+            </button>
+            <button type="button" role="tab" aria-selected="${activeTab === 'grammar'}" data-practice-tab="grammar"
+              class="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-center text-xs font-semibold transition sm:text-sm ${
+                activeTab === 'grammar' ? 'border-[var(--accent-border)] bg-white text-ink shadow-sm' : 'border-transparent text-muted hover:text-ink'
+              }">
+              ${ICONS.spark}
+              <span class="truncate">${getUiLang() === 'bn' ? 'গ্রামার চেকার' : 'Grammar'}</span>
             </button>
             <button type="button" role="tab" aria-selected="${activeTab === 'toolkit'}" data-practice-tab="toolkit"
               class="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-center text-xs font-semibold transition sm:text-sm ${
@@ -5283,6 +5290,8 @@
         renderListeningLab(bodyEl);
       } else if (activeTab === 'drills') {
         renderDrillsLab(bodyEl);
+      } else if (activeTab === 'grammar') {
+        renderGrammarCheckerLab(bodyEl);
       } else if (activeTab === 'toolkit') {
         renderToolkitLab(bodyEl);
       } else {
@@ -7439,6 +7448,469 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Practice Module 7: Vasha Dock Writing Studio (Advanced Bilingual Grammar & Fluency Checker)
+  // ---------------------------------------------------------------------------
+  const WRITING_STUDIO_PRESETS = [
+    {
+      id: 'email',
+      en: 'Banglish Email',
+      bn: 'অফিস ইমেইল',
+      goal: 'professional',
+      text: 'Respected Sir, Myself Rafi and I passed out from BUET. i am working here since 2 years. Yesterday night I send you the informations, so please kindly do the needful and revert back today morning. Let us discuss about the budget before lunch.'
+    },
+    {
+      id: 'ielts',
+      en: 'IELTS Essay',
+      bn: 'আইইএলটিএস রচনা',
+      goal: 'academic',
+      text: 'In order to solve traffic jam, a large number of people thinks that the government should invest more better in public transport. Due to the fact that Dhaka is growing fast, everyone are facing delays. Its very good to build metro lines, but we must to plan carefully.'
+    },
+    {
+      id: 'prof',
+      en: 'Professor Request',
+      bn: 'শিক্ষককে অনুরোধ',
+      goal: 'academic',
+      text: 'Dear Sir, Did you checked my assignment yet? One of my friend told me that you gave an advice about the viva. I am good in coding, however i have a lot of homeworks today. Please explain me the deadline again.'
+    },
+    {
+      id: 'interview',
+      en: 'Interview Intro',
+      bn: 'ইন্টারভিউ পরিচয়',
+      goal: 'concise',
+      text: 'Myself Nadia. I am very much excited for this role. At this point in time I have an university degree and I can able to work under pressure. I look forward to meet your team soon.'
+    }
+  ];
+
+  const WRITING_STUDIO_RULES = [
+    // Grammar & Agreement
+    { id: 'sv-dont', cat: 'grammar', regex: /\b(he|she|it)\s+don['’]?t\b/gi, fix: (m, p1) => p1 + " doesn't", en: 'Use "doesn’t" with singular subjects (he/she/it).', bn: 'He/She/It-এর সাথে "don’t" নয়, "doesn’t" বসে।' },
+    { id: 'sv-everyone', cat: 'grammar', regex: /\b(everyone|everybody|someone|somebody|anyone|nobody|each)\s+(are|were)\b/gi, fix: (m, p1, v) => p1 + ' ' + (v.toLowerCase() === 'are' ? 'is' : 'was'), en: 'Indefinite pronouns like "everyone" take a singular verb ("is/was").', bn: '"Everyone/Someone" একবচন, তাই "is/was" বসে।' },
+    { id: 'sv-one-of', cat: 'grammar', regex: /\bone of my friend\b/gi, fix: () => 'one of my friends', en: '"One of my..." always takes a plural noun ("friends").', bn: '"One of my"-এর পর বহুবচন বিশেষ্য ("friends") বসে।' },
+    { id: 'did-past', cat: 'grammar', regex: /\b(did(?:\s+you|\s+he|\s+she|\s+they|\s+we)?)\s+(went|checked|saw|ate|took|gave|came|wrote|made|did)\b/gi, fix: (m, p1, v) => {
+      const base = { went: 'go', checked: 'check', saw: 'see', ate: 'eat', took: 'take', gave: 'give', came: 'come', wrote: 'write', made: 'make', did: 'do' }[v.toLowerCase()] || v;
+      return p1 + ' ' + base;
+    }, en: 'After "did", always use the base form of the verb.', bn: '"Did"-এর পর সবসময় মূল ক্রিয়া (base verb) বসে।' },
+    { id: 'since-duration', cat: 'grammar', regex: /\b(am|is|are)\s+working\s+here\s+since\s+(\d+|two|three|four|five|six|many)\s+(years?|months?|weeks?|days?)\b/gi, fix: (m, v, n, u) => (v.toLowerCase() === 'is' ? 'has been' : 'have been') + ' working here for ' + n + ' ' + u, en: 'Use "have/has been + -ing" with "for" for durations.', bn: 'সময়ের ব্যাপ্তি বোঝাতে "for" এবং "have/has been + ing" বসে।' },
+    { id: 'uncountable-plurals', cat: 'grammar', regex: /\b(informations|advices|equipments|furnitures|luggages|homeworks|softwares|datas)\b/gi, fix: (m) => m.slice(0, -1), en: 'This noun is uncountable in English—do not add "-s".', bn: 'এটি uncountable noun, তাই শেষে "-s" যোগ হয় না।' },
+    { id: 'double-comp', cat: 'grammar', regex: /\bmore\s+(better|taller|faster|smarter|easier|harder|cheaper|bigger|older|younger)\b/gi, fix: (m, adj) => 'much ' + adj.toLowerCase(), en: 'Avoid double comparatives like "more better"; use "much better" or just "-er".', bn: '"More better"-এর মতো দ্বৈত comparative ভুল; "much better" বলুন।' },
+    { id: 'modal-to', cat: 'grammar', regex: /\b(can|must|should|would|could|might)\s+to\s+([a-z]+)\b/gi, fix: (m, mod, v) => mod + ' ' + v, en: 'Modal verbs (can, must, should) are followed directly by the base verb without "to".', bn: 'Modal verb-এর পর সরাসরি মূল ক্রিয়া বসে, "to" লাগে না।' },
+    { id: 'can-able', cat: 'grammar', regex: /\bcan\s+able\s+to\b/gi, fix: () => 'can', en: '"Can" and "able to" mean the same thing—use one, not both.', bn: '"Can" এবং "able to" একসাথে বসে না; শুধু "can" বলুন।' },
+    { id: 'look-forward', cat: 'grammar', regex: /\blook\s+forward\s+to\s+(meet|see|hear|work|join|talk)\b/gi, fix: (m, v) => 'look forward to ' + v.toLowerCase() + 'ing', en: '"Look forward to" is followed by verb-ing (e.g., "meeting").', bn: '"Look forward to"-এর পর verb+ing বসে।' },
+    { id: 'article-an-u', cat: 'grammar', regex: /\ban\s+(university|user|useful|unique|european|unit)\b/gi, fix: (m, w) => 'a ' + w, en: 'Words starting with a "yoo" consonant sound take "a", not "an".', bn: '"University/User"-এর উচ্চারণ "ইউ" হওয়ায় "an" নয়, "a" বসে।' },
+    { id: 'article-a-vowel', cat: 'grammar', regex: /\ba\s+(apple|orange|umbrella|hour|honest|idea|email|office|exam|interview)\b/gi, fix: (m, w) => 'an ' + w, en: 'Use "an" before a vowel sound.', bn: 'স্বরধ্বনির (vowel sound) আগে "a" নয়, "an" বসে।' },
+    { id: 'prep-discuss', cat: 'grammar', regex: /\bdiscuss\s+about\b/gi, fix: () => 'discuss', en: '"Discuss" takes the topic directly—never "discuss about".', bn: '"Discuss"-এর পর "about" বসে না।' },
+    { id: 'prep-explain', cat: 'grammar', regex: /\bexplain\s+me\b/gi, fix: () => 'explain to me', en: 'Always say "explain [something] to me".', bn: 'সবসময় "explain ... to me" বলতে হয়।' },
+    { id: 'prep-good-in', cat: 'grammar', regex: /\bgood\s+in\b/gi, fix: () => 'good at', en: 'Use "good at" for skills and subjects, never "good in".', bn: 'দক্ষতা বা বিষয় বোঝাতে "good at" বসে, "good in" নয়।' },
+    { id: 'prep-comprise', cat: 'grammar', regex: /\bcomprises\s+of\b/gi, fix: () => 'comprises', en: '"Comprise" never takes "of" in active voice.', bn: '"Comprise"-এর পর "of" বসে না।' },
+    { id: 'prep-enter', cat: 'grammar', regex: /\bentered\s+into\s+the\s+(room|hall|office|class)\b/gi, fix: (m, r) => 'entered the ' + r, en: 'Physical entry uses "enter [room]", without "into".', bn: 'কক্ষে প্রবেশ বোঝাতে "enter"-এর পর "into" লাগে না।' },
+    { id: 'prep-prefer', cat: 'grammar', regex: /\bprefer\s+([a-z]+)\s+than\b/gi, fix: (m, x) => 'prefer ' + x + ' to', en: 'Use "prefer A to B", never "than".', bn: '"Prefer A to B" বসে, "than" নয়।' },
+    { id: 'prep-despite', cat: 'grammar', regex: /\bdespite\s+of\b/gi, fix: () => 'despite', en: 'Use "despite" alone or "in spite of"—never "despite of".', bn: '"Despite of" ভুল; শুধু "despite" অথবা "in spite of" বলুন।' },
+    { id: 'people-thinks', cat: 'grammar', regex: /\b(people|students|employees|users)\s+(thinks|wants|needs|has|is)\b/gi, fix: (m, s, v) => {
+      const map = { thinks: 'think', wants: 'want', needs: 'need', has: 'have', is: 'are' };
+      return s + ' ' + (map[v.toLowerCase()] || v);
+    }, en: 'Plural subjects take plural verbs without "-s".', bn: 'বহুবচন কর্তার সাথে ক্রিয়ায় "-s" বসে না।' },
+
+    // Banglish & L1 Bridge
+    { id: 'bn-needful', cat: 'banglish', regex: /\b(?:please\s+)?(?:kindly\s+)?do the needful\b/gi, fix: () => 'review and approve this request', en: 'Outdated South Asian phrasing—use clear, modern action verbs.', bn: '"Do the needful" পুরনো ধাঁচের; স্পষ্টভাবে কী করতে হবে তা লিখুন।' },
+    { id: 'bn-revert', cat: 'banglish', regex: /\brevert\s+back\b/gi, fix: () => 'reply', en: '"Revert" means return to a previous state; say "reply" or "get back to me".', bn: '"Revert back"-এর বদলে সহজভাবে "reply" বা "get back to me" বলুন।' },
+    { id: 'bn-return-back', cat: 'banglish', regex: /\breturn\s+back\b/gi, fix: () => 'return', en: '"Return" already means "back"—drop "back".', bn: '"Return"-এর সাথে "back" যোগ করা বাহুল্য।' },
+    { id: 'bn-repeat-again', cat: 'banglish', regex: /\brepeat\s+again\b/gi, fix: () => 'repeat', en: '"Repeat" already means "say again".', bn: '"Repeat again" বাহুল্য; শুধু "repeat" বলুন।' },
+    { id: 'bn-passed-out', cat: 'banglish', regex: /\bpassed\s+out\s+from\b/gi, fix: () => 'graduated from', en: '"Passed out" means fainted! Use "graduated from" for education.', bn: '"Passed out" মানে অজ্ঞান হওয়া! পড়াশোনা শেষ করতে "graduated from" বলুন।' },
+    { id: 'bn-myself', cat: 'banglish', regex: /\bMyself\s+([A-Z][a-z]+)\b/g, fix: (m, n) => 'I am ' + n, en: 'Never introduce yourself with "Myself [Name]"; say "I am [Name]".', bn: '"Myself" দিয়ে পরিচয় নয়, "I am [নাম]" বলুন।' },
+    { id: 'bn-today-morning', cat: 'banglish', regex: /\btoday\s+(morning|evening|afternoon)\b/gi, fix: (m, p) => 'this ' + p.toLowerCase(), en: 'Say "this morning/afternoon/evening" instead of "today morning".', bn: '"Today morning" নয়, "this morning" বলুন।' },
+    { id: 'bn-yesterday-night', cat: 'banglish', regex: /\byesterday\s+night\b/gi, fix: () => 'last night', en: 'Natural English uses "last night", not "yesterday night".', bn: '"Yesterday night" নয়, "last night" বলুন।' },
+    { id: 'bn-cousin', cat: 'banglish', regex: /\bcousin\s+(brother|sister)\b/gi, fix: () => 'cousin', en: 'Use "cousin" alone—gender is not added after cousin.', bn: '"Cousin brother/sister" নয়, শুধু "cousin" বলুন।' },
+    { id: 'bn-open-fan', cat: 'banglish', regex: /\bopen\s+the\s+(fan|light|ac|tv)\b/gi, fix: (m, d) => 'turn on the ' + d, en: 'Electrical devices "turn on", they do not "open".', bn: 'ফ্যান, লাইট বা এসি "turn on" হয়, "open" নয়।' },
+    { id: 'bn-give-exam', cat: 'banglish', regex: /\b(give|giving|gave)\s+(an|the|my)\s+exam\b/gi, fix: (m, v, art) => {
+      const t = { give: 'take', giving: 'taking', gave: 'took' }[v.toLowerCase()] || 'take';
+      return t + ' ' + art + ' exam';
+    }, en: 'Students "take" exams; teachers "give" them.', bn: 'শিক্ষার্থীরা পরীক্ষা "take" করে, শিক্ষক "give" করেন।' },
+    { id: 'bn-cope-up', cat: 'banglish', regex: /\bcope\s+up\s+with\b/gi, fix: () => 'cope with', en: 'Say "cope with", never "cope up with".', bn: '"Cope up with" নয়, সঠিক হলো "cope with"।' },
+    { id: 'bn-respected-sir', cat: 'banglish', regex: /\bRespected\s+(Sir|Madam)\b/g, fix: (m, t) => 'Dear ' + t, en: 'Modern global emails use "Dear [Name/Title]" instead of "Respected Sir".', bn: 'আধুনিক ইমেইলে "Respected Sir"-এর বদলে "Dear [নাম]" বেশি স্বাভাবিক।' },
+
+    // Clarity & Conciseness
+    { id: 'cl-in-order-to', cat: 'clarity', regex: /\bin\s+order\s+to\b/gi, fix: () => 'to', en: 'Tighten "in order to" to simply "to".', bn: '"In order to"-এর বদলে সংক্ষেপে "to" লিখুন।' },
+    { id: 'cl-due-to-fact', cat: 'clarity', regex: /\bdue\s+to\s+the\s+fact\s+that\b/gi, fix: () => 'because', en: 'Replace wordy "due to the fact that" with "because".', bn: 'কথা সংক্ষিপ্ত করতে "because" ব্যবহার করুন।' },
+    { id: 'cl-at-this-point', cat: 'clarity', regex: /\bat\s+this\s+point\s+in\s+time\b/gi, fix: () => 'currently', en: 'Replace "at this point in time" with "now" or "currently".', bn: 'সহজভাবে "now" বা "currently" বলুন।' },
+    { id: 'cl-large-number', cat: 'clarity', regex: /\ba\s+large\s+number\s+of\b/gi, fix: () => 'many', en: '"Many" or "numerous" is sharper than "a large number of".', bn: 'আরও স্পষ্ট লিখতে "many" বা "numerous" ব্যবহার করুন।' },
+    { id: 'cl-very-much-excited', cat: 'clarity', regex: /\bvery\s+much\s+excited\b/gi, fix: () => 'thrilled', en: 'Swap weak "very much excited" for "excited" or "thrilled".', bn: '"Very much excited"-এর বদলে "excited" বা "thrilled" বেশি সুন্দর।' },
+    { id: 'cl-repeated-word', cat: 'clarity', regex: /\b([a-z]+)\s+\1\b/gi, fix: (m, w) => w, en: 'Repeated word detected—remove the duplicate.', bn: 'একই শব্দ পরপর দুবার এসেছে—একটি বাদ দিন।' },
+
+    // Mechanics & Punctuation
+    { id: 'mc-lower-i', cat: 'mechanics', regex: /(?:^|\s)(i)(?=\s|['’]|$)/g, fix: (m) => m.replace('i', 'I'), en: 'The pronoun "I" is always capitalized in English.', bn: 'সর্বনাম "I" সবসময় বড় হাতের অক্ষরে হয়।' },
+    { id: 'mc-its', cat: 'mechanics', regex: /\bIts\s+(very|really|important|clear|good|bad|hard|easy|time)\b/g, fix: (m, w) => "It's " + w, en: 'Use "It’s" (with an apostrophe) for "It is".', bn: '"It is" বোঝাতে "It’s" (অ্যাপোস্ট্রফি সহ) বসে।' },
+    { id: 'mc-missing-apo', cat: 'mechanics', regex: /\b(dont|cant|wont|didnt|doesnt|isnt|arent|ive)\b/gi, fix: (m) => {
+      const map = { dont: "don't", cant: "can't", wont: "won't", didnt: "didn't", doesnt: "doesn't", isnt: "isn't", arent: "aren't", ive: "I've" };
+      return map[m.toLowerCase()] || m;
+    }, en: 'Add the missing apostrophe in contractions.', bn: 'সংক্ষিপ্ত শব্দে (contraction) অ্যাপোস্ট্রফি যোগ করুন।' },
+    { id: 'mc-space-punct', cat: 'mechanics', regex: /\s+([,.!?])/g, fix: (m, p) => p, en: 'Remove the extra space before punctuation.', bn: 'বিরাম চিহ্নের আগে অতিরিক্ত স্পেস বাদ দিন।' },
+
+    // Tone & Vocabulary
+    { id: 'tn-very-good', cat: 'tone', goals: ['academic', 'professional', 'concise'], regex: /\bvery\s+good\b/gi, fix: () => 'excellent', en: 'Upgrade "very good" to "excellent" or "strong" for formal writing.', bn: 'আনুষ্ঠানিক লেখায় "very good"-এর বদলে "excellent" ব্যবহার করুন।' },
+    { id: 'tn-a-lot-of', cat: 'tone', goals: ['academic', 'professional'], regex: /\ba\s+lot\s+of\b/gi, fix: () => 'numerous', en: 'In academic/formal writing, prefer "numerous" or "significant" over "a lot of".', bn: 'একাডেমিক লেখায় "a lot of"-এর বদলে "numerous" বা "many" ভালো শোনায়।' },
+    { id: 'tn-gonna', cat: 'tone', goals: ['academic', 'professional', 'concise'], regex: /\b(gonna|wanna|gotta)\b/gi, fix: (m) => ({ gonna: 'going to', wanna: 'want to', gotta: 'have to' }[m.toLowerCase()] || m), en: 'Avoid text-speak ("gonna/wanna") in formal or academic writing.', bn: 'অফিসিয়াল বা একাডেমিক লেখায় "gonna/wanna" এড়িয়ে চলুন।' }
+  ];
+
+  let writingStudioRuntime = null;
+  function ensureWritingStudioRuntime() {
+    if (!writingStudioRuntime) {
+      writingStudioRuntime = {
+        text: WRITING_STUDIO_PRESETS[0].text,
+        goal: 'professional', // 'professional' | 'academic' | 'concise' | 'casual'
+        filterCat: 'all',
+        dismissedIds: {},
+        selectedIssueIdx: 0
+      };
+    }
+    return writingStudioRuntime;
+  }
+
+  function analyzeWritingStudio(text, goal, dismissedMap) {
+    const src = String(text || '');
+    const rawMatches = [];
+    for (let r = 0; r < WRITING_STUDIO_RULES.length; r += 1) {
+      const rule = WRITING_STUDIO_RULES[r];
+      if (rule.goals && !rule.goals.includes(goal)) continue;
+      rule.regex.lastIndex = 0;
+      let match;
+      while ((match = rule.regex.exec(src)) !== null) {
+        let start = match.index;
+        let full = match[0];
+        if (rule.id === 'mc-lower-i' && /^\s/.test(full)) {
+          start += 1;
+          full = full.slice(1);
+        }
+        const end = start + full.length;
+        const replacement = rule.fix(...match);
+        const key = rule.id + '@' + start + ':' + full;
+        if (!dismissedMap || !dismissedMap[key]) {
+          rawMatches.push({
+            key,
+            ruleId: rule.id,
+            cat: rule.cat,
+            start,
+            end,
+            original: full,
+            replacement: String(replacement).trim(),
+            en: rule.en,
+            bn: rule.bn
+          });
+        }
+        if (match.index === rule.regex.lastIndex) rule.regex.lastIndex += 1;
+      }
+    }
+    rawMatches.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+    // Remove overlapping matches (keep earlier/longer)
+    const issues = [];
+    let lastEnd = -1;
+    for (let i = 0; i < rawMatches.length; i += 1) {
+      if (rawMatches[i].start >= lastEnd) {
+        issues.push(rawMatches[i]);
+        lastEnd = rawMatches[i].end;
+      }
+    }
+
+    const words = src.trim() ? src.trim().split(/\s+/).length : 0;
+    const sentences = src.trim() ? Math.max(1, src.split(/[.!?]+/).filter((s) => s.trim().length > 0).length) : 0;
+    const avgLen = sentences ? Math.round((words / sentences) * 10) / 10 : 0;
+    const penalty = issues.reduce((acc, it) => acc + (it.cat === 'grammar' || it.cat === 'banglish' ? 7 : 4), 0);
+    const score = words === 0 ? 100 : Math.max(18, Math.min(100, 100 - penalty));
+    return { issues, words, sentences, avgLen, score };
+  }
+
+  function renderGrammarCheckerLab(container) {
+    if (!container) return;
+    const rt = ensureWritingStudioRuntime();
+    const isBn = getUiLang() === 'bn';
+    const analysis = analyzeWritingStudio(rt.text, rt.goal, rt.dismissedIds);
+    const filteredIssues = rt.filterCat === 'all'
+      ? analysis.issues
+      : analysis.issues.filter((it) => it.cat === rt.filterCat);
+
+    const catMeta = {
+      grammar: { en: 'Grammar', bn: 'গ্রামার', badge: 'bg-rose-50 text-rose-700 border-rose-200' },
+      banglish: { en: 'Banglish', bn: 'বাংলিশ', badge: 'bg-amber-50 text-amber-800 border-amber-200' },
+      clarity: { en: 'Clarity', bn: 'স্পষ্টতা', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+      mechanics: { en: 'Mechanics', bn: 'যতিচিহ্ন', badge: 'bg-teal-50 text-teal-700 border-teal-200' },
+      tone: { en: 'Tone', bn: 'টোন', badge: 'bg-purple-50 text-purple-700 border-purple-200' }
+    };
+
+    // Build annotated HTML preview
+    let annotatedHtml = '';
+    if (!rt.text.trim()) {
+      annotatedHtml = '<span class="text-muted">' + escapeHtml(isBn ? 'এখানে আপনার ইংরেজি লেখা পেস্ট করুন বা লিখুন…' : 'Type or paste your English text below to see live highlights…') + '</span>';
+    } else {
+      let cursor = 0;
+      analysis.issues.forEach((it, idx) => {
+        if (it.start > cursor) {
+          annotatedHtml += escapeHtml(rt.text.slice(cursor, it.start));
+        }
+        const activeCls = idx === rt.selectedIssueIdx ? ' is-selected' : '';
+        annotatedHtml += `<mark data-gc-mark="${idx}" class="gc-mark gc-mark-${it.cat}${activeCls}" title="${escapeHtml(it.replacement)}">${escapeHtml(rt.text.slice(it.start, it.end))}</mark>`;
+        cursor = it.end;
+      });
+      if (cursor < rt.text.length) {
+        annotatedHtml += escapeHtml(rt.text.slice(cursor));
+      }
+    }
+
+    const scoreColor = analysis.score >= 85 ? 'text-emerald-600' : analysis.score >= 65 ? 'text-amber-600' : 'text-rose-600';
+
+    container.innerHTML = `
+      <div class="dock-card p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <span class="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider accent-text">
+              ${isBn ? 'ভাষা ডক রাইটিং স্টুডিও' : 'Vasha Dock Writing Studio'}
+            </span>
+            <h2 class="font-display mt-1 text-lg font-bold text-ink sm:text-xl">
+              ${isBn ? 'স্মার্ট গ্রামার, বাংলিশ ও ফ্লুয়েন্সি চেকার' : 'Smart Grammar, Banglish & Fluency Checker'}
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-semibold text-muted" for="gc-goal-select">${isBn ? 'উদ্দেশ্য:' : 'Goal:'}</label>
+            <select id="gc-goal-select" class="rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink">
+              <option value="professional" ${rt.goal === 'professional' ? 'selected' : ''}>${isBn ? 'প্রফেশনাল ইমেইল' : 'Professional Email'}</option>
+              <option value="academic" ${rt.goal === 'academic' ? 'selected' : ''}>${isBn ? 'একাডেমিক / IELTS' : 'Academic / IELTS'}</option>
+              <option value="concise" ${rt.goal === 'concise' ? 'selected' : ''}>${isBn ? 'সংক্ষিপ্ত ও স্পষ্ট' : 'Concise Executive'}</option>
+              <option value="casual" ${rt.goal === 'casual' ? 'selected' : ''}>${isBn ? 'সাধারণ / দৈনন্দিন' : 'Casual / Daily'}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Sample Presets -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-medium text-muted mr-1">${isBn ? 'নমুনা:' : 'Samples:'}</span>
+          ${WRITING_STUDIO_PRESETS.map((p) => `<button type="button" data-gc-preset="${p.id}" class="rounded-full border border-line bg-paper px-3 py-1 text-xs font-semibold text-ink hover:border-[var(--accent)] transition">${escapeHtml(isBn ? p.bn : p.en)}</button>`).join('')}
+          <button type="button" id="gc-clear-btn" class="rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-muted hover:text-ink">${isBn ? 'মুছুন' : 'Clear'}</button>
+        </div>
+
+        <!-- Scoreboard -->
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div class="rounded-xl border border-line bg-paper p-3">
+            <p class="text-[11px] font-medium text-muted">${isBn ? 'রাইটিং স্কোর' : 'Writing Score'}</p>
+            <p class="font-display text-xl font-bold tabular-nums ${scoreColor}">${analysis.score}<span class="text-xs font-normal text-muted">/100</span></p>
+          </div>
+          <div class="rounded-xl border border-line bg-paper p-3">
+            <p class="text-[11px] font-medium text-muted">${isBn ? 'মোট সমস্যা' : 'Issues Found'}</p>
+            <p class="font-display text-xl font-bold tabular-nums text-ink">${analysis.issues.length}</p>
+          </div>
+          <div class="rounded-xl border border-line bg-paper p-3">
+            <p class="text-[11px] font-medium text-muted">${isBn ? 'শব্দ সংখ্যা' : 'Words'}</p>
+            <p class="font-display text-xl font-bold tabular-nums text-ink">${analysis.words}</p>
+          </div>
+          <div class="rounded-xl border border-line bg-paper p-3">
+            <p class="text-[11px] font-medium text-muted">${isBn ? 'গড় বাক্য দৈর্ঘ্য' : 'Avg Sentence'}</p>
+            <p class="font-display text-xl font-bold tabular-nums text-ink">${analysis.avgLen} <span class="text-xs font-normal text-muted">w</span></p>
+          </div>
+        </div>
+
+        <!-- Editor & Live Highlighted Preview -->
+        <div class="grid gap-4 lg:grid-cols-2">
+          <div class="space-y-2">
+            <label for="gc-editor" class="block text-xs font-semibold uppercase tracking-wider text-muted">${isBn ? 'আপনার লেখা লিখুন বা পেস্ট করুন' : 'Write or Paste Your Text'}</label>
+            <textarea id="gc-editor" rows="7" class="challenge-textarea text-sm leading-relaxed" placeholder="${escapeHtml(isBn ? 'ইংরেজি বাক্য, ইমেইল বা রচনা লিখুন…' : 'Write your English email, essay, or message here…')}">${escapeHtml(rt.text)}</textarea>
+            <div class="flex flex-wrap gap-2 pt-1">
+              ${analysis.issues.length > 0 ? `<button type="button" id="gc-fix-all-btn" class="btn-primary px-4 py-2 text-xs">${isBn ? `সব (${analysis.issues.length}) ঠিক করুন` : `Fix All (${analysis.issues.length})`}</button>` : ''}
+              <button type="button" id="gc-speak-btn" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5">${ICONS.speaker}<span>${isBn ? 'শুনুন' : 'Listen'}</span></button>
+              <button type="button" id="gc-copy-btn" class="btn-secondary px-3 py-2 text-xs">${isBn ? 'কপি করুন' : 'Copy Text'}</button>
+              <button type="button" id="gc-save-btn" class="btn-secondary px-3 py-2 text-xs">${isBn ? 'নোটবুকে সেভ' : 'Save to Notebook'}</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-xs font-semibold uppercase tracking-wider text-muted">${isBn ? 'লাইভ হাইলাইট প্রিভিউ (ভুলে ক্লিক করুন)' : 'Live Annotated Preview (Click any highlight)'}</p>
+            <div id="gc-preview" class="min-h-[170px] rounded-xl border border-line bg-paper p-4 text-sm leading-relaxed text-ink whitespace-pre-wrap">${annotatedHtml}</div>
+          </div>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          <button type="button" data-gc-cat="all" class="rounded-full border px-3 py-1 text-xs font-semibold ${rt.filterCat === 'all' ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text' : 'border-line bg-white text-muted'}">${isBn ? 'সব' : 'All'} (${analysis.issues.length})</button>
+          ${Object.keys(catMeta).map((cat) => {
+            const count = analysis.issues.filter((i) => i.cat === cat).length;
+            return `<button type="button" data-gc-cat="${cat}" class="rounded-full border px-3 py-1 text-xs font-semibold ${rt.filterCat === cat ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text' : 'border-line bg-white text-muted'}">${escapeHtml(isBn ? catMeta[cat].bn : catMeta[cat].en)} (${count})</button>`;
+          }).join('')}
+        </div>
+
+        <!-- Suggestions List -->
+        <div class="space-y-2.5">
+          ${
+            filteredIssues.length === 0
+              ? `<div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-sm font-medium text-emerald-800">${isBn ? 'দারুণ! নির্বাচিত ক্যাটাগরিতে কোনো ভুল পাওয়া যায়নি।' : 'Clean! No issues found in this category.'}</div>`
+              : filteredIssues.map((it) => {
+                  const globalIdx = analysis.issues.indexOf(it);
+                  const cm = catMeta[it.cat] || catMeta.grammar;
+                  const isSel = globalIdx === rt.selectedIssueIdx;
+                  return `
+                    <div id="gc-card-${globalIdx}" class="rounded-xl border p-3.5 transition ${isSel ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-line bg-white'}">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="rounded-full border px-2 py-0.5 text-[11px] font-semibold ${cm.badge}">${escapeHtml(isBn ? cm.bn : cm.en)}</span>
+                          <span class="text-xs line-through text-rose-600">${escapeHtml(it.original)}</span>
+                          <span class="text-xs text-muted">→</span>
+                          <span class="text-xs font-bold text-emerald-700">${escapeHtml(it.replacement)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                          <button type="button" data-gc-apply="${globalIdx}" class="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700">${isBn ? 'সঠিক করুন' : 'Apply Fix'}</button>
+                          <button type="button" data-gc-dismiss="${globalIdx}" class="rounded-lg border border-line bg-white px-2 py-1 text-xs font-medium text-muted hover:text-ink">${isBn ? 'বাদ দিন' : 'Dismiss'}</button>
+                        </div>
+                      </div>
+                      <p class="mt-2 text-xs text-ink">${escapeHtml(it.en)}</p>
+                      <p class="mt-0.5 font-bangla text-xs text-muted">${escapeHtml(it.bn)}</p>
+                    </div>
+                  `;
+                }).join('')
+          }
+        </div>
+      </div>
+    `;
+
+    const editorEl = document.getElementById('gc-editor');
+    if (editorEl) {
+      editorEl.addEventListener('input', (e) => {
+        rt.text = e.target.value;
+        const pos = editorEl.selectionStart;
+        renderGrammarCheckerLab(container);
+        const nextEd = document.getElementById('gc-editor');
+        if (nextEd) {
+          nextEd.focus();
+          try { nextEd.setSelectionRange(pos, pos); } catch (_) {}
+        }
+      });
+    }
+
+    const goalSel = document.getElementById('gc-goal-select');
+    if (goalSel) {
+      goalSel.addEventListener('change', () => {
+        rt.goal = goalSel.value;
+        playSound('tap');
+        renderGrammarCheckerLab(container);
+      });
+    }
+
+    container.querySelectorAll('[data-gc-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = WRITING_STUDIO_PRESETS.find((p) => p.id === btn.dataset.gcPreset);
+        if (!preset) return;
+        rt.text = preset.text;
+        rt.goal = preset.goal;
+        rt.dismissedIds = {};
+        rt.selectedIssueIdx = 0;
+        renderGrammarCheckerLab(container);
+      });
+    });
+
+    const clearBtn = document.getElementById('gc-clear-btn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        rt.text = '';
+        rt.dismissedIds = {};
+        rt.selectedIssueIdx = 0;
+        renderGrammarCheckerLab(container);
+      });
+    }
+
+    container.querySelectorAll('[data-gc-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        rt.filterCat = btn.dataset.gcCat;
+        renderGrammarCheckerLab(container);
+      });
+    });
+
+    container.querySelectorAll('[data-gc-mark]').forEach((mark) => {
+      mark.addEventListener('click', () => {
+        rt.selectedIssueIdx = Number(mark.dataset.gcMark);
+        renderGrammarCheckerLab(container);
+        const card = document.getElementById('gc-card-' + rt.selectedIssueIdx);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+
+    container.querySelectorAll('[data-gc-apply]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.gcApply);
+        const it = analysis.issues[idx];
+        if (!it) return;
+        rt.text = rt.text.slice(0, it.start) + it.replacement + rt.text.slice(it.end);
+        rt.selectedIssueIdx = 0;
+        bumpDailyQuest('practice');
+        awardXp(5, btn, false);
+        saveState({ keepScroll: true });
+        renderGrammarCheckerLab(container);
+      });
+    });
+
+    container.querySelectorAll('[data-gc-dismiss]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.gcDismiss);
+        const it = analysis.issues[idx];
+        if (!it) return;
+        rt.dismissedIds[it.key] = true;
+        renderGrammarCheckerLab(container);
+      });
+    });
+
+    const fixAllBtn = document.getElementById('gc-fix-all-btn');
+    if (fixAllBtn) {
+      fixAllBtn.addEventListener('click', () => {
+        if (!analysis.issues.length) return;
+        let updated = rt.text;
+        for (let i = analysis.issues.length - 1; i >= 0; i -= 1) {
+          const it = analysis.issues[i];
+          updated = updated.slice(0, it.start) + it.replacement + updated.slice(it.end);
+        }
+        rt.text = updated;
+        rt.selectedIssueIdx = 0;
+        bumpDailyQuest('practice');
+        awardXp(Math.min(25, analysis.issues.length * 4), fixAllBtn, true);
+        saveState({ keepScroll: true });
+        renderGrammarCheckerLab(container);
+      });
+    }
+
+    const speakBtn = document.getElementById('gc-speak-btn');
+    if (speakBtn) {
+      speakBtn.addEventListener('click', () => {
+        if (rt.text.trim()) speakText(rt.text, speakBtn);
+      });
+    }
+
+    const copyBtn = document.getElementById('gc-copy-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(rt.text);
+          playSound('save');
+          showToast(isBn ? 'লেখা কপি হয়েছে!' : 'Text copied!');
+        } catch (err) {
+          showToast(isBn ? 'টেক্সটবক্স থেকে কপি করুন।' : 'Copy from the editor box.');
+        }
+      });
+    }
+
+    const saveBtn = document.getElementById('gc-save-btn');
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        const snippet = rt.text.trim().slice(0, 220);
+        if (!snippet) return;
+        if (!Array.isArray(state.saved)) state.saved = [];
+        state.saved.unshift({
+          id: 'ws-' + Date.now(),
+          en: snippet,
+          bn: isBn ? 'রাইটিং স্টুডিও থেকে সেভ করা' : 'Saved from Writing Studio',
+          source: 'Writing Studio',
+          savedAt: new Date().toISOString()
+        });
+        playSound('save');
+        triggerCorrectVisual(saveBtn);
+        saveState({ keepScroll: true });
+        showToast(isBn ? 'নোটবুকে সেভ হয়েছে!' : 'Saved to Notebook!');
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
   // VIEW 2C: Advanced Bidirectional Dictionary (Open-Vocabulary EN ↔ BN)
   // ---------------------------------------------------------------------------
   function readDictCache() {
@@ -8903,7 +9375,7 @@
         stopSpeaking();
         cleanupPracticeTimers();
         if (VALID_TRACKS.includes(snap.track)) state.activeTrack = snap.track;
-        if (['typing', 'speaking', 'listening', 'drills'].includes(snap.practiceTab)) state.activePracticeTab = snap.practiceTab;
+        if (['typing', 'speaking', 'listening', 'drills', 'grammar', 'toolkit'].includes(snap.practiceTab)) state.activePracticeTab = snap.practiceTab;
         if (snap.lessonId && findLessonContext(snap.lessonId)) {
           state.activeLessonId = snap.lessonId;
         }
