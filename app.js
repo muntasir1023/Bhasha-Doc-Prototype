@@ -256,7 +256,7 @@
     const activeTrack = VALID_TRACKS.includes(input.activeTrack) ? input.activeTrack : 'beginner';
     const activeFocusGoal = FOCUS_GOALS.some((g) => g.id === input.activeFocusGoal) ? input.activeFocusGoal : 'daily';
     const activeView = ['home', 'roadmap', 'lesson', 'practice', 'games', 'dictionary', 'saved'].includes(input.activeView) ? input.activeView : 'home';
-    const activePracticeTab = ['typing', 'speaking', 'listening', 'drills', 'grammar', 'toolkit'].includes(input.activePracticeTab) ? input.activePracticeTab : 'typing';
+    const activePracticeTab = ['typing', 'speaking', 'listening', 'drills', 'grammar', 'translator', 'toolkit'].includes(input.activePracticeTab) ? input.activePracticeTab : 'typing';
     const activeStep = Number.isInteger(input.activeStep) && input.activeStep >= 0 && input.activeStep <= 5
       ? input.activeStep
       : 0;
@@ -2601,8 +2601,8 @@
           </div>
         </section>
 
-        <!-- Clean 5-Tile Studio Shortcuts -->
-        <section class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <!-- Clean 6-Tile Studio Shortcuts -->
+        <section class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <button type="button" data-nav="roadmap" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
             <div class="flex items-center justify-between">
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] accent-text">${ICONS.book}</span>
@@ -2628,6 +2628,15 @@
             </div>
             <h2 class="font-display mt-3 text-sm font-bold text-ink group-hover:text-[var(--accent)] sm:text-base">${getUiLang() === 'bn' ? 'গ্রামার ও বট চেকার' : 'Grammar & Bot Check'}</h2>
             <p class="mt-0.5 text-xs text-muted">${getUiLang() === 'bn' ? 'ভুল সংশোধন ও AI টোন স্কোর' : 'Fix errors & check AI/bot tone'}</p>
+          </button>
+
+          <button type="button" id="home-open-translator-btn" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] accent-text">${ICONS.globe || ICONS.spark}</span>
+              <span class="text-xs font-semibold accent-text">EN ↔ BN</span>
+            </div>
+            <h2 class="font-display mt-3 text-sm font-bold text-ink group-hover:text-[var(--accent)] sm:text-base">${getUiLang() === 'bn' ? 'অটো অনুবাদক' : 'Auto Translator'}</h2>
+            <p class="mt-0.5 text-xs text-muted">${getUiLang() === 'bn' ? 'ইংরেজি ↔ বাংলা তাৎক্ষণিক অনুবাদ' : 'Instant English ↔ Bangla'}</p>
           </button>
 
           <button type="button" data-nav="games" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
@@ -2757,6 +2766,19 @@
       openGrammarBtn.addEventListener('click', () => {
         playSound('nav');
         state.activePracticeTab = 'grammar';
+        state.activeView = 'practice';
+        state.scrollY = 0;
+        saveState({ keepScroll: true });
+        pushHistorySnapshot();
+        render({ scrollToTop: true });
+      });
+    }
+
+    const openTranslatorBtn = document.getElementById('home-open-translator-btn');
+    if (openTranslatorBtn) {
+      openTranslatorBtn.addEventListener('click', () => {
+        playSound('nav');
+        state.activePracticeTab = 'translator';
         state.activeView = 'practice';
         state.scrollY = 0;
         saveState({ keepScroll: true });
@@ -5236,8 +5258,8 @@
             </div>
           </div>
 
-          <!-- 6 Practice Mode Tabs -->
-          <div role="tablist" aria-label="Practice Lab modules" class="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-[#F3F1EC] p-1.5 sm:grid-cols-3 lg:grid-cols-6">
+          <!-- 7 Practice Mode Tabs -->
+          <div role="tablist" aria-label="Practice Lab modules" class="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-[#F3F1EC] p-1.5 sm:grid-cols-4 lg:grid-cols-7">
             <button type="button" role="tab" aria-selected="${activeTab === 'typing'}" data-practice-tab="typing"
               class="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-center text-xs font-semibold transition sm:text-sm ${
                 activeTab === 'typing' ? 'border-[var(--accent-border)] bg-white text-ink shadow-sm' : 'border-transparent text-muted hover:text-ink'
@@ -5272,6 +5294,13 @@
               }">
               ${ICONS.spark}
               <span class="truncate">${getUiLang() === 'bn' ? 'গ্রামার চেকার' : 'Grammar'}</span>
+            </button>
+            <button type="button" role="tab" aria-selected="${activeTab === 'translator'}" data-practice-tab="translator"
+              class="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-center text-xs font-semibold transition sm:text-sm ${
+                activeTab === 'translator' ? 'border-[var(--accent-border)] bg-white text-ink shadow-sm' : 'border-transparent text-muted hover:text-ink'
+              }">
+              ${ICONS.globe || ICONS.search}
+              <span class="truncate">${getUiLang() === 'bn' ? 'অনুবাদক' : 'Translate'}</span>
             </button>
             <button type="button" role="tab" aria-selected="${activeTab === 'toolkit'}" data-practice-tab="toolkit"
               class="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-center text-xs font-semibold transition sm:text-sm ${
@@ -5315,6 +5344,8 @@
         renderDrillsLab(bodyEl);
       } else if (activeTab === 'grammar') {
         renderGrammarCheckerLab(bodyEl);
+      } else if (activeTab === 'translator') {
+        renderTranslatorLab(bodyEl);
       } else if (activeTab === 'toolkit') {
         renderToolkitLab(bodyEl);
       } else {
@@ -7973,6 +8004,362 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Practice Module 8: Bidirectional Auto Translator (English ↔ Bangla)
+  // ---------------------------------------------------------------------------
+  const TRANSLATOR_CACHE_KEY = 'vasha_dock_translator_cache_v1';
+  const TRANSLATOR_SAMPLES = [
+    { labelEn: 'Bangla → Office', labelBn: 'বাংলা → অফিস', text: 'আমি আগামীকাল অফিসে একটু দেরিতে আসব।' },
+    { labelEn: 'Bangla → Request', labelBn: 'বাংলা → অনুরোধ', text: 'দয়া করে এই বিষয়টি আমাকে আরেকটু বুঝিয়ে বলবেন?' },
+    { labelEn: 'English → Meeting', labelBn: 'ইংরেজি → মিটিং', text: 'Could we align on the next steps before Friday?' },
+    { labelEn: 'English → Follow-up', labelBn: 'ইংরেজি → ফলো-আপ', text: 'I would appreciate a quick update when you have a moment.' }
+  ];
+
+  const TRANSLATOR_OFFLINE_PHRASES = {
+    'আমি আগামীকাল অফিসে একটু দেরিতে আসব।': 'I will be coming to the office a little late tomorrow.',
+    'দয়া করে এই বিষয়টি আমাকে আরেকটু বুঝিয়ে বলবেন?': 'Could you please explain this topic to me a bit more?',
+    'could we align on the next steps before friday?': 'শুক্রবারের আগে কি আমরা পরবর্তী ধাপগুলো নিয়ে একমত হতে পারি?',
+    'i would appreciate a quick update when you have a moment.': 'আপনার সময় হলে একটি সংক্ষিপ্ত আপডেট পেলে উপকৃত হব।'
+  };
+
+  let translatorRuntime = null;
+  function ensureTranslatorRuntime() {
+    if (!translatorRuntime) {
+      translatorRuntime = {
+        input: TRANSLATOR_SAMPLES[0].text,
+        mode: 'auto', // 'auto' | 'en-bn' | 'bn-en'
+        detectedDir: 'bn-en',
+        output: TRANSLATOR_OFFLINE_PHRASES[TRANSLATOR_SAMPLES[0].text],
+        sourceBadge: 'Instant Phrasebook',
+        loading: false,
+        error: '',
+        history: [],
+        debounceId: null
+      };
+    }
+    return translatorRuntime;
+  }
+
+  function detectTranslatorDirection(text, mode) {
+    if (mode === 'en-bn' || mode === 'bn-en') return mode;
+    return /[\u0980-\u09FF]/.test(String(text || '')) ? 'bn-en' : 'en-bn';
+  }
+
+  function readTranslatorCache() {
+    try {
+      const raw = localStorage.getItem(TRANSLATOR_CACHE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function writeTranslatorCache(key, val) {
+    try {
+      const cache = readTranslatorCache();
+      cache[key] = val;
+      const keys = Object.keys(cache);
+      if (keys.length > 150) delete cache[keys[0]];
+      localStorage.setItem(TRANSLATOR_CACHE_KEY, JSON.stringify(cache));
+    } catch (_) {}
+  }
+
+  function offlineLookupTranslation(text, dir) {
+    const clean = String(text || '').trim();
+    if (!clean) return '';
+    const lower = clean.toLowerCase();
+    if (TRANSLATOR_OFFLINE_PHRASES[clean]) return TRANSLATOR_OFFLINE_PHRASES[clean];
+    if (TRANSLATOR_OFFLINE_PHRASES[lower]) return TRANSLATOR_OFFLINE_PHRASES[lower];
+
+    if (dictionaryBank && Array.isArray(dictionaryBank)) {
+      if (dir === 'en-bn') {
+        const match = dictionaryBank.find((e) => e.en && e.en.toLowerCase() === lower);
+        if (match && match.bn) return match.bn;
+      } else {
+        const match = dictionaryBank.find((e) => e.bn && e.bn.includes(clean));
+        if (match && match.en) return match.en;
+      }
+    }
+    return '';
+  }
+
+  async function runAutoTranslation(container) {
+    const rt = ensureTranslatorRuntime();
+    const raw = String(rt.input || '').trim();
+    rt.detectedDir = detectTranslatorDirection(raw, rt.mode);
+    if (!raw) {
+      rt.output = '';
+      rt.sourceBadge = '';
+      rt.loading = false;
+      rt.error = '';
+      renderTranslatorLab(container);
+      return;
+    }
+
+    const cacheKey = rt.detectedDir + '::' + raw;
+    const cached = readTranslatorCache()[cacheKey];
+    if (cached) {
+      rt.output = cached;
+      rt.sourceBadge = 'Cached';
+      rt.loading = false;
+      rt.error = '';
+      renderTranslatorLab(container);
+      return;
+    }
+
+    const offlineHit = offlineLookupTranslation(raw, rt.detectedDir);
+    if (offlineHit) {
+      rt.output = offlineHit;
+      rt.sourceBadge = 'Offline Phrasebook';
+    }
+
+    rt.loading = true;
+    rt.error = '';
+    renderTranslatorLab(container);
+
+    const langpair = rt.detectedDir === 'bn-en' ? 'bn|en' : 'en|bn';
+    try {
+      const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(raw.slice(0, 480)) + '&langpair=' + encodeURIComponent(langpair);
+      const res = await fetch(url);
+      if (res && res.ok) {
+        const data = await res.json();
+        const translated = data && data.responseData && data.responseData.translatedText
+          ? String(data.responseData.translatedText).trim()
+          : '';
+        if (translated && translated.toLowerCase() !== raw.toLowerCase()) {
+          rt.output = translated;
+          rt.sourceBadge = 'Live Auto-Translate';
+          writeTranslatorCache(cacheKey, translated);
+          rt.history = [{ dir: rt.detectedDir, src: raw, out: translated }, ...rt.history.filter((h) => h.src !== raw)].slice(0, 8);
+          rt.loading = false;
+          playSound('correct');
+          renderTranslatorLab(container);
+          return;
+        }
+      }
+      throw new Error('Empty translation');
+    } catch (_) {
+      rt.loading = false;
+      if (offlineHit) {
+        rt.output = offlineHit;
+        rt.sourceBadge = 'Offline Dictionary';
+      } else {
+        rt.error = getUiLang() === 'bn'
+          ? 'অনলাইন অনুবাদ পাওয়া যায়নি (অফলাইন বা নেটওয়ার্ক সীমিত)।'
+          : 'Live translation unavailable offline—connect to translate full sentences.';
+      }
+      renderTranslatorLab(container);
+    }
+  }
+
+  function renderTranslatorLab(container) {
+    if (!container) return;
+    const rt = ensureTranslatorRuntime();
+    const isBn = getUiLang() === 'bn';
+    rt.detectedDir = detectTranslatorDirection(rt.input, rt.mode);
+    const isBnToEn = rt.detectedDir === 'bn-en';
+    const dirBadge = isBnToEn
+      ? (isBn ? 'বাংলা → English (অটো)' : 'Bangla → English (Auto)')
+      : (isBn ? 'English → বাংলা (অটো)' : 'English → Bangla (Auto)');
+    const enTextForSpeech = isBnToEn ? rt.output : rt.input;
+
+    container.innerHTML = `
+      <div class="dock-card p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <span class="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider accent-text">
+              ${isBn ? 'অটো অনুবাদক (EN ↔ বাংলা)' : 'Bidirectional Auto Translator'}
+            </span>
+            <h2 class="font-display mt-1 text-lg font-bold text-ink sm:text-xl">
+              ${isBn ? 'ইংরেজি ↔ বাংলা তাৎক্ষণিক অনুবাদক' : 'English ↔ Bangla Smart Translator'}
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${['auto', 'en-bn', 'bn-en'].map((m) => {
+              const label = m === 'auto' ? (isBn ? 'অটো শনাক্ত' : 'Auto Detect') : (m === 'en-bn' ? 'EN → বাংলা' : 'বাংলা → EN');
+              return `<button type="button" data-tr-mode="${m}" class="rounded-full border px-3 py-1 text-xs font-semibold ${rt.mode === m ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text' : 'border-line bg-white text-muted'}">${escapeHtml(label)}</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Sample Chips -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-medium text-muted mr-1">${isBn ? 'নমুনা:' : 'Try:'}</span>
+          ${TRANSLATOR_SAMPLES.map((s, idx) => `<button type="button" data-tr-sample="${idx}" class="rounded-full border border-line bg-paper px-3 py-1 text-xs font-semibold text-ink hover:border-[var(--accent)] transition">${escapeHtml(isBn ? s.labelBn : s.labelEn)}</button>`).join('')}
+        </div>
+
+        <!-- Input & Output Panes -->
+        <div class="grid gap-4 lg:grid-cols-2">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="tr-input" class="text-xs font-semibold uppercase tracking-wider text-muted">${escapeHtml(dirBadge)}</label>
+              <button type="button" id="tr-clear-btn" class="text-xs font-medium text-muted hover:text-ink">${isBn ? 'মুছুন' : 'Clear'}</button>
+            </div>
+            <textarea id="tr-input" rows="5" class="challenge-textarea text-sm leading-relaxed ${isBnToEn ? 'font-bangla' : ''}" placeholder="${escapeHtml(isBn ? 'ইংরেজি বা বাংলায় যেকোনো বাক্য লিখুন বা পেস্ট করুন…' : 'Type or paste English or Bangla text here…')}">${escapeHtml(rt.input)}</textarea>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="tr-run-btn" class="btn-primary px-4 py-2 text-xs">${rt.loading ? (isBn ? 'অনুবাদ হচ্ছে…' : 'Translating…') : (isBn ? 'অনুবাদ করুন' : 'Translate Now')}</button>
+              <button type="button" id="tr-swap-btn" class="btn-secondary px-3 py-2 text-xs">${isBn ? 'অদলবদল ↔' : 'Swap ↔'}</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-muted">${isBnToEn ? (isBn ? 'ইংরেজি অনুবাদ' : 'English Translation') : (isBn ? 'বাংলা অনুবাদ' : 'Bangla Translation')}</span>
+              ${rt.sourceBadge ? `<span class="rounded-full border border-line bg-paper px-2 py-0.5 text-[10px] font-semibold text-muted">${escapeHtml(rt.sourceBadge)}</span>` : ''}
+            </div>
+            <div class="min-h-[132px] rounded-xl border border-line bg-paper p-4 text-sm leading-relaxed text-ink whitespace-pre-wrap ${!isBnToEn ? 'font-bangla' : ''}">
+              ${rt.loading ? `<span class="text-muted">${isBn ? 'অনুবাদ করা হচ্ছে…' : 'Translating…'}</span>` : escapeHtml(rt.output || (isBn ? 'অনুবাদ এখানে দেখা যাবে।' : 'Translation will appear here.'))}
+            </div>
+            ${rt.error ? `<p class="text-xs text-amber-700">${escapeHtml(rt.error)}</p>` : ''}
+            <div class="flex flex-wrap gap-2">
+              ${enTextForSpeech ? `<button type="button" id="tr-speak-btn" class="btn-secondary px-3 py-1.5 text-xs inline-flex items-center gap-1.5">${ICONS.speaker}<span>${isBn ? 'ইংরেজি শুনুন' : 'Listen (EN)'}</span></button>` : ''}
+              ${rt.output ? `<button type="button" id="tr-copy-btn" class="btn-secondary px-3 py-1.5 text-xs">${isBn ? 'কপি করুন' : 'Copy'}</button>` : ''}
+              ${rt.output ? `<button type="button" id="tr-save-btn" class="btn-secondary px-3 py-1.5 text-xs">${isBn ? 'নোটবুকে সেভ' : 'Save to Notebook'}</button>` : ''}
+              ${isBnToEn && rt.output ? `<button type="button" id="tr-to-grammar-btn" class="btn-secondary px-3 py-1.5 text-xs">${isBn ? 'গ্রামার চেকারে পাঠান' : 'Check Grammar & Bot'}</button>` : ''}
+            </div>
+          </div>
+        </div>
+
+        ${
+          rt.history.length > 0
+            ? `
+              <div class="border-t border-line pt-4 space-y-2">
+                <p class="text-xs font-semibold uppercase tracking-wider text-muted">${isBn ? 'সাম্প্রতিক অনুবাদ' : 'Recent Translations'}</p>
+                <div class="grid gap-2 sm:grid-cols-2">
+                  ${rt.history.slice(0, 4).map((h, i) => `
+                    <button type="button" data-tr-hist="${i}" class="rounded-xl border border-line bg-paper p-2.5 text-left text-xs hover:border-[var(--accent)] transition">
+                      <p class="truncate font-semibold text-ink">${escapeHtml(h.src)}</p>
+                      <p class="truncate text-muted mt-0.5">${escapeHtml(h.out)}</p>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `
+            : ''
+        }
+      </div>
+    `;
+
+    const inputEl = document.getElementById('tr-input');
+    if (inputEl) {
+      inputEl.addEventListener('input', (e) => {
+        rt.input = e.target.value;
+        clearTimeout(rt.debounceId);
+        rt.debounceId = setTimeout(() => {
+          if (state.activeView === 'practice' && state.activePracticeTab === 'translator') {
+            runAutoTranslation(container);
+          }
+        }, 650);
+      });
+    }
+
+    container.querySelectorAll('[data-tr-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        rt.mode = btn.dataset.trMode;
+        runAutoTranslation(container);
+      });
+    });
+
+    container.querySelectorAll('[data-tr-sample]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = TRANSLATOR_SAMPLES[Number(btn.dataset.trSample)];
+        if (!s) return;
+        rt.input = s.text;
+        rt.mode = 'auto';
+        runAutoTranslation(container);
+      });
+    });
+
+    const runBtn = document.getElementById('tr-run-btn');
+    if (runBtn) runBtn.addEventListener('click', () => runAutoTranslation(container));
+
+    const clearBtn = document.getElementById('tr-clear-btn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        rt.input = '';
+        rt.output = '';
+        rt.sourceBadge = '';
+        rt.error = '';
+        renderTranslatorLab(container);
+      });
+    }
+
+    const swapBtn = document.getElementById('tr-swap-btn');
+    if (swapBtn) {
+      swapBtn.addEventListener('click', () => {
+        if (rt.output) {
+          rt.input = rt.output;
+          rt.output = '';
+          rt.mode = 'auto';
+          runAutoTranslation(container);
+        }
+      });
+    }
+
+    const speakBtn = document.getElementById('tr-speak-btn');
+    if (speakBtn && enTextForSpeech) {
+      speakBtn.addEventListener('click', () => speakText(enTextForSpeech, speakBtn));
+    }
+
+    const copyBtn = document.getElementById('tr-copy-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(rt.output);
+          playSound('save');
+          showToast(isBn ? 'অনুবাদ কপি হয়েছে!' : 'Translation copied!');
+        } catch (_) {
+          showToast(isBn ? 'টেক্সট সিলেক্ট করে কপি করুন।' : 'Select and copy the output.');
+        }
+      });
+    }
+
+    const saveBtn = document.getElementById('tr-save-btn');
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        if (!rt.output || !rt.input) return;
+        if (!Array.isArray(state.saved)) state.saved = [];
+        state.saved.unshift({
+          id: 'tr-' + Date.now(),
+          en: isBnToEn ? rt.output.slice(0, 220) : rt.input.slice(0, 220),
+          bn: isBnToEn ? rt.input.slice(0, 220) : rt.output.slice(0, 220),
+          source: 'Auto Translator',
+          savedAt: new Date().toISOString()
+        });
+        playSound('save');
+        triggerCorrectVisual(saveBtn);
+        saveState({ keepScroll: true });
+        showToast(isBn ? 'নোটবুকে সেভ হয়েছে!' : 'Saved to Notebook!');
+      });
+    }
+
+    const toGrammarBtn = document.getElementById('tr-to-grammar-btn');
+    if (toGrammarBtn && rt.output) {
+      toGrammarBtn.addEventListener('click', () => {
+        const ws = ensureWritingStudioRuntime();
+        ws.text = rt.output;
+        ws.dismissedIds = {};
+        state.activePracticeTab = 'grammar';
+        playSound('nav');
+        saveState({ keepScroll: true });
+        renderPracticeView();
+      });
+    }
+
+    container.querySelectorAll('[data-tr-hist]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const h = rt.history[Number(btn.dataset.trHist)];
+        if (!h) return;
+        rt.input = h.src;
+        rt.output = h.out;
+        rt.detectedDir = h.dir;
+        rt.sourceBadge = 'Recent';
+        renderTranslatorLab(container);
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------------------
   // VIEW 2C: Advanced Bidirectional Dictionary (Open-Vocabulary EN ↔ BN)
   // ---------------------------------------------------------------------------
   function readDictCache() {
@@ -9437,7 +9824,7 @@
         stopSpeaking();
         cleanupPracticeTimers();
         if (VALID_TRACKS.includes(snap.track)) state.activeTrack = snap.track;
-        if (['typing', 'speaking', 'listening', 'drills', 'grammar', 'toolkit'].includes(snap.practiceTab)) state.activePracticeTab = snap.practiceTab;
+        if (['typing', 'speaking', 'listening', 'drills', 'grammar', 'translator', 'toolkit'].includes(snap.practiceTab)) state.activePracticeTab = snap.practiceTab;
         if (snap.lessonId && findLessonContext(snap.lessonId)) {
           state.activeLessonId = snap.lessonId;
         }
