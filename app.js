@@ -2574,7 +2574,7 @@
       <div class="view-enter space-y-4 pb-8 sm:space-y-5">
         <!-- Clean Category & Level Switcher -->
         <section class="space-y-2.5">
-          <div class="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
+          <div id="roadmap-goals-strip" class="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
             ${FOCUS_GOALS.map((g) => {
               const isGoalActive = (state.activeFocusGoal || 'daily') === g.id;
               return `
@@ -2643,8 +2643,26 @@
   }
 
   function bindRoadmapEvents() {
+    const goalsStrip = document.getElementById('roadmap-goals-strip');
+    if (goalsStrip) {
+      if (typeof window.__vashaGoalStripScrollLeft === 'number') {
+        goalsStrip.scrollLeft = window.__vashaGoalStripScrollLeft;
+      } else {
+        const activeBtn = goalsStrip.querySelector('[data-focus-goal="' + (state.activeFocusGoal || 'daily') + '"]');
+        if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+          activeBtn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' });
+        }
+      }
+      goalsStrip.addEventListener('scroll', () => {
+        window.__vashaGoalStripScrollLeft = goalsStrip.scrollLeft;
+      }, { passive: true });
+    }
+
     mainEl.querySelectorAll('[data-focus-goal]').forEach((btn) => {
       btn.addEventListener('click', async () => {
+        if (goalsStrip) {
+          window.__vashaGoalStripScrollLeft = goalsStrip.scrollLeft;
+        }
         const goalId = btn.dataset.focusGoal || 'daily';
         const goalObj = FOCUS_GOALS.find((g) => g.id === goalId) || FOCUS_GOALS[0];
         playSound('nav');
