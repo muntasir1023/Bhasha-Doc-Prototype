@@ -45,7 +45,6 @@
   }
 
   const FOCUS_GOALS = [
-    { id: 'all', label: 'All Paths', labelBn: 'সব পাথ', defaultTrack: null, typingPack: 'office', speakingCat: 'All', unitIds: null },
     { id: 'daily', label: 'Daily Life', labelBn: 'দৈনন্দিন জীবন', defaultTrack: 'beginner', typingPack: 'everyday', speakingCat: 'Daily', unitIds: ['beg-01', 'beg-02', 'beg-03', 'beg-04'] },
     { id: 'campus', label: 'Campus & Viva', labelBn: 'ক্যাম্পাস ও ভাইভা', defaultTrack: 'intermediate', typingPack: 'everyday', speakingCat: 'Campus & Viva', unitIds: ['beg-05', 'int-01', 'int-03'] },
     { id: 'ielts', label: 'IELTS & Study Abroad', labelBn: 'IELTS ও উচ্চশিক্ষা', defaultTrack: 'ielts', typingPack: 'academic', speakingCat: 'IELTS & Debate', unitIds: ['ielts-01', 'ielts-02'] },
@@ -173,7 +172,7 @@
     return {
       version: 1,
       activeTrack: 'beginner',
-      activeFocusGoal: 'all',
+      activeFocusGoal: 'daily',
       activeView: 'home', // 'home' | 'roadmap' | 'lesson' | 'practice' | 'dictionary' | 'saved'
       activePracticeTab: 'typing', // 'typing' | 'speaking' | 'listening' | 'drills'
       activeUnitId: null,
@@ -223,7 +222,7 @@
     if (!input || typeof input !== 'object') return base;
 
     const activeTrack = VALID_TRACKS.includes(input.activeTrack) ? input.activeTrack : 'beginner';
-    const activeFocusGoal = FOCUS_GOALS.some((g) => g.id === input.activeFocusGoal) ? input.activeFocusGoal : 'all';
+    const activeFocusGoal = FOCUS_GOALS.some((g) => g.id === input.activeFocusGoal) ? input.activeFocusGoal : 'daily';
     const activeView = ['home', 'roadmap', 'lesson', 'practice', 'dictionary', 'saved'].includes(input.activeView) ? input.activeView : 'home';
     const activePracticeTab = ['typing', 'speaking', 'listening', 'drills'].includes(input.activePracticeTab) ? input.activePracticeTab : 'typing';
     const activeStep = Number.isInteger(input.activeStep) && input.activeStep >= 0 && input.activeStep <= 5
@@ -1036,8 +1035,8 @@
   }
 
   function getActiveRoadmapTrack() {
-    const goalId = state.activeFocusGoal || 'all';
-    if (goalId !== 'all' && blueprintsBank && blueprintsBank.categories && blueprintsBank.categories[goalId]) {
+    const goalId = state.activeFocusGoal || 'daily';
+    if (blueprintsBank && blueprintsBank.categories && blueprintsBank.categories[goalId]) {
       const lvl = ['beginner', 'intermediate', 'professional'].includes(state.activeTrack)
         ? state.activeTrack
         : 'beginner';
@@ -2344,20 +2343,10 @@
               .join('')
           : '';
 
-        const activeGoalObj = FOCUS_GOALS.find((g) => g.id === (state.activeFocusGoal || 'all')) || FOCUS_GOALS[0];
-        const selectedProfileGoals = (state.userProfile && Array.isArray(state.userProfile.goals)) ? state.userProfile.goals : [];
+        const activeGoalObj = FOCUS_GOALS.find((g) => g.id === (state.activeFocusGoal || 'daily')) || FOCUS_GOALS[0];
         const matchedGoalLabels = [];
-        if (activeGoalObj.id !== 'all') {
-          if (activeGoalObj.unitIds && activeGoalObj.unitIds.includes(unit.id)) {
-            matchedGoalLabels.push(activeGoalObj.label);
-          }
-        } else {
-          selectedProfileGoals.forEach((gid) => {
-            const gObj = FOCUS_GOALS.find((g) => g.id === gid);
-            if (gObj && gObj.unitIds && gObj.unitIds.includes(unit.id)) {
-              matchedGoalLabels.push(gObj.label);
-            }
-          });
+        if (activeGoalObj.unitIds && activeGoalObj.unitIds.includes(unit.id)) {
+          matchedGoalLabels.push(getGoalLabel(activeGoalObj));
         }
         const isGoalMatch = matchedGoalLabels.length > 0;
 
@@ -2406,7 +2395,7 @@
         <section class="space-y-2.5">
           <div class="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
             ${FOCUS_GOALS.map((g) => {
-              const isGoalActive = (state.activeFocusGoal || 'all') === g.id;
+              const isGoalActive = (state.activeFocusGoal || 'daily') === g.id;
               return `
                 <button type="button" data-focus-goal="${g.id}" class="shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                   isGoalActive
@@ -2475,7 +2464,7 @@
   function bindRoadmapEvents() {
     mainEl.querySelectorAll('[data-focus-goal]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        const goalId = btn.dataset.focusGoal || 'all';
+        const goalId = btn.dataset.focusGoal || 'daily';
         const goalObj = FOCUS_GOALS.find((g) => g.id === goalId) || FOCUS_GOALS[0];
         playSound('nav');
         state.activeFocusGoal = goalObj.id;
@@ -2494,9 +2483,9 @@
           speakingRuntime.result = null;
         }
 
-        const nextTrack = goalObj.id === 'all'
-          ? state.activeTrack
-          : (['beginner', 'intermediate', 'professional'].includes(goalObj.defaultTrack) ? goalObj.defaultTrack : 'beginner');
+        const nextTrack = ['beginner', 'intermediate', 'professional'].includes(goalObj.defaultTrack)
+          ? goalObj.defaultTrack
+          : 'beginner';
 
         if (VALID_TRACKS.includes(nextTrack) && nextTrack !== state.activeTrack) {
           stopSpeaking();
@@ -7263,17 +7252,14 @@
         }
 
         // Keep activeFocusGoal & activeTrack synced when user picks targets
-        if (state.userProfile.goals.length === 1) {
-          const singleGoal = FOCUS_GOALS.find((g) => g.id === state.userProfile.goals[0]);
-          if (singleGoal) {
-            state.activeFocusGoal = singleGoal.id;
-            if (singleGoal.defaultTrack && VALID_TRACKS.includes(singleGoal.defaultTrack)) {
-              state.activeTrack = singleGoal.defaultTrack;
-              await ensureTrackLoaded(singleGoal.defaultTrack).catch(() => {});
-            }
+        const primarySelected = state.userProfile.goals[0] || 'daily';
+        const singleGoal = FOCUS_GOALS.find((g) => g.id === primarySelected);
+        if (singleGoal) {
+          state.activeFocusGoal = singleGoal.id;
+          if (singleGoal.defaultTrack && VALID_TRACKS.includes(singleGoal.defaultTrack)) {
+            state.activeTrack = singleGoal.defaultTrack;
+            await ensureTrackLoaded(singleGoal.defaultTrack).catch(() => {});
           }
-        } else {
-          state.activeFocusGoal = 'all';
         }
 
         // Sync Practice Lab starting pack/category to primary selected goal
