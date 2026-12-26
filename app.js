@@ -123,8 +123,9 @@
   let expandedUnitId = null;
   let practiceBank = null;
   let practiceLoadPromise = null;
-  let gamesBank = null;
+  let gamesBank = {};
   let gamesLoadPromise = null;
+  const gamesModePromises = {};
   let dictionaryBank = null;
   let dictionaryLoadPromise = null;
   let dictSearchQuery = '';
@@ -717,6 +718,7 @@
         showToast('Daily goal reached (' + goal + ' XP)! Great momentum.');
       }
     } else {
+      triggerCorrectVisual(anchorEl);
       playSound(customSound || 'correct');
     }
   }
@@ -892,6 +894,103 @@
         if (dot.parentNode) dot.parentNode.removeChild(dot);
       }, 900);
     }
+  }
+
+  function triggerTapVisual(anchorEl, evt) {
+    if (!fxLayerEl) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let cx = window.innerWidth / 2;
+    let cy = window.innerHeight / 2;
+    if (evt && typeof evt.clientX === 'number' && evt.clientX > 0) {
+      cx = evt.clientX;
+      cy = evt.clientY;
+    } else if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
+      const r = anchorEl.getBoundingClientRect();
+      cx = r.left + r.width / 2;
+      cy = r.top + r.height / 2;
+    }
+    const ring = document.createElement('span');
+    ring.className = 'vasha-tap-ripple';
+    ring.style.left = Math.max(16, Math.min(window.innerWidth - 16, cx)) + 'px';
+    ring.style.top = Math.max(16, Math.min(window.innerHeight - 16, cy)) + 'px';
+    fxLayerEl.appendChild(ring);
+    setTimeout(() => {
+      if (ring.parentNode) ring.parentNode.removeChild(ring);
+    }, 450);
+  }
+
+  function triggerCorrectVisual(anchorEl) {
+    if (anchorEl && anchorEl.classList) {
+      const card = anchorEl.closest('.dock-card') || anchorEl;
+      card.classList.remove('vasha-correct-pop');
+      void card.offsetWidth;
+      card.classList.add('vasha-correct-pop');
+      setTimeout(() => card.classList.remove('vasha-correct-pop'), 520);
+    }
+    if (!fxLayerEl) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = anchorEl && typeof anchorEl.getBoundingClientRect === 'function'
+      ? anchorEl.getBoundingClientRect()
+      : { left: window.innerWidth / 2, top: window.innerHeight * 0.42, width: 0, height: 0 };
+    const cx = Math.max(36, Math.min(window.innerWidth - 36, rect.left + rect.width / 2));
+    const cy = Math.max(48, Math.min(window.innerHeight - 60, rect.top + rect.height / 2));
+    const glyphs = ['✦', '★', '●', '✧'];
+    const colors = ['#10B981', '#F59E0B', '#4F46E5', '#34D399'];
+    for (let i = 0; i < 8; i += 1) {
+      const sp = document.createElement('span');
+      sp.className = 'vasha-sparkle-particle';
+      sp.textContent = glyphs[i % glyphs.length];
+      sp.style.color = colors[i % colors.length];
+      const angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.35;
+      const dist = 28 + Math.random() * 44;
+      sp.style.left = cx + 'px';
+      sp.style.top = cy + 'px';
+      sp.style.setProperty('--sx', Math.round(Math.cos(angle) * dist) + 'px');
+      sp.style.setProperty('--sy', Math.round(Math.sin(angle) * dist - 16) + 'px');
+      sp.style.setProperty('--srot', Math.round((Math.random() - 0.5) * 200) + 'deg');
+      fxLayerEl.appendChild(sp);
+      setTimeout(() => {
+        if (sp.parentNode) sp.parentNode.removeChild(sp);
+      }, 780);
+    }
+  }
+
+  function triggerWrongVisual(anchorEl) {
+    if (anchorEl && anchorEl.classList) {
+      const card = anchorEl.closest('.dock-card') || anchorEl;
+      card.classList.remove('vasha-wrong-shake');
+      void card.offsetWidth;
+      card.classList.add('vasha-wrong-shake');
+      setTimeout(() => card.classList.remove('vasha-wrong-shake'), 460);
+    }
+    if (!fxLayerEl) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = anchorEl && typeof anchorEl.getBoundingClientRect === 'function'
+      ? anchorEl.getBoundingClientRect()
+      : { left: window.innerWidth / 2, top: window.innerHeight * 0.45, width: 0, height: 0 };
+    const cx = Math.max(36, Math.min(window.innerWidth - 36, rect.left + rect.width / 2));
+    const cy = Math.max(48, Math.min(window.innerHeight - 60, rect.top + rect.height / 2));
+    const ring = document.createElement('span');
+    ring.className = 'vasha-wrong-ring';
+    ring.style.left = cx + 'px';
+    ring.style.top = cy + 'px';
+    fxLayerEl.appendChild(ring);
+    setTimeout(() => {
+      if (ring.parentNode) ring.parentNode.removeChild(ring);
+    }, 500);
+  }
+
+  if (mainEl) {
+    mainEl.addEventListener('click', (evt) => {
+      const btn = evt.target && evt.target.closest ? evt.target.closest('button, [role="button"]') : null;
+      if (!btn || btn.disabled) return;
+      triggerTapVisual(btn, evt);
+      setTimeout(() => {
+        if (Date.now() - lastSoundTimestamp > 45) {
+          playSound('tap');
+        }
+      }, 15);
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -2680,6 +2779,7 @@
             whyBn: ''
           });
           saveState({ keepScroll: true });
+          triggerWrongVisual(btn);
           playSound('wrong');
         }
         render({ scrollToTop: false });
@@ -2798,6 +2898,7 @@
           awardXp(10, btn, false);
         } else {
           top.streak = 0;
+          triggerWrongVisual(btn);
           playSound('wrong');
           showToast(top.why || 'Check the natural upgrade and try again.');
         }
@@ -3750,6 +3851,7 @@
         }
         if (opt.correct) {
           bumpSkillXp('fixer', 10);
+          triggerCorrectVisual(btn);
           playSound('correct');
         } else {
           const correctOpt = fixer.options.find((o) => o.correct) || fixer.options[0];
@@ -3761,6 +3863,7 @@
             why: fixer.explanation || opt.note || '',
             whyBn: fixer.explanationBn || ''
           });
+          triggerWrongVisual(btn);
           playSound('wrong');
         }
         touchStudyActivity();
@@ -6319,6 +6422,7 @@
             whyBn: ''
           });
           saveState({ keepScroll: true });
+          triggerWrongVisual(btn);
           playSound('wrong');
         }
         renderListeningLab(container);
@@ -6517,10 +6621,12 @@
           const pts = 10 * (rt.streak >= 5 ? 3 : rt.streak >= 3 ? 2 : 1);
           rt.score += pts;
           rt.lastFeedback = { ok: true, msg: '+' + pts + ' pts! ' + (q.tip || 'Clean upgrade.') };
+          triggerCorrectVisual(btn);
           playSound('correct');
         } else {
           rt.streak = 0;
           rt.lastFeedback = { ok: false, msg: 'Better fit: "' + q.correct + '"' };
+          triggerWrongVisual(btn);
           playSound('wrong');
         }
         pickNextDrillQuestion(rt);
@@ -6623,17 +6729,44 @@
     return gamesRuntime;
   }
 
+  async function ensureGameModeLoaded(mode) {
+    const m = mode || 'builder';
+    if (gamesBank && Array.isArray(gamesBank[m]) && gamesBank[m].length > 0) {
+      return gamesBank[m];
+    }
+    if (gamesModePromises[m]) return gamesModePromises[m];
+    gamesModePromises[m] = (async () => {
+      try {
+        const res = await fetchJsonAsset('./data/games/' + encodeURIComponent(m) + '.json');
+        if (res && res.ok) {
+          const arr = await res.json();
+          if (Array.isArray(arr) && arr.length > 0) {
+            if (!gamesBank) gamesBank = {};
+            gamesBank[m] = arr;
+            return arr;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load data/games/' + m + '.json, falling back:', err);
+      }
+      await ensureGamesLoaded();
+      return (gamesBank && gamesBank[m]) || [];
+    })();
+    return gamesModePromises[m];
+  }
+
   async function ensureGamesLoaded() {
-    if (gamesBank) return gamesBank;
+    if (gamesBank && Object.keys(gamesBank).length >= 10) return gamesBank;
     if (gamesLoadPromise) return gamesLoadPromise;
     gamesLoadPromise = (async () => {
       try {
         const res = await fetchJsonAsset('./data/games.json');
         if (res && res.ok) {
-          gamesBank = await res.json();
+          const parsed = await res.json();
+          gamesBank = Object.assign({}, parsed || {}, gamesBank || {});
         }
       } catch (err) {
-        console.warn('Could not load data/games.json, using starter game bank:', err);
+        console.warn('Could not load data/games.json, using per-mode/starter game bank:', err);
       }
       return gamesBank;
     })();
@@ -6683,6 +6816,7 @@
       awardXp(pts, anchorEl, rt.sessionScore >= 50 && rt.sessionScore === gs.bestScore, 'game-' + mode);
     } else {
       rt.combo = 0;
+      triggerWrongVisual(anchorEl);
       playSound('wrong');
     }
     saveState({ keepScroll: true });
@@ -6714,14 +6848,13 @@
     if (backBtn) backBtn.addEventListener('click', goBack);
 
     const stage = document.getElementById('games-stage-container');
+    const rt = ensureGamesRuntime();
     renderGamesLab(stage);
-    if (!gamesBank) {
-      ensureGamesLoaded().then(() => {
-        if (state.activeView === 'games') {
-          renderGamesLab(document.getElementById('games-stage-container'));
-        }
-      });
-    }
+    ensureGameModeLoaded(rt.mode).then(() => {
+      if (state.activeView === 'games') {
+        renderGamesLab(document.getElementById('games-stage-container'));
+      }
+    });
   }
 
   function renderGamesLab(container) {
@@ -6942,14 +7075,21 @@
       btn.addEventListener('click', () => {
         if (modesStrip) window.__vashaGameStripScrollLeft = modesStrip.scrollLeft;
         rt.mode = btn.dataset.gameMode;
-        rt.idx = Math.floor(Math.random() * getGamePool(rt.mode).length);
         rt.sessionScore = 0;
         rt.combo = 0;
         rt.pickedIndices = [];
         rt.shuffledOrder = null;
         rt.scrambleInput = '';
         rt.feedback = null;
+        const nextPool = getGamePool(rt.mode);
+        rt.idx = Math.floor(Math.random() * nextPool.length);
         renderGamesLab(container);
+        ensureGameModeLoaded(rt.mode).then((loadedPool) => {
+          if (state.activeView === 'games' && rt.mode === btn.dataset.gameMode && Array.isArray(loadedPool) && loadedPool.length > 0) {
+            rt.idx = Math.floor(Math.random() * loadedPool.length);
+            renderGamesLab(document.getElementById('games-stage-container'));
+          }
+        });
       });
     });
 
