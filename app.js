@@ -187,6 +187,22 @@
       completedLessons: [],
       lessonProgress: {},
       savedPhrases: [],
+      streakFreezes: 1,
+      mistakes: [],
+      dailyQuests: {
+        date: null,
+        lessons: 0,
+        practice: 0,
+        saved: 0,
+        claimed: false
+      },
+      skillXp: {
+        fixer: 0,
+        tone: 0,
+        speaking: 0,
+        listening: 0,
+        typing: 0
+      },
       userProfile: {
         name: '',
         goals: []
@@ -223,8 +239,8 @@
 
     const activeTrack = VALID_TRACKS.includes(input.activeTrack) ? input.activeTrack : 'beginner';
     const activeFocusGoal = FOCUS_GOALS.some((g) => g.id === input.activeFocusGoal) ? input.activeFocusGoal : 'daily';
-    const activeView = ['home', 'roadmap', 'lesson', 'practice', 'dictionary', 'saved'].includes(input.activeView) ? input.activeView : 'home';
-    const activePracticeTab = ['typing', 'speaking', 'listening', 'drills'].includes(input.activePracticeTab) ? input.activePracticeTab : 'typing';
+    const activeView = ['home', 'roadmap', 'lesson', 'practice', 'games', 'dictionary', 'saved'].includes(input.activeView) ? input.activeView : 'home';
+    const activePracticeTab = ['typing', 'speaking', 'listening', 'drills', 'games', 'toolkit'].includes(input.activePracticeTab) ? input.activePracticeTab : 'typing';
     const activeStep = Number.isInteger(input.activeStep) && input.activeStep >= 0 && input.activeStep <= 5
       ? input.activeStep
       : 0;
@@ -369,6 +385,26 @@
       completedLessons,
       lessonProgress,
       savedPhrases,
+      streakFreezes: Number.isFinite(Number(input.streakFreezes)) ? Math.max(0, Math.round(Number(input.streakFreezes))) : 1,
+      mistakes: Array.isArray(input.mistakes) ? input.mistakes.slice(0, 40) : [],
+      dailyQuests: input.dailyQuests && typeof input.dailyQuests === 'object'
+        ? {
+            date: typeof input.dailyQuests.date === 'string' ? input.dailyQuests.date : null,
+            lessons: Math.max(0, Math.round(Number(input.dailyQuests.lessons) || 0)),
+            practice: Math.max(0, Math.round(Number(input.dailyQuests.practice) || 0)),
+            saved: Math.max(0, Math.round(Number(input.dailyQuests.saved) || 0)),
+            claimed: Boolean(input.dailyQuests.claimed)
+          }
+        : base.dailyQuests,
+      skillXp: input.skillXp && typeof input.skillXp === 'object'
+        ? {
+            fixer: Math.max(0, Math.round(Number(input.skillXp.fixer) || 0)),
+            tone: Math.max(0, Math.round(Number(input.skillXp.tone) || 0)),
+            speaking: Math.max(0, Math.round(Number(input.skillXp.speaking) || 0)),
+            listening: Math.max(0, Math.round(Number(input.skillXp.listening) || 0)),
+            typing: Math.max(0, Math.round(Number(input.skillXp.typing) || 0))
+          }
+        : base.skillXp,
       userProfile,
       practiceStats,
       settings: {
@@ -557,6 +593,54 @@
     return getLocalDateKey(d);
   }
 
+  function getTwoDaysAgoDateKey() {
+    const d = new Date();
+    d.setDate(d.getDate() - 2);
+    return getLocalDateKey(d);
+  }
+
+  function ensureTodayQuests() {
+    const today = getLocalDateKey();
+    if (!state.dailyQuests || state.dailyQuests.date !== today) {
+      state.dailyQuests = { date: today, lessons: 0, practice: 0, saved: 0, claimed: false };
+    }
+    return state.dailyQuests;
+  }
+
+  function bumpDailyQuest(kind) {
+    const q = ensureTodayQuests();
+    if (kind === 'lesson') q.lessons += 1;
+    else if (kind === 'practice') q.practice += 1;
+    else if (kind === 'saved') q.saved += 1;
+  }
+
+  function bumpSkillXp(skill, pts) {
+    if (!state.skillXp) state.skillXp = { fixer: 0, tone: 0, speaking: 0, listening: 0, typing: 0 };
+    if (Object.prototype.hasOwnProperty.call(state.skillXp, skill)) {
+      state.skillXp[skill] += Math.max(0, Math.round(Number(pts) || 0));
+    }
+  }
+
+  function recordMistake(item) {
+    if (!item || !item.id || !item.correct) return;
+    if (!Array.isArray(state.mistakes)) state.mistakes = [];
+    const existing = state.mistakes.find((m) => m.id === item.id);
+    if (existing) {
+      existing.streak = 0;
+      return;
+    }
+    state.mistakes.unshift({
+      id: item.id,
+      prompt: item.prompt || 'Choose the natural phrasing:',
+      banglish: item.banglish || '',
+      correct: item.correct,
+      why: item.why || '',
+      whyBn: item.whyBn || '',
+      streak: 0
+    });
+    if (state.mistakes.length > 40) state.mistakes.length = 40;
+  }
+
   function touchStudyActivity() {
     const today = getLocalDateKey();
     if (state.dailyXpDate !== today) {
@@ -569,6 +653,13 @@
     }
     if (state.lastStudyDate === getYesterdayDateKey()) {
       state.streak = Math.max(1, state.streak + 1);
+      if (state.streak % 5 === 0) {
+        state.streakFreezes = Math.min(3, (state.streakFreezes || 0) + 1);
+      }
+    } else if (state.lastStudyDate === getTwoDaysAgoDateKey() && (state.streakFreezes || 0) > 0) {
+      state.streakFreezes -= 1;
+      state.streak = Math.max(1, state.streak + 1);
+      showToast('Streak Freeze used! Your ' + state.streak + '-day streak is safe.');
     } else {
       state.streak = 1;
     }
@@ -1323,6 +1414,9 @@
       navCourses: 'Courses',
       navPractice: 'Practice',
       navPracticeLab: 'Practice Lab',
+      navGames: 'Games',
+      gamesTitle: 'English Games',
+      gamesSub: '10 interactive English mini-games',
       navDictionary: 'Dictionary',
       navSaved: 'Saved',
       navSavedPhrases: 'Saved Phrases',
@@ -1392,6 +1486,9 @@
       navCourses: 'কোর্স',
       navPractice: 'প্র্যাকটিস',
       navPracticeLab: 'প্র্যাকটিস ল্যাব',
+      navGames: 'গেমস',
+      gamesTitle: 'ইংরেজি গেমস',
+      gamesSub: '১০টি মজার ইংরেজি মিনি-গেম',
       navDictionary: 'অভিধান',
       navSaved: 'সংরক্ষিত',
       navSavedPhrases: 'সংরক্ষিত বাক্য',
@@ -1760,6 +1857,8 @@
       ? 'saved'
       : state.activeView === 'practice'
       ? 'practice'
+      : state.activeView === 'games'
+      ? 'games'
       : state.activeView === 'dictionary'
       ? 'dictionary'
       : state.activeView === 'roadmap' || state.activeView === 'lesson'
@@ -1809,13 +1908,14 @@
   function getBackDestinationLabel() {
     if (state.activeView === 'saved') {
       if (previousViewBeforeSaved === 'practice') return t('backToPractice');
+      if (previousViewBeforeSaved === 'games') return getUiLang() === 'bn' ? 'গেমসে ফিরুন' : 'Back to Games';
       if (previousViewBeforeSaved === 'dictionary') return t('backToDict');
       if (previousViewBeforeSaved === 'roadmap') return t('backToCourses');
       return previousViewBeforeSaved === 'lesson' && state.activeLessonId
         ? t('backToLesson')
         : t('backToHome');
     }
-    if (state.activeView === 'roadmap' || state.activeView === 'practice' || state.activeView === 'dictionary') {
+    if (state.activeView === 'roadmap' || state.activeView === 'practice' || state.activeView === 'games' || state.activeView === 'dictionary') {
       return t('backToHome');
     }
     if (state.activeView === 'lesson') {
@@ -1891,6 +1991,8 @@
         state.activeView = 'lesson';
       } else if (previousViewBeforeSaved === 'practice') {
         state.activeView = 'practice';
+      } else if (previousViewBeforeSaved === 'games') {
+        state.activeView = 'games';
       } else if (previousViewBeforeSaved === 'dictionary') {
         state.activeView = 'dictionary';
       } else if (previousViewBeforeSaved === 'roadmap') {
@@ -1905,8 +2007,8 @@
       return;
     }
 
-    // 3. From Courses, Practice Lab, or Dictionary -> return to Home
-    if (state.activeView === 'roadmap' || state.activeView === 'practice' || state.activeView === 'dictionary') {
+    // 3. From Courses, Practice Lab, Games, or Dictionary -> return to Home
+    if (state.activeView === 'roadmap' || state.activeView === 'practice' || state.activeView === 'games' || state.activeView === 'dictionary') {
       state.activeView = 'home';
       state.scrollY = 0;
       saveState();
@@ -2016,6 +2118,8 @@
       renderSavedView();
     } else if (state.activeView === 'practice') {
       renderPracticeView();
+    } else if (state.activeView === 'games') {
+      renderGamesView();
     } else if (state.activeView === 'dictionary') {
       renderDictionaryView();
     } else if (state.activeView === 'roadmap') {
@@ -2162,6 +2266,15 @@
 
     const typingBest = (state.practiceStats && state.practiceStats.typingBestWpm) || 0;
     const speakingBest = (state.practiceStats && state.practiceStats.speakingBestAccuracy) || 0;
+    const quests = ensureTodayQuests();
+    const q1Done = quests.lessons >= 1;
+    const q2Done = quests.practice >= 1;
+    const q3Done = quests.saved >= 2;
+    const allQuestsDone = q1Done && q2Done && q3Done;
+    const mistakesList = Array.isArray(state.mistakes) ? state.mistakes : [];
+    const activeMistake = mistakesList.length ? mistakesList[0] : null;
+    const sk = state.skillXp || { fixer: 0, tone: 0, speaking: 0, listening: 0, typing: 0 };
+    const maxSkill = Math.max(40, sk.fixer, sk.tone, sk.speaking, sk.listening, sk.typing);
 
     mainEl.innerHTML = `
       <div class="view-enter space-y-5 pb-8">
@@ -2309,24 +2422,33 @@
           </div>
         </section>
 
-        <!-- Clean 3-Tile Studio Shortcuts -->
-        <section class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <!-- Clean 4-Tile Studio Shortcuts -->
+        <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <button type="button" data-nav="roadmap" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
             <div class="flex items-center justify-between">
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] accent-text">${ICONS.book}</span>
               <span class="text-xs font-semibold accent-text tabular-nums">${trackProgressPct}%</span>
             </div>
-            <h2 class="font-display mt-3 text-base font-bold text-ink group-hover:text-[var(--accent)]">${escapeHtml(t('coursesTitle'))}</h2>
+            <h2 class="font-display mt-3 text-sm font-bold text-ink group-hover:text-[var(--accent)] sm:text-base">${escapeHtml(t('coursesTitle'))}</h2>
             <p class="mt-0.5 text-xs text-muted">${track ? escapeHtml(track.name) + ' · ' + completedInTrack + '/' + totalLessons : 'Browse all tracks'}</p>
           </button>
 
           <button type="button" data-nav="practice" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
             <div class="flex items-center justify-between">
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] accent-text">${ICONS.mic}</span>
-              <span class="text-xs font-semibold text-muted tabular-nums">${typingBest ? typingBest + ' WPM' : speakingBest ? speakingBest + '%' : '4 modes'}</span>
+              <span class="text-xs font-semibold text-muted tabular-nums">${typingBest ? typingBest + ' WPM' : speakingBest ? speakingBest + '%' : '5 modes'}</span>
             </div>
-            <h2 class="font-display mt-3 text-base font-bold text-ink group-hover:text-[var(--accent)]">${escapeHtml(t('practiceTitle'))}</h2>
+            <h2 class="font-display mt-3 text-sm font-bold text-ink group-hover:text-[var(--accent)] sm:text-base">${escapeHtml(t('practiceTitle'))}</h2>
             <p class="mt-0.5 text-xs text-muted">${escapeHtml(t('practiceSub'))}</p>
+          </button>
+
+          <button type="button" data-nav="games" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] accent-text">${ICONS.spark}</span>
+              <span class="text-xs font-semibold accent-text">10</span>
+            </div>
+            <h2 class="font-display mt-3 text-sm font-bold text-ink group-hover:text-[var(--accent)] sm:text-base">${escapeHtml(t('gamesTitle'))}</h2>
+            <p class="mt-0.5 text-xs text-muted">${escapeHtml(t('gamesSub'))}</p>
           </button>
 
           <button type="button" data-nav="dictionary" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
@@ -2334,10 +2456,107 @@
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] accent-text">${ICONS.search}</span>
               <span class="text-xs font-semibold text-muted">EN ↔ BN</span>
             </div>
-            <h2 class="font-display mt-3 text-base font-bold text-ink group-hover:text-[var(--accent)]">${escapeHtml(t('dictTitle'))}</h2>
+            <h2 class="font-display mt-3 text-sm font-bold text-ink group-hover:text-[var(--accent)] sm:text-base">${escapeHtml(t('dictTitle'))}</h2>
             <p class="mt-0.5 text-xs text-muted">${escapeHtml(t('dictSub'))}</p>
           </button>
         </section>
+
+        <!-- Daily Mini-Quests, Streak Freeze & Skill Balance -->
+        <section class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <!-- Daily Mini-Quests + Streak Freeze -->
+          <div class="dock-card p-5 lg:col-span-6 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-display text-base font-bold text-ink">${getUiLang() === 'bn' ? 'আজকের ৩টি লক্ষ্য' : 'Daily Mini-Quests'}</h2>
+                <p class="text-xs text-muted">${getUiLang() === 'bn' ? 'সবগুলো পূরণ করলে +২৫ XP বোনাস' : 'Complete all 3 for a +25 XP bonus'}</p>
+              </div>
+              <span class="inline-flex items-center gap-1 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-semibold accent-text" title="Protects your streak if you miss 1 day (earned every 5-day streak)">
+                ${ICONS.checkCircle}
+                <span>${state.streakFreezes || 0} ${getUiLang() === 'bn' ? 'স্ট্রীক শিল্ড' : 'Streak Freeze'}</span>
+              </span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between rounded-xl border border-line bg-paper px-3 py-2 ${q1Done ? 'border-emerald-200 bg-emerald-50/70' : ''}">
+                <span class="font-medium text-ink">${getUiLang() === 'bn' ? '১টি পাঠ সম্পন্ন করুন' : 'Complete 1 lesson'}</span>
+                <span class="font-semibold tabular-nums ${q1Done ? 'text-emerald-700' : 'text-muted'}">${Math.min(1, quests.lessons)}/1</span>
+              </div>
+              <div class="flex items-center justify-between rounded-xl border border-line bg-paper px-3 py-2 ${q2Done ? 'border-emerald-200 bg-emerald-50/70' : ''}">
+                <span class="font-medium text-ink">${getUiLang() === 'bn' ? '১টি প্র্যাকটিস বা গেম খেলুন' : 'Finish 1 practice or game'}</span>
+                <span class="font-semibold tabular-nums ${q2Done ? 'text-emerald-700' : 'text-muted'}">${Math.min(1, quests.practice)}/1</span>
+              </div>
+              <div class="flex items-center justify-between rounded-xl border border-line bg-paper px-3 py-2 ${q3Done ? 'border-emerald-200 bg-emerald-50/70' : ''}">
+                <span class="font-medium text-ink">${getUiLang() === 'bn' ? '২টি নতুন বাক্য সেভ করুন' : 'Save 2 useful phrases'}</span>
+                <span class="font-semibold tabular-nums ${q3Done ? 'text-emerald-700' : 'text-muted'}">${Math.min(2, quests.saved)}/2</span>
+              </div>
+            </div>
+            ${
+              allQuestsDone && !quests.claimed
+                ? `<button type="button" id="claim-quests-btn" class="btn-primary w-full py-2 text-xs">${getUiLang() === 'bn' ? 'বোনাস +২৫ XP সংগ্রহ করুন' : 'Claim +25 Bonus XP'}</button>`
+                : quests.claimed
+                ? `<p class="text-center text-xs font-semibold accent-text">${getUiLang() === 'bn' ? 'আজকের বোনাস সংগৃহীত!' : 'Today’s +25 XP bonus claimed!'}</p>`
+                : ''
+            }
+          </div>
+
+          <!-- Skill Balance & Shareable Progress Card -->
+          <div class="dock-card flex flex-col justify-between p-5 lg:col-span-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-display text-base font-bold text-ink">${getUiLang() === 'bn' ? 'দক্ষতার ভারসাম্য' : 'Skill Mastery'}</h2>
+                <p class="text-xs text-muted">${getUiLang() === 'bn' ? 'পাঁচটি দক্ষতায় আপনার অগ্রগতি' : 'Balanced growth across 5 core skills'}</p>
+              </div>
+              <button type="button" id="share-progress-card-btn" class="btn-secondary px-3 py-1.5 text-xs">
+                ${ICONS.download}
+                <span>${getUiLang() === 'bn' ? 'কার্ড ডাউনলোড' : 'Share Card'}</span>
+              </button>
+            </div>
+            <div class="space-y-2 text-xs">
+              ${[
+                ['Fixer / Grammar', sk.fixer],
+                ['Tone & Nuance', sk.tone],
+                ['Speaking', sk.speaking],
+                ['Listening', sk.listening],
+                ['Typing', sk.typing]
+              ].map(([lbl, val]) => {
+                const pct = Math.min(100, Math.round((val / maxSkill) * 100));
+                return `
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-[11px] font-medium">
+                      <span class="text-ink">${lbl}</span>
+                      <span class="text-muted tabular-nums">${val} XP</span>
+                    </div>
+                    <div class="h-1.5 w-full overflow-hidden rounded-full bg-stone-100">
+                      <div class="accent-progress-fill h-full rounded-full" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </section>
+
+        ${
+          activeMistake
+            ? `
+              <!-- Weak Spots Mistake Review Card -->
+              <section class="dock-card border-amber-200 p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">
+                    ${ICONS.lightbulb}
+                    <span>${getUiLang() === 'bn' ? `ভুল সংশোধন (${mistakesList.length}টি বাকি)` : `Weak Spots Review (${mistakesList.length} queued)`}</span>
+                  </span>
+                  <span class="text-[11px] text-muted">${getUiLang() === 'bn' ? 'সঠিক উত্তর দিলে তালিকা থেকে সরে যাবে' : 'Get it right twice to clear'}</span>
+                </div>
+                <p class="font-display text-sm font-semibold text-ink">${escapeHtml(activeMistake.prompt)}</p>
+                ${activeMistake.banglish ? `<p class="text-xs text-muted line-through">“${escapeHtml(activeMistake.banglish)}”</p>` : ''}
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <button type="button" data-mistake-pick="correct" class="rounded-xl border border-line bg-paper px-3.5 py-2.5 text-left text-xs font-medium text-ink transition hover:border-[var(--accent-border)]">${escapeHtml(activeMistake.correct)}</button>
+                  <button type="button" data-mistake-pick="wrong" class="rounded-xl border border-line bg-paper px-3.5 py-2.5 text-left text-xs font-medium text-muted transition hover:border-amber-300">${escapeHtml(activeMistake.banglish || 'Keep it as it was')}</button>
+                </div>
+              </section>
+            `
+            : ''
+        }
       </div>
     `;
 
@@ -2369,9 +2588,19 @@
         const spark = HOME_SPARKS[sparkIdx];
         window.__vashaHomeSparkChoice = chosen;
         if (chosen === spark.answerIdx) {
+          bumpDailyQuest('practice');
           awardXp(5, btn, false);
           saveState({ keepScroll: true });
         } else {
+          recordMistake({
+            id: `spark-${sparkIdx}`,
+            prompt: spark.prompt,
+            banglish: spark.options[chosen] || '',
+            correct: spark.options[spark.answerIdx] || '',
+            why: spark.note,
+            whyBn: ''
+          });
+          saveState({ keepScroll: true });
           playSound('wrong');
         }
         render({ scrollToTop: false });
@@ -2420,6 +2649,7 @@
     if (saveDailyBtn && dailyPhrase) {
       saveDailyBtn.addEventListener('click', () => {
         const phraseId = 'daily_' + dailyPhrase.phrase.slice(0, 24);
+        const wasSaved = isPhraseSaved(phraseId);
         toggleSavedPhrase({
           id: phraseId,
           english: dailyPhrase.phrase,
@@ -2430,7 +2660,8 @@
           sourceType: 'Daily Phrase',
           tag: 'Daily Warm-Up'
         });
-        playSound('tap');
+        if (!wasSaved) bumpDailyQuest('saved');
+        saveState({ keepScroll: true });
         render({ scrollToTop: false });
       });
     }
@@ -2451,6 +2682,109 @@
     mainEl.querySelectorAll('[data-open-lesson]').forEach((btn) => {
       btn.addEventListener('click', () => openLesson(btn.dataset.openLesson));
     });
+
+    const claimQuestsBtn = document.getElementById('claim-quests-btn');
+    if (claimQuestsBtn) {
+      claimQuestsBtn.addEventListener('click', () => {
+        const q = ensureTodayQuests();
+        if (q.claimed) return;
+        q.claimed = true;
+        awardXp(25, claimQuestsBtn, true);
+        saveState({ keepScroll: true });
+        render({ scrollToTop: false });
+      });
+    }
+
+    const shareCardBtn = document.getElementById('share-progress-card-btn');
+    if (shareCardBtn) {
+      shareCardBtn.addEventListener('click', () => {
+        downloadProgressCardPng();
+      });
+    }
+
+    mainEl.querySelectorAll('[data-mistake-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!Array.isArray(state.mistakes) || !state.mistakes.length) return;
+        const top = state.mistakes[0];
+        if (btn.dataset.mistakePick === 'correct') {
+          top.streak = (top.streak || 0) + 1;
+          if (top.streak >= 2) {
+            state.mistakes.shift();
+            showToast(getUiLang() === 'bn' ? 'দারুণ! ভুলটি স্থায়ীভাবে ঠিক হয়েছে (+১০ XP)।' : 'Mastered & cleared from Weak Spots! (+10 XP)');
+          } else {
+            // Move to back for 1 more check later
+            state.mistakes.push(state.mistakes.shift());
+            showToast(getUiLang() === 'bn' ? 'সঠিক! আর একবার ঠিক করলেই তালিকা থেকে সরবে।' : 'Nice! One more right answer to clear it.');
+          }
+          awardXp(10, btn, false);
+        } else {
+          top.streak = 0;
+          playSound('wrong');
+          showToast(top.why || 'Check the natural upgrade and try again.');
+        }
+        saveState({ keepScroll: true });
+        render({ scrollToTop: false });
+      });
+    });
+  }
+
+  function downloadProgressCardPng() {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 880;
+      canvas.height = 460;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FAF9F7';
+      ctx.fillRect(0, 0, 880, 460);
+
+      ctx.strokeStyle = '#E7E5E4';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(24, 24, 832, 412);
+
+      ctx.fillStyle = '#047857';
+      ctx.font = 'bold 18px Inter, sans-serif';
+      ctx.fillText('VASHA DOCK · PROGRESS CARD', 56, 76);
+
+      const uName = getUserName() || 'English Learner';
+      ctx.fillStyle = '#1C1917';
+      ctx.font = 'bold 38px "Space Grotesk", sans-serif';
+      ctx.fillText(uName, 56, 128);
+
+      ctx.fillStyle = '#57534E';
+      ctx.font = '20px Inter, sans-serif';
+      ctx.fillText(`${state.completedLessons.length} Lessons Completed  ·  ${state.xp} Total XP  ·  ${state.streak || 0} Day Streak`, 56, 168);
+
+      const sk = state.skillXp || { fixer: 0, tone: 0, speaking: 0, listening: 0, typing: 0 };
+      const rows = [
+        ['Fixer & Grammar', sk.fixer],
+        ['Tone & Nuance', sk.tone],
+        ['Speaking Mic', sk.speaking],
+        ['Listening Lab', sk.listening],
+        ['Typing Speed', sk.typing]
+      ];
+      const maxVal = Math.max(50, ...rows.map((r) => r[1]));
+      rows.forEach(([lbl, val], idx) => {
+        const y = 225 + idx * 40;
+        ctx.fillStyle = '#1C1917';
+        ctx.font = '600 16px Inter, sans-serif';
+        ctx.fillText(lbl, 56, y);
+        ctx.fillStyle = '#E7E5E4';
+        ctx.fillRect(250, y - 14, 500, 14);
+        ctx.fillStyle = '#047857';
+        ctx.fillRect(250, y - 14, Math.max(12, Math.round((val / maxVal) * 500)), 14);
+        ctx.fillStyle = '#57534E';
+        ctx.fillText(val + ' XP', 766, y);
+      });
+
+      const link = document.createElement('a');
+      link.download = 'vasha-dock-progress.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      playSound('save');
+      showToast(getUiLang() === 'bn' ? 'প্রগ্রেস কার্ড ডাউনলোড হয়েছে!' : 'Progress card downloaded!');
+    } catch (err) {
+      showToast('Could not generate card on this browser.');
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -3083,6 +3417,7 @@
         savedAt: new Date().toISOString()
       });
       saved = true;
+      bumpDailyQuest('saved');
       playSound('save');
       showToast('Saved to your notebook.');
     }
@@ -3333,6 +3668,21 @@
         if (activeIdx === 0) {
           lp.fixerChoice = chosenId;
           lp.fixerSolved = Boolean(opt.correct);
+        }
+        if (opt.correct) {
+          bumpSkillXp('fixer', 10);
+          playSound('correct');
+        } else {
+          const correctOpt = fixer.options.find((o) => o.correct) || fixer.options[0];
+          recordMistake({
+            id: `fix-${lesson.id}-${activeIdx}`,
+            prompt: fixer.prompt || 'Choose the most natural phrasing:',
+            banglish: fixer.banglish || opt.text,
+            correct: correctOpt ? correctOpt.text : '',
+            why: fixer.explanation || opt.note || '',
+            whyBn: fixer.explanationBn || ''
+          });
+          playSound('wrong');
         }
         touchStudyActivity();
         saveState({ keepScroll: true });
@@ -3945,6 +4295,8 @@
         const alreadyDone = state.completedLessons.includes(lesson.id);
         if (!alreadyDone) {
           state.completedLessons.push(lesson.id);
+          bumpDailyQuest('lesson');
+          bumpSkillXp('tone', 15);
           awardXp(Number(lesson.xp) || 100, completeBtn, true);
           showToast('Lesson completed! +' + lesson.xp + ' XP');
         }
@@ -4101,6 +4453,8 @@
         stopSpeaking();
         if (!state.completedLessons.includes(lesson.id)) {
           state.completedLessons.push(lesson.id);
+          bumpDailyQuest('lesson');
+          bumpSkillXp('tone', 15);
           awardXp(Number(lesson.xp) || 100, completeBtn, true);
           showToast('Lesson completed! +' + lesson.xp + ' XP');
         }
@@ -4283,6 +4637,8 @@
         stopSpeaking();
         if (!state.completedLessons.includes(lesson.id)) {
           state.completedLessons.push(lesson.id);
+          bumpDailyQuest('lesson');
+          bumpSkillXp('tone', 15);
           awardXp(Number(lesson.xp) || 100, completeBtn, true);
           showToast('Lesson completed! +' + lesson.xp + ' XP');
         }
@@ -4675,35 +5031,42 @@
             </div>
           </div>
 
-          <!-- 4 Practice Mode Tabs -->
-          <div role="tablist" aria-label="Practice Lab modules" class="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-[#F3F1EC] p-1.5 lg:grid-cols-4">
+          <!-- 5 Practice Mode Tabs -->
+          <div role="tablist" aria-label="Practice Lab modules" class="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-[#F3F1EC] p-1.5 sm:grid-cols-3 lg:grid-cols-5">
             <button type="button" role="tab" aria-selected="${activeTab === 'typing'}" data-practice-tab="typing"
-              class="flex min-w-0 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-center text-xs font-semibold transition sm:text-sm ${
+              class="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-center text-xs font-semibold transition sm:text-sm ${
                 activeTab === 'typing' ? 'border-[var(--accent-border)] bg-white text-ink shadow-sm' : 'border-transparent text-muted hover:text-ink'
               }">
               ${ICONS.keyboard}
-              <span class="truncate">Typing Speed</span>
+              <span class="truncate">Typing</span>
             </button>
             <button type="button" role="tab" aria-selected="${activeTab === 'speaking'}" data-practice-tab="speaking"
-              class="flex min-w-0 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-center text-xs font-semibold transition sm:text-sm ${
+              class="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-center text-xs font-semibold transition sm:text-sm ${
                 activeTab === 'speaking' ? 'border-[var(--accent-border)] bg-white text-ink shadow-sm' : 'border-transparent text-muted hover:text-ink'
               }">
               ${ICONS.mic}
-              <span class="truncate">Speaking Mic</span>
+              <span class="truncate">Speaking</span>
             </button>
             <button type="button" role="tab" aria-selected="${activeTab === 'listening'}" data-practice-tab="listening"
-              class="flex min-w-0 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-center text-xs font-semibold transition sm:text-sm ${
+              class="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-center text-xs font-semibold transition sm:text-sm ${
                 activeTab === 'listening' ? 'border-[var(--accent-border)] bg-white text-ink shadow-sm' : 'border-transparent text-muted hover:text-ink'
               }">
               ${ICONS.speaker}
-              <span class="truncate">Listening Lab</span>
+              <span class="truncate">Listening</span>
             </button>
             <button type="button" role="tab" aria-selected="${activeTab === 'drills'}" data-practice-tab="drills"
-              class="flex min-w-0 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-center text-xs font-semibold transition sm:text-sm ${
+              class="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-center text-xs font-semibold transition sm:text-sm ${
                 activeTab === 'drills' ? 'border-[var(--accent-border)] bg-white text-ink shadow-sm' : 'border-transparent text-muted hover:text-ink'
               }">
               ${ICONS.zap}
-              <span class="truncate">60s Sprint</span>
+              <span class="truncate">Sprint</span>
+            </button>
+            <button type="button" role="tab" aria-selected="${activeTab === 'toolkit'}" data-practice-tab="toolkit"
+              class="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-center text-xs font-semibold transition sm:text-sm ${
+                activeTab === 'toolkit' ? 'border-[var(--accent-border)] bg-white text-ink shadow-sm' : 'border-transparent text-muted hover:text-ink'
+              }">
+              ${ICONS.pen}
+              <span class="truncate">Toolkit</span>
             </button>
           </div>
         </section>
@@ -4738,6 +5101,8 @@
         renderListeningLab(bodyEl);
       } else if (activeTab === 'drills') {
         renderDrillsLab(bodyEl);
+      } else if (activeTab === 'toolkit') {
+        renderToolkitLab(bodyEl);
       } else {
         renderTypingLab(bodyEl);
       }
@@ -4953,6 +5318,8 @@
     ].slice(0, 12);
 
     rt.result = { ...metrics, isNewBest, xpEarned };
+    bumpDailyQuest('practice');
+    bumpSkillXp('typing', xpEarned);
     const stageEl = document.getElementById('typing-stage');
     awardXp(xpEarned, stageEl, isNewBest);
     saveState({ keepScroll: true });
@@ -5300,6 +5667,8 @@
     }
     state.practiceStats.speakingTestsCount = (state.practiceStats.speakingTestsCount || 0) + 1;
     rt.result = { ...evalRes, paceWpm, xpEarned };
+    bumpDailyQuest('practice');
+    bumpSkillXp('speaking', xpEarned);
     const micBtn = document.getElementById('spk-mic-btn');
     awardXp(xpEarned, micBtn, evalRes.accuracy >= 85);
     saveState({ keepScroll: true });
@@ -5839,6 +6208,8 @@
         }
         state.practiceStats.listeningTestsCount = (state.practiceStats.listeningTestsCount || 0) + 1;
         rt.dictationResult = { ...evalRes, xpEarned };
+        bumpDailyQuest('practice');
+        bumpSkillXp('listening', xpEarned);
         awardXp(xpEarned, checkBtn, evalRes.accuracy >= 85);
         saveState({ keepScroll: true });
         renderListeningLab(container);
@@ -5853,11 +6224,22 @@
         const trapObj = trapList[rt.trapIdx % trapList.length];
         rt.trapChoiceIdx = chosenIdx;
         rt.showTranscript = true;
+        bumpDailyQuest('practice');
         if (chosenIdx === trapObj.answerIdx) {
           state.practiceStats.listeningTestsCount = (state.practiceStats.listeningTestsCount || 0) + 1;
+          bumpSkillXp('listening', 15);
           awardXp(15, btn, false);
           saveState({ keepScroll: true });
         } else {
+          recordMistake({
+            id: `trap-${trapObj.question.slice(0, 24)}`,
+            prompt: trapObj.question,
+            banglish: trapObj.options[chosenIdx] || '',
+            correct: trapObj.options[trapObj.answerIdx] || '',
+            why: trapObj.tip || '',
+            whyBn: ''
+          });
+          saveState({ keepScroll: true });
           playSound('wrong');
         }
         renderListeningLab(container);
@@ -6065,6 +6447,678 @@
         pickNextDrillQuestion(rt);
         renderDrillsLab(container);
       });
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // VIEW 2B: Dedicated Games Arcade (10 Distinct English Mini-Games, Bilingual EN/BN)
+  // ---------------------------------------------------------------------------
+  const GAME_SENTENCES = [
+    { bn: 'শুক্রবারের আগে কি আমরা পরবর্তী ধাপ নিয়ে একমত হতে পারি?', words: ['Could', 'we', 'align', 'on', 'next', 'steps', 'before', 'Friday?'] },
+    { bn: 'আমি আগামীকাল পদার্থবিজ্ঞান পরীক্ষা দিচ্ছি।', words: ['I', 'am', 'taking', 'my', 'physics', 'exam', 'tomorrow.'] },
+    { bn: 'অনুগ্রহ করে বিকেল ৪টার মধ্যে ফাইলটি দেখুন।', words: ['Please', 'review', 'the', 'updated', 'file', 'by', 'four', 'PM.'] },
+    { bn: 'ব্যক্তিগতভাবে আমি চা বেশি পছন্দ করি।', words: ['I', 'would', 'actually', 'prefer', 'tea', 'over', 'coffee.'] },
+    { bn: 'দয়া করে আমাকে বিষয়টি আবার বুঝিয়ে বলুন।', words: ['Could', 'you', 'explain', 'this', 'rule', 'to', 'me', 'again?'] }
+  ];
+
+  const BANGLISH_SWIPE_CARDS = [
+    { text: 'I am taking an exam tomorrow morning.', isNatural: true, note: 'Students "take" exams; teachers "give" them.', noteBn: 'শিক্ষার্থীরা পরীক্ষা "take" করে, শিক্ষক "give" করেন।' },
+    { text: 'Please kindly do the needful and revert back.', isNatural: false, note: 'Outdated! Say "Could you review this and reply?"', noteBn: 'পুরনো ধাঁচের বাক্য! বলুন "Could you review this and reply?"' },
+    { text: 'Let us discuss the budget before lunch.', isNatural: true, note: 'Clean! "Discuss" never takes "about".', noteBn: 'সঠিক! "Discuss"-এর পর "about" বসে না।' },
+    { text: 'Myself Rafi, I passed out from BUET.', isNatural: false, note: 'Say "I am Rafi, and I graduated from BUET."', noteBn: '"Myself" বা "passed out" নয়, "I am..." ও "graduated" বলুন।' },
+    { text: 'Could you turn on the fan, please?', isNatural: true, note: 'Devices "turn on", they do not "open".', noteBn: 'সঠিক! ফ্যান বা লাইট "turn on" হয়, "open" নয়।' },
+    { text: 'My cousin brother is coming today morning.', isNatural: false, note: 'Say "My cousin is visiting this morning."', noteBn: '"Cousin brother" বা "today morning" নয়, "cousin" ও "this morning" বলুন।' }
+  ];
+
+  const PREP_WHEEL_ITEMS = [
+    { q: 'Let us discuss ___ the new budget tomorrow.', opts: ['(no preposition)', 'about', 'on'], ans: 0, tip: '"Discuss" takes the topic directly—no "about".', tipBn: '"Discuss"-এর পর কোনো preposition বসে না।' },
+    { q: 'Could you explain this rule ___ me?', opts: ['to', 'for', '(no preposition)'], ans: 0, tip: 'Always say "explain something TO someone".', tipBn: 'সবসময় "explain ... to someone" বলতে হয়।' },
+    { q: 'She is really good ___ solving data bugs.', opts: ['at', 'in', 'on'], ans: 0, tip: 'Skills use "good AT", never "good in".', tipBn: 'দক্ষতা বোঝাতে "good at" বসে, "good in" নয়।' },
+    { q: 'I look forward ___ meeting you next week.', opts: ['to', 'for', 'at'], ans: 0, tip: '"Look forward TO" + verb-ing.', tipBn: '"Look forward to"-এর পর verb+ing বসে।' },
+    { q: 'We will figure ___ why the link failed.', opts: ['out', 'up', 'off'], ans: 0, tip: '"Figure out" = solve or understand.', tipBn: '"Figure out" অর্থ বুঝে বের করা বা সমাধান করা।' }
+  ];
+
+  const MINIMAL_PAIR_ITEMS = [
+    { pair: ['Very', 'Wary'], targetIdx: 0, tip: 'V touches top teeth to bottom lip; W rounds both lips.', tipBn: 'V উচ্চারণে উপরের দাঁত নিচের ঠোঁটে লাগে; W-তে ঠোঁট গোল হয়।' },
+    { pair: ['Ship', 'Sheep'], targetIdx: 1, tip: 'Ship has a short /ɪ/; Sheep has a long /iː/.', tipBn: 'Ship ছোট ই-কার, আর Sheep লম্বা ঈ-কার।' },
+    { pair: ['See', 'She'], targetIdx: 1, tip: 'Sh rounds the lips slightly with soft airflow.', tipBn: 'Sh উচ্চারণে ঠোঁট সামান্য গোল করে বাতাস ছাড়ুন।' },
+    { pair: ['Fan', 'Pan'], targetIdx: 0, tip: 'F lets air flow continuously; P is a crisp lip pop.', tipBn: 'F-এ বাতাস বের হয়; P-তে দুই ঠোঁট চেপে ছাড়তে হয়।' },
+    { pair: ['Zoo', 'Jew'], targetIdx: 0, tip: 'Z vibrates continuously like a bee.', tipBn: 'Z উচ্চারণে মৌমাছির মতো কম্পন থাকে।' }
+  ];
+
+  const WORD_SCRAMBLE_ITEMS = [
+    { word: 'ALIGN', hintEn: 'To agree or coordinate together', hintBn: 'একমত হওয়া বা সমন্বয় করা' },
+    { word: 'CLARIFY', hintEn: 'To make something easy to understand', hintBn: 'কোনো বিষয় স্পষ্ট করা' },
+    { word: 'DEADLINE', hintEn: 'The final time or date to submit work', hintBn: 'কাজ জমা দেওয়ার শেষ সময়' },
+    { word: 'PATIENCE', hintEn: 'Staying calm while waiting', hintBn: 'ধৈর্য বা সহনশীলতা' },
+    { word: 'RELIABLE', hintEn: 'Someone you can always depend on', hintBn: 'নির্ভরযোগ্য বা বিশ্বাসযোগ্য' }
+  ];
+
+  const SYNONYM_SPRINT_ITEMS = [
+    { word: 'Concise', bn: 'সংক্ষিপ্ত অথচ স্পষ্ট', opts: ['Brief & clear', 'Very noisy', 'Delayed'], ans: 0, tip: 'Concise = expressing much in few clear words.', tipBn: 'Concise মানে অল্প কথায় স্পষ্টভাবে বলা।' },
+    { word: 'Mitigate', bn: 'ক্ষতি বা তীব্রতা কমানো', opts: ['Make worse', 'Reduce impact', 'Ignore completely'], ans: 1, tip: 'Mitigate = make less severe or painful.', tipBn: 'Mitigate মানে সমস্যা বা ঝুঁকি কমানো।' },
+    { word: 'Resilient', bn: 'চাপ সামলে ঘুরে দাঁড়ানো', opts: ['Adaptable & tough', 'Easily broken', 'Forgetful'], ans: 0, tip: 'Resilient people bounce back from setbacks.', tipBn: 'Resilient মানে কঠিন চাপ সামলে ঘুরে দাঁড়াতে পারা।' },
+    { word: 'Urgent', bn: 'জরুরি', opts: ['Optional', 'Pressing / immediate', 'Outdated'], ans: 1, tip: 'Urgent = needing immediate attention.', tipBn: 'Urgent মানে দ্রুত মনোযোগ প্রয়োজন এমন।' }
+  ];
+
+  const ANTONYM_FLIP_ITEMS = [
+    { word: 'Expand', bn: 'প্রসারিত করা / বাড়ানো', opts: ['Shrink', 'Grow', 'Multiply'], ans: 0, tip: 'Opposite of expand (grow) is shrink (get smaller).', tipBn: 'Expand-এর বিপরীত শব্দ হলো Shrink (ছোট হওয়া)।' },
+    { word: 'Transparent', bn: 'স্বচ্ছ / খোলামেলা', opts: ['Honest', 'Secretive', 'Bright'], ans: 1, tip: 'Opposite of transparent (open) is secretive.', tipBn: 'Transparent-এর বিপরীত হলো Secretive (গোপন)।' },
+    { word: 'Punctual', bn: 'সময়ানুবর্তী', opts: ['Tardy / Late', 'Prompt', 'Ready'], ans: 0, tip: 'Punctual = on time; Tardy = late.', tipBn: 'Punctual-এর বিপরীত হলো Tardy বা Late (দেরি করা)।' },
+    { word: 'Affordable', bn: 'সাশ্রয়ী', opts: ['Overpriced', 'Reasonable', 'Handy'], ans: 0, tip: 'Opposite of affordable is overpriced.', tipBn: 'Affordable-এর বিপরীত হলো Overpriced (অতিরিক্ত দামি)।' }
+  ];
+
+  const IDIOM_DECODER_ITEMS = [
+    { idiom: 'Call it a day', opts: ['Stop working for today', 'Make an urgent phone call', 'Start a morning shift'], ans: 0, tip: '"Let’s call it a day" = let’s finish work for today.', tipBn: '"Call it a day" মানে আজকের মতো কাজ শেষ করা।' },
+    { idiom: 'On the same page', opts: ['Reading the same book', 'Having a shared understanding', 'Sitting side by side'], ans: 1, tip: '"We’re on the same page" = we agree on the plan.', tipBn: '"On the same page" মানে সবাই একই বিষয়ে একমত থাকা।' },
+    { idiom: 'Cut corners', opts: ['Do something poorly to save time/money', 'Walk faster to campus', 'Draw neat borders'], ans: 0, tip: 'Cutting corners hurts quality for quick savings.', tipBn: 'Cut corners মানে সময় বা টাকা বাঁচাতে গিয়ে কাজের মান কমানো।' },
+    { idiom: 'In the loop', opts: ['Stuck in traffic', 'Kept informed with updates', 'Working alone'], ans: 1, tip: '"Keep me in the loop" = keep me updated.', tipBn: '"In the loop" মানে কাজের আপডেটের মধ্যে রাখা।' }
+  ];
+
+  const GRAMMAR_DOCTOR_ITEMS = [
+    { bad: 'She don’t know the meeting time.', opts: ['She doesn’t know the meeting time.', 'She didn’t knew the meeting time.', 'She not knowing the meeting time.'], ans: 0, tip: 'Third-person singular (she/he) uses "doesn’t".', tipBn: 'He/She-এর সাথে "don’t" নয়, "doesn’t" বসে।' },
+    { bad: 'I am working here since three years.', opts: ['I have been working here for three years.', 'I work here since three years.', 'I am worked here three years.'], ans: 0, tip: 'Use "for" with durations (three years) and "have been + -ing".', tipBn: 'সময়ের ব্যাপ্তিতে "for" এবং "have been + ing" বসে।' },
+    { bad: 'One of my friend live in Sylhet.', opts: ['One of my friends lives in Sylhet.', 'One of my friend lives in Sylhet.', 'One of my friends live in Sylhet.'], ans: 0, tip: '"One of my friends" takes plural noun + singular verb ("lives").', tipBn: '"One of my friends" (বহুবচন) + একবচন ক্রিয়া ("lives")।' },
+    { bad: 'Did you went to the library yesterday?', opts: ['Did you go to the library yesterday?', 'Did you gone to the library yesterday?', 'Was you go to the library?'], ans: 0, tip: 'After "Did", always use the base verb ("go", not "went").', tipBn: '"Did"-এর পর সবসময় মূল ক্রিয়া ("go") বসে।' }
+  ];
+
+  const TONE_MATCHER_ITEMS = [
+    { situation: 'Texting your close friend to grab tea', situationBn: 'কাছের বন্ধুকে চা খাওয়ার জন্য মেসেজ দেওয়া', opts: ['Hey! Free for tea in ten?', 'Respected friend, kindly attend tea.', 'Pursuant to tea, please revert.'], ans: 0, tip: 'Friends love short, warm, relaxed phrasing.', tipBn: 'বন্ধুদের সাথে সহজ ও স্বাভাবিক ভাষা ব্যবহার করুন।' },
+    { situation: 'Asking your professor for a 1-day extension', situationBn: 'শিক্ষকের কাছে ১ দিন সময় বাড়ানোর অনুরোধ', opts: ['Give me one more day sir.', 'Would it be possible to submit by tomorrow 5 PM?', 'Bro, deadline too tight!'], ans: 1, tip: '"Would it be possible..." is respectful and clear.', tipBn: 'শিক্ষকের সাথে ভদ্র ও স্পষ্ট অনুরোধ ("Would it be possible...") সেরা।' },
+    { situation: 'Updating a client when a file is delayed', situationBn: 'ক্লায়েন্টকে ফাইল দেরি হওয়ার খবর দেওয়া', opts: ['Sorry boss, laptop hang.', 'Heads-up: QA needs 2 extra hours; you will have it by 4 PM.', 'Wait please, coming sometime.'], ans: 1, tip: 'Give a calm heads-up plus an exact delivery time.', tipBn: 'সমস্যার সাথে নির্দিষ্ট কখন দেবেন তা উল্লেখ করুন।' }
+  ];
+
+  let gamesRuntime = null;
+  function ensureGamesRuntime() {
+    if (!gamesRuntime) {
+      gamesRuntime = {
+        mode: 'builder',
+        idx: 0,
+        pickedIndices: [],
+        shuffledOrder: null,
+        scrambleInput: '',
+        feedback: null,
+        combo: 0
+      };
+    }
+    return gamesRuntime;
+  }
+
+  function renderGamesView() {
+    const isBn = getUiLang() === 'bn';
+    mainEl.innerHTML = `
+      <div class="view-enter space-y-5 pb-10">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button type="button" id="games-back-btn" class="back-btn-pill">
+            ${ICONS.arrowLeft}
+            <span>${escapeHtml(t('backToHome'))}</span>
+          </button>
+          <span class="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold accent-text">
+            ${isBn ? '১০টি ইংরেজি মিনি-গেম' : '10 English Mini-Games'}
+          </span>
+        </div>
+
+        <section class="dock-card p-5 sm:p-6">
+          <p class="font-display text-xs font-semibold uppercase tracking-widest accent-text">${isBn ? 'খেলতে খেলতে ইংরেজি শিখুন' : 'Play & Learn Arcade'}</p>
+          <h1 class="font-display mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl ${isBn ? 'font-bangla' : ''}">${escapeHtml(t('gamesTitle'))}</h1>
+          <p class="mt-1 text-sm text-muted ${isBn ? 'font-bangla' : ''}">${isBn ? '১০টি সম্পূর্ণ আলাদা মজার গেমের মাধ্যমে বাক্য গঠন, শব্দভাণ্ডার, ব্যাকরণ ও উচ্চারণ অনুশীলন করুন।' : 'Build sentences, catch Banglish traps, decode idioms, sharpen listening, and master grammar across 10 distinct games.'}</p>
+        </section>
+
+        <div id="games-stage-container"></div>
+      </div>
+    `;
+
+    const backBtn = document.getElementById('games-back-btn');
+    if (backBtn) backBtn.addEventListener('click', goBack);
+
+    const stage = document.getElementById('games-stage-container');
+    renderGamesLab(stage);
+  }
+
+  function renderGamesLab(container) {
+    if (!container) return;
+    const rt = ensureGamesRuntime();
+    const isBn = getUiLang() === 'bn';
+    const modes = [
+      { id: 'builder', en: '1. Sentence Builder', bn: '১. বাক্য গঠন' },
+      { id: 'swipe', en: '2. Spot Banglish', bn: '২. বাংলিশ ধরো' },
+      { id: 'prep', en: '3. Prep Wheel', bn: '৩. Preposition' },
+      { id: 'pairs', en: '4. Sound Pairs', bn: '৪. উচ্চারণ পরীক্ষা' },
+      { id: 'scramble', en: '5. Word Scramble', bn: '৫. শব্দ সাজানো' },
+      { id: 'synonym', en: '6. Synonym Sprint', bn: '৬. সমার্থক শব্দ' },
+      { id: 'antonym', en: '7. Antonym Flip', bn: '৭. বিপরীত শব্দ' },
+      { id: 'idiom', en: '8. Idiom Decoder', bn: '৮. ইডিয়ম অর্থ' },
+      { id: 'grammar', en: '9. Grammar Doctor', bn: '৯. ব্যাকরণ ঠিক করা' },
+      { id: 'tone', en: '10. Tone Matcher', bn: '১০. সঠিক ভঙ্গি' }
+    ];
+
+    let body = '';
+    if (rt.mode === 'builder') {
+      const item = GAME_SENTENCES[rt.idx % GAME_SENTENCES.length];
+      if (!rt.shuffledOrder || rt.shuffledOrder.length !== item.words.length) {
+        rt.shuffledOrder = item.words.map((_, i) => i).sort((a, b) => ((a * 7 + rt.idx * 3) % 11) - ((b * 7 + rt.idx * 3) % 11));
+      }
+      const builtWords = rt.pickedIndices.map((i) => item.words[i]);
+      body = `
+        <div class="space-y-4">
+          <div class="rounded-xl border border-line bg-paper p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">${isBn ? 'সঠিক ক্রমে শব্দগুলো ট্যাপ করে ইংরেজি বাক্য বানান' : 'Tap tiles in order to translate'}</p>
+            <p class="font-bangla mt-1.5 text-base font-semibold text-ink">${escapeHtml(item.bn)}</p>
+          </div>
+          <div class="min-h-[58px] rounded-xl border border-dashed border-[var(--accent-border)] bg-[var(--accent-soft)] p-3 flex flex-wrap gap-2 items-center">
+            ${builtWords.length
+              ? builtWords.map((w, pos) => `<button type="button" data-unpick-pos="${pos}" class="rounded-lg border border-[var(--accent-border)] bg-white px-3 py-1.5 text-sm font-semibold text-ink shadow-sm">${escapeHtml(w)}</button>`).join('')
+              : `<span class="text-xs text-muted">${isBn ? 'নিচের শব্দগুলোতে ট্যাপ করুন…' : 'Tap word tiles below…'}</span>`}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${rt.shuffledOrder.map((origIdx) => {
+              const used = rt.pickedIndices.includes(origIdx);
+              return `<button type="button" data-pick-word="${origIdx}" ${used ? 'disabled' : ''} class="rounded-lg border px-3 py-1.5 text-sm font-medium transition ${
+                used ? 'border-line bg-stone-100 text-stone-400 opacity-50' : 'border-line bg-white text-ink hover:border-[var(--accent-border)]'
+              }">${escapeHtml(item.words[origIdx])}</button>`;
+            }).join('')}
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" id="game-builder-check" class="btn-primary px-4 py-2 text-xs">${isBn ? 'বাক্য যাচাই করুন' : 'Check Sentence'}</button>
+            <button type="button" id="game-builder-reset" class="btn-secondary px-3 py-2 text-xs">${isBn ? 'মুছুন' : 'Clear'}</button>
+            <button type="button" data-speak="${escapeHtml(item.words.join(' '))}" class="btn-secondary px-3 py-2 text-xs">${ICONS.speaker}<span>${escapeHtml(t('listen'))}</span></button>
+          </div>
+        </div>
+      `;
+    } else if (rt.mode === 'swipe') {
+      const card = BANGLISH_SWIPE_CARDS[rt.idx % BANGLISH_SWIPE_CARDS.length];
+      body = `
+        <div class="space-y-4 text-center">
+          <div class="rounded-2xl border border-line bg-paper p-6">
+            <span class="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold accent-text">${isBn ? 'কম্বো: ' : 'Combo: '}${rt.combo}x</span>
+            <p class="font-display mt-3 text-lg font-semibold text-ink sm:text-xl">“${escapeHtml(card.text)}”</p>
+            <p class="mt-2 text-xs text-muted">${isBn ? 'বাক্যটি কি স্বাভাবিক ইংরেজি নাকি বাংলিশ ভুল?' : 'Is this natural English or a Banglish trap?'}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" data-swipe-ans="true" class="rounded-xl border border-emerald-200 bg-emerald-50 py-3 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100">${isBn ? 'স্বাভাবিক ইংরেজি' : 'Natural English'}</button>
+            <button type="button" data-swipe-ans="false" class="rounded-xl border border-amber-200 bg-amber-50 py-3 text-sm font-semibold text-amber-900 transition hover:bg-amber-100">${isBn ? 'বাংলিশ ভুল' : 'Banglish Trap'}</button>
+          </div>
+        </div>
+      `;
+    } else if (rt.mode === 'prep') {
+      const item = PREP_WHEEL_ITEMS[rt.idx % PREP_WHEEL_ITEMS.length];
+      body = `
+        <div class="space-y-4">
+          <div class="rounded-xl border border-line bg-paper p-5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">${isBn ? 'শূন্যস্থানে সঠিক Preposition বাছাই করুন' : 'Pick the right preposition / particle'}</p>
+            <p class="font-display mt-2 text-lg font-semibold text-ink">${escapeHtml(item.q)}</p>
+          </div>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            ${item.opts.map((o, i) => `<button type="button" data-prep-ans="${i}" class="rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-ink transition hover:border-[var(--accent-border)]">${escapeHtml(o)}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    } else if (rt.mode === 'pairs') {
+      const item = MINIMAL_PAIR_ITEMS[rt.idx % MINIMAL_PAIR_ITEMS.length];
+      const targetWord = item.pair[item.targetIdx];
+      body = `
+        <div class="space-y-4 text-center">
+          <div class="rounded-xl border border-line bg-paper p-5 space-y-3">
+            <p class="text-xs font-medium text-muted">${isBn ? 'মনোযোগ দিয়ে শুনুন, তারপর কোন শব্দটি শুনেছেন তাতে ট্যাপ করুন:' : 'Listen closely, then tap the word you heard:'}</p>
+            <button type="button" id="pair-play-btn" data-speak="${escapeHtml(targetWord)}" class="btn-primary px-5 py-2.5 text-sm">${ICONS.speaker}<span>${isBn ? 'শব্দটি শুনুন' : 'Play Word'}</span></button>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            ${item.pair.map((w, i) => `<button type="button" data-pair-ans="${i}" class="rounded-xl border border-line bg-white py-3.5 font-display text-base font-bold text-ink transition hover:border-[var(--accent-border)]">${escapeHtml(w)}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    } else if (rt.mode === 'scramble') {
+      const item = WORD_SCRAMBLE_ITEMS[rt.idx % WORD_SCRAMBLE_ITEMS.length];
+      const scrambled = item.word.split('').sort((a, b) => a.charCodeAt(0) - b.charCodeAt(0)).join(' · ');
+      body = `
+        <div class="space-y-4">
+          <div class="rounded-xl border border-line bg-paper p-5 space-y-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">${isBn ? 'অক্ষরগুলো সাজিয়ে সঠিক ইংরেজি শব্দটি লিখুন' : 'Unscramble the letters to form the English word'}</p>
+            <p class="font-display text-2xl font-bold tracking-widest accent-text">${escapeHtml(scrambled)}</p>
+            <p class="text-sm text-ink ${isBn ? 'font-bangla' : ''}">${isBn ? item.hintBn : item.hintEn}</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="game-scramble-input" value="${escapeHtml(rt.scrambleInput)}" placeholder="${isBn ? 'শব্দটি লিখুন…' : 'Type the word…'}" class="min-w-0 flex-1 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold uppercase text-ink">
+            <button type="button" id="game-scramble-check" class="btn-primary px-5 py-2.5 text-xs">${isBn ? 'যাচাই করুন' : 'Check'}</button>
+          </div>
+        </div>
+      `;
+    } else if (rt.mode === 'synonym' || rt.mode === 'antonym') {
+      const list = rt.mode === 'synonym' ? SYNONYM_SPRINT_ITEMS : ANTONYM_FLIP_ITEMS;
+      const item = list[rt.idx % list.length];
+      body = `
+        <div class="space-y-4">
+          <div class="rounded-xl border border-line bg-paper p-5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">${
+              rt.mode === 'synonym'
+                ? (isBn ? 'সবচেয়ে কাছাকাছি সমার্থক শব্দ বাছাই করুন' : 'Pick the closest synonym')
+                : (isBn ? 'সঠিক বিপরীত শব্দ বাছাই করুন' : 'Pick the exact opposite (antonym)')
+            }</p>
+            <p class="font-display mt-2 text-2xl font-bold text-ink">${escapeHtml(item.word)}</p>
+            <p class="font-bangla mt-1 text-sm text-muted">${escapeHtml(item.bn)}</p>
+          </div>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            ${item.opts.map((o, i) => `<button type="button" data-lex-ans="${i}" class="rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-ink transition hover:border-[var(--accent-border)]">${escapeHtml(o)}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    } else if (rt.mode === 'idiom') {
+      const item = IDIOM_DECODER_ITEMS[rt.idx % IDIOM_DECODER_ITEMS.length];
+      body = `
+        <div class="space-y-4">
+          <div class="rounded-xl border border-line bg-paper p-5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">${isBn ? 'এই ইডিয়ম বা বাগধারাটির প্রকৃত অর্থ কী?' : 'What does this everyday idiom mean?'}</p>
+            <p class="font-display mt-2 text-xl font-bold text-ink">“${escapeHtml(item.idiom)}”</p>
+          </div>
+          <div class="space-y-2">
+            ${item.opts.map((o, i) => `<button type="button" data-idiom-ans="${i}" class="w-full rounded-xl border border-line bg-white px-4 py-3 text-left text-sm font-medium text-ink transition hover:border-[var(--accent-border)]">${escapeHtml(o)}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    } else if (rt.mode === 'grammar') {
+      const item = GRAMMAR_DOCTOR_ITEMS[rt.idx % GRAMMAR_DOCTOR_ITEMS.length];
+      body = `
+        <div class="space-y-4">
+          <div class="rounded-xl border border-red-200 bg-red-50/70 p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-red-800">${isBn ? 'নিচের ভুল বাক্যটির সঠিক রূপ বাছাই করুন' : 'Fix the grammar error in this sentence'}</p>
+            <p class="mt-1.5 text-base font-semibold text-ink line-through">“${escapeHtml(item.bad)}”</p>
+          </div>
+          <div class="space-y-2">
+            ${item.opts.map((o, i) => `<button type="button" data-gram-ans="${i}" class="w-full rounded-xl border border-line bg-white px-4 py-3 text-left text-sm font-medium text-ink transition hover:border-[var(--accent-border)]">${escapeHtml(o)}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    } else {
+      const item = TONE_MATCHER_ITEMS[rt.idx % TONE_MATCHER_ITEMS.length];
+      body = `
+        <div class="space-y-4">
+          <div class="rounded-xl border border-line bg-paper p-5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">${isBn ? 'পরিস্থিতি অনুযায়ী সবচেয়ে উপযুক্ত বাক্যটি বেছে নিন' : 'Choose the right tone for this situation'}</p>
+            <p class="font-display mt-2 text-base font-semibold text-ink ${isBn ? 'font-bangla' : ''}">${escapeHtml(isBn ? item.situationBn : item.situation)}</p>
+          </div>
+          <div class="space-y-2">
+            ${item.opts.map((o, i) => `<button type="button" data-tone-ans="${i}" class="w-full rounded-xl border border-line bg-white px-4 py-3 text-left text-sm font-medium text-ink transition hover:border-[var(--accent-border)]">${escapeHtml(o)}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    container.innerHTML = `
+      <div class="dock-card p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            ${modes.map((m) => `<button type="button" data-game-mode="${m.id}" class="rounded-full border px-3 py-1.5 text-xs font-semibold transition ${rt.mode === m.id ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text' : 'border-line bg-white text-muted hover:text-ink'}">${escapeHtml(isBn ? m.bn : m.en)}</button>`).join('')}
+          </div>
+          <button type="button" id="game-next-btn" class="btn-secondary px-3 py-1.5 text-xs">${ICONS.refresh}<span>${isBn ? 'পরেরটি' : 'Next'}</span></button>
+        </div>
+        ${body}
+        ${rt.feedback ? `<div class="rounded-xl border p-3 text-xs font-medium ${rt.feedback.ok ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900'}">${escapeHtml(rt.feedback.msg)}</div>` : ''}
+      </div>
+    `;
+
+    container.querySelectorAll('[data-game-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        rt.mode = btn.dataset.gameMode;
+        rt.idx = 0;
+        rt.pickedIndices = [];
+        rt.shuffledOrder = null;
+        rt.scrambleInput = '';
+        rt.feedback = null;
+        renderGamesLab(container);
+      });
+    });
+
+    const nextBtn = document.getElementById('game-next-btn');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        rt.idx += 1;
+        rt.pickedIndices = [];
+        rt.shuffledOrder = null;
+        rt.scrambleInput = '';
+        rt.feedback = null;
+        renderGamesLab(container);
+      });
+    }
+
+    container.querySelectorAll('[data-pick-word]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        rt.pickedIndices.push(Number(btn.dataset.pickWord));
+        renderGamesLab(container);
+      });
+    });
+
+    container.querySelectorAll('[data-unpick-pos]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        rt.pickedIndices.splice(Number(btn.dataset.unpickPos), 1);
+        renderGamesLab(container);
+      });
+    });
+
+    const resetBtn = document.getElementById('game-builder-reset');
+    if (resetBtn) resetBtn.addEventListener('click', () => { rt.pickedIndices = []; rt.feedback = null; renderGamesLab(container); });
+
+    const checkBtn = document.getElementById('game-builder-check');
+    if (checkBtn) {
+      checkBtn.addEventListener('click', () => {
+        const item = GAME_SENTENCES[rt.idx % GAME_SENTENCES.length];
+        const userStr = rt.pickedIndices.map((i) => item.words[i]).join(' ');
+        const targetStr = item.words.join(' ');
+        bumpDailyQuest('practice');
+        if (userStr === targetStr) {
+          rt.feedback = { ok: true, msg: (isBn ? 'দারুণ! (+১০ XP) — ' : 'Spot on! (+10 XP) — ') + '"' + targetStr + '"' };
+          awardXp(10, checkBtn, false);
+          saveState({ keepScroll: true });
+        } else {
+          rt.feedback = { ok: false, msg: (isBn ? 'প্রায় হয়েছে! সঠিক ক্রম: ' : 'Almost! Correct order: ') + '"' + targetStr + '"' };
+          playSound('wrong');
+        }
+        renderGamesLab(container);
+      });
+    }
+
+    container.querySelectorAll('[data-swipe-ans]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const card = BANGLISH_SWIPE_CARDS[rt.idx % BANGLISH_SWIPE_CARDS.length];
+        const picked = btn.dataset.swipeAns === 'true';
+        bumpDailyQuest('practice');
+        const note = isBn && card.noteBn ? card.noteBn : card.note;
+        if (picked === card.isNatural) {
+          rt.combo += 1;
+          rt.feedback = { ok: true, msg: (isBn ? 'সঠিক! (+৮ XP) ' : 'Correct! (+8 XP) ') + note };
+          awardXp(8, btn, false);
+          saveState({ keepScroll: true });
+        } else {
+          rt.combo = 0;
+          rt.feedback = { ok: false, msg: note };
+          playSound('wrong');
+        }
+        rt.idx += 1;
+        renderGamesLab(container);
+      });
+    });
+
+    const handleQuizChoice = (btn, list, attrKey) => {
+      const item = list[rt.idx % list.length];
+      const chosen = Number(btn.getAttribute(attrKey));
+      bumpDailyQuest('practice');
+      const tip = isBn && item.tipBn ? item.tipBn : item.tip;
+      if (chosen === item.ans) {
+        rt.feedback = { ok: true, msg: (isBn ? 'চমৎকার! (+৮ XP) ' : 'Clean! (+8 XP) ') + tip };
+        awardXp(8, btn, false);
+        saveState({ keepScroll: true });
+      } else {
+        rt.feedback = { ok: false, msg: tip };
+        playSound('wrong');
+      }
+      renderGamesLab(container);
+    };
+
+    container.querySelectorAll('[data-prep-ans]').forEach((btn) => btn.addEventListener('click', () => handleQuizChoice(btn, PREP_WHEEL_ITEMS, 'data-prep-ans')));
+    container.querySelectorAll('[data-lex-ans]').forEach((btn) => btn.addEventListener('click', () => handleQuizChoice(btn, rt.mode === 'synonym' ? SYNONYM_SPRINT_ITEMS : ANTONYM_FLIP_ITEMS, 'data-lex-ans')));
+    container.querySelectorAll('[data-idiom-ans]').forEach((btn) => btn.addEventListener('click', () => handleQuizChoice(btn, IDIOM_DECODER_ITEMS, 'data-idiom-ans')));
+    container.querySelectorAll('[data-gram-ans]').forEach((btn) => btn.addEventListener('click', () => handleQuizChoice(btn, GRAMMAR_DOCTOR_ITEMS, 'data-gram-ans')));
+    container.querySelectorAll('[data-tone-ans]').forEach((btn) => btn.addEventListener('click', () => handleQuizChoice(btn, TONE_MATCHER_ITEMS, 'data-tone-ans')));
+
+    const scrambleInput = document.getElementById('game-scramble-input');
+    const scrambleCheck = document.getElementById('game-scramble-check');
+    if (scrambleInput) scrambleInput.addEventListener('input', (e) => { rt.scrambleInput = e.target.value; });
+    if (scrambleCheck) {
+      scrambleCheck.addEventListener('click', () => {
+        const item = WORD_SCRAMBLE_ITEMS[rt.idx % WORD_SCRAMBLE_ITEMS.length];
+        bumpDailyQuest('practice');
+        if (String(rt.scrambleInput || '').trim().toUpperCase() === item.word) {
+          rt.feedback = { ok: true, msg: (isBn ? 'সঠিক বানান! (+১০ XP) ' : 'Correct spelling! (+10 XP) ') + item.word };
+          awardXp(10, scrambleCheck, false);
+          saveState({ keepScroll: true });
+        } else {
+          rt.feedback = { ok: false, msg: (isBn ? 'সঠিক শব্দটি হলো: ' : 'Correct word: ') + item.word };
+          playSound('wrong');
+        }
+        renderGamesLab(container);
+      });
+    }
+
+    container.querySelectorAll('[data-pair-ans]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = MINIMAL_PAIR_ITEMS[rt.idx % MINIMAL_PAIR_ITEMS.length];
+        const chosen = Number(btn.dataset.pairAns);
+        bumpDailyQuest('practice');
+        const tip = isBn && item.tipBn ? item.tipBn : item.tip;
+        if (chosen === item.targetIdx) {
+          rt.feedback = { ok: true, msg: (isBn ? 'নিখুঁত শ্রবণ! (+৮ XP) ' : 'Sharp ear! (+8 XP) ') + tip };
+          awardXp(8, btn, false);
+          saveState({ keepScroll: true });
+        } else {
+          rt.feedback = { ok: false, msg: (isBn ? 'শব্দটি ছিল "' : 'That was "') + item.pair[item.targetIdx] + '". ' + tip };
+          playSound('wrong');
+        }
+        renderGamesLab(container);
+      });
+    });
+
+    container.querySelectorAll('[data-speak]').forEach((btn) => {
+      btn.addEventListener('click', () => speakText(btn.dataset.speak, btn));
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Practice Module 6: Productivity Toolkit (Templates, Banglish Checker, 2-Min Cue-Card Timer)
+  // ---------------------------------------------------------------------------
+  const EMAIL_TEMPLATES = [
+    {
+      id: 'leave',
+      label: 'Sick Leave Email',
+      subject: 'Leave Request — [Your Name] (Today)',
+      body: 'Hi [Manager/Sir],\n\nI am down with a mild fever today and need to take the day off to rest. I have left notes on my current tasks with [Teammate], and I expect to be back online tomorrow morning.\n\nBest regards,\n[Your Name]'
+    },
+    {
+      id: 'extension',
+      label: 'Assignment Extension',
+      subject: 'Request for 24-Hour Extension — [Course Code]',
+      body: 'Dear Professor [Last Name],\n\nI have completed the main analysis for [Assignment Name], though I need an extra day to double-check the final section. Would it be possible to submit by [Tomorrow 5 PM]?\n\nThank you for considering my request.\nSincerely,\n[Your Name]'
+    },
+    {
+      id: 'followup',
+      label: 'Polite Payment / Reply Nudge',
+      subject: 'Quick Follow-Up — [Invoice / Topic]',
+      body: 'Hi [Name],\n\nJust checking in on my message from [Tuesday] regarding [Topic]. Please let me know if you need any extra details from my side.\n\nBest regards,\n[Your Name]'
+    },
+    {
+      id: 'linkedin',
+      label: 'LinkedIn Connection Note',
+      subject: 'LinkedIn DM / Note',
+      body: 'Hi [Name], I really enjoyed your recent post on [Topic]. As a final-year student exploring [Field], I would love to connect and follow your work!'
+    }
+  ];
+
+  const CLICHE_RULES = [
+    [/\bdo the needful\b/gi, 'review and approve this request'],
+    [/\brevert back\b/gi, 'reply'],
+    [/\breturn back\b/gi, 'return'],
+    [/\bpassed out\b/gi, 'graduated'],
+    [/\btoday morning\b/gi, 'this morning'],
+    [/\bmore better\b/gi, 'much better'],
+    [/\bmyself\s+([A-Z][a-z]+)/g, 'I am $1'],
+    [/\bdiscuss about\b/gi, 'discuss'],
+    [/\bexplain me\b/gi, 'explain to me']
+  ];
+
+  const CUE_CARDS = [
+    'Describe a useful skill you learned outside school—how you learned it and how it helps you today.',
+    'Describe a time you solved an unexpected problem under a tight deadline.',
+    'Describe a quiet place in your city where you like to think or study.'
+  ];
+
+  let toolkitRuntime = null;
+  function ensureToolkitRuntime() {
+    if (!toolkitRuntime) {
+      toolkitRuntime = {
+        mode: 'templates', // 'templates' | 'polisher' | 'cue'
+        tplIdx: 0,
+        draftText: 'Myself Rafi. I passed out last year. Kindly do the needful and revert back today morning.',
+        polishResult: null,
+        cueIdx: 0,
+        cuePhase: 'idle', // 'idle' | 'prep' | 'speak' | 'done'
+        cueSec: 60,
+        cueNotes: '',
+        cueTimerId: null
+      };
+    }
+    return toolkitRuntime;
+  }
+
+  function renderToolkitLab(container) {
+    if (!container) return;
+    const rt = ensureToolkitRuntime();
+    let body = '';
+
+    if (rt.mode === 'templates') {
+      const tpl = EMAIL_TEMPLATES[rt.tplIdx % EMAIL_TEMPLATES.length];
+      body = `
+        <div class="space-y-3">
+          <div class="flex flex-wrap gap-1.5">
+            ${EMAIL_TEMPLATES.map((t, i) => `<button type="button" data-tpl-idx="${i}" class="rounded-full border px-3 py-1 text-xs font-semibold ${i === rt.tplIdx ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text' : 'border-line bg-white text-muted'}">${escapeHtml(t.label)}</button>`).join('')}
+          </div>
+          <div class="rounded-xl border border-line bg-paper p-4 space-y-2">
+            <p class="text-xs font-semibold text-muted">Subject: <span class="text-ink">${escapeHtml(tpl.subject)}</span></p>
+            <textarea id="tpl-editor" rows="6" class="challenge-textarea text-sm">${escapeHtml(tpl.body)}</textarea>
+            <button type="button" id="tpl-copy-btn" class="btn-primary px-4 py-2 text-xs">Copy Template</button>
+          </div>
+        </div>
+      `;
+    } else if (rt.mode === 'polisher') {
+      body = `
+        <div class="space-y-3">
+          <p class="text-xs text-muted">Paste any email or essay to catch common Banglish clichés and upgrade them instantly.</p>
+          <textarea id="polish-input" rows="4" class="challenge-textarea text-sm">${escapeHtml(rt.draftText)}</textarea>
+          <button type="button" id="polish-run-btn" class="btn-primary px-4 py-2 text-xs">Check &amp; Polish Draft</button>
+          ${
+            rt.polishResult
+              ? `
+                <div class="rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-4 space-y-2">
+                  <p class="text-xs font-semibold accent-text">${rt.polishResult.fixes} cliché(s) upgraded · ${countWords(rt.polishResult.cleaned)} words</p>
+                  <p class="text-sm text-ink whitespace-pre-wrap">${escapeHtml(rt.polishResult.cleaned)}</p>
+                  <button type="button" id="polish-copy-btn" class="btn-secondary px-3 py-1.5 text-xs">Copy Polished Text</button>
+                </div>
+              `
+              : ''
+          }
+        </div>
+      `;
+    } else {
+      const card = CUE_CARDS[rt.cueIdx % CUE_CARDS.length];
+      body = `
+        <div class="space-y-4">
+          <div class="rounded-xl border border-line bg-paper p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider accent-text">IELTS / Viva 2-Min Cue Card</span>
+              <span class="font-display text-lg font-bold tabular-nums text-ink">${rt.cueSec}s</span>
+            </div>
+            <p class="font-display text-base font-semibold text-ink">${escapeHtml(card)}</p>
+          </div>
+          <textarea id="cue-notes-input" rows="3" class="challenge-textarea text-sm" placeholder="Jot 3–4 bullet keywords during your 60s prep…">${escapeHtml(rt.cueNotes)}</textarea>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="cue-prep-btn" class="btn-secondary px-4 py-2 text-xs">Start 60s Prep</button>
+            <button type="button" id="cue-speak-btn" class="btn-primary px-4 py-2 text-xs">Start 2-Min Speaking</button>
+            <button type="button" id="cue-next-btn" class="btn-secondary px-3 py-2 text-xs">Next Card</button>
+          </div>
+        </div>
+      `;
+    }
+
+    container.innerHTML = `
+      <div class="dock-card p-5 sm:p-7 space-y-4">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-tk-mode="templates" class="rounded-full border px-3 py-1 text-xs font-semibold ${rt.mode === 'templates' ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text' : 'border-line bg-white text-muted'}">Email Templates</button>
+          <button type="button" data-tk-mode="polisher" class="rounded-full border px-3 py-1 text-xs font-semibold ${rt.mode === 'polisher' ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text' : 'border-line bg-white text-muted'}">Draft Polisher</button>
+          <button type="button" data-tk-mode="cue" class="rounded-full border px-3 py-1 text-xs font-semibold ${rt.mode === 'cue' ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text' : 'border-line bg-white text-muted'}">2-Min Cue Timer</button>
+        </div>
+        ${body}
+      </div>
+    `;
+
+    container.querySelectorAll('[data-tk-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (rt.cueTimerId) { clearInterval(rt.cueTimerId); rt.cueTimerId = null; }
+        rt.mode = btn.dataset.tkMode;
+        renderToolkitLab(container);
+      });
+    });
+
+    container.querySelectorAll('[data-tpl-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        rt.tplIdx = Number(btn.dataset.tplIdx);
+        renderToolkitLab(container);
+      });
+    });
+
+    const copyBtn = document.getElementById('tpl-copy-btn');
+    const tplEditor = document.getElementById('tpl-editor');
+    if (copyBtn && tplEditor) {
+      copyBtn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(tplEditor.value); } catch (e) {}
+        playSound('save');
+        showToast('Template copied!');
+      });
+    }
+
+    const polishInput = document.getElementById('polish-input');
+    const polishBtn = document.getElementById('polish-run-btn');
+    if (polishInput) polishInput.addEventListener('input', (e) => { rt.draftText = e.target.value; });
+    if (polishBtn) {
+      polishBtn.addEventListener('click', () => {
+        let cleaned = rt.draftText || '';
+        let fixes = 0;
+        CLICHE_RULES.forEach(([regex, rep]) => {
+          const matches = cleaned.match(regex);
+          if (matches) fixes += matches.length;
+          cleaned = cleaned.replace(regex, rep);
+        });
+        rt.polishResult = { cleaned, fixes };
+        bumpDailyQuest('practice');
+        playSound('correct');
+        saveState({ keepScroll: true });
+        renderToolkitLab(container);
+      });
+    }
+    const polishCopyBtn = document.getElementById('polish-copy-btn');
+    if (polishCopyBtn && rt.polishResult) {
+      polishCopyBtn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(rt.polishResult.cleaned); } catch (e) {}
+        playSound('save');
+        showToast('Polished text copied!');
+      });
+    }
+
+    const cueNotes = document.getElementById('cue-notes-input');
+    if (cueNotes) cueNotes.addEventListener('input', (e) => { rt.cueNotes = e.target.value; });
+    const startCueTimer = (secs) => {
+      if (rt.cueTimerId) clearInterval(rt.cueTimerId);
+      rt.cueSec = secs;
+      rt.cueTimerId = setInterval(() => {
+        rt.cueSec -= 1;
+        if (rt.cueSec <= 0) {
+          clearInterval(rt.cueTimerId);
+          rt.cueTimerId = null;
+          rt.cueSec = 0;
+          playSound('complete');
+          showToast('Time is up!');
+        }
+        renderToolkitLab(container);
+      }, 1000);
+      renderToolkitLab(container);
+    };
+    const prepBtn = document.getElementById('cue-prep-btn');
+    const speakBtn = document.getElementById('cue-speak-btn');
+    const nextCueBtn = document.getElementById('cue-next-btn');
+    if (prepBtn) prepBtn.addEventListener('click', () => startCueTimer(60));
+    if (speakBtn) speakBtn.addEventListener('click', () => startCueTimer(120));
+    if (nextCueBtn) nextCueBtn.addEventListener('click', () => {
+      if (rt.cueTimerId) { clearInterval(rt.cueTimerId); rt.cueTimerId = null; }
+      rt.cueIdx += 1;
+      rt.cueSec = 60;
+      rt.cueNotes = '';
+      renderToolkitLab(container);
     });
   }
 
@@ -7057,12 +8111,16 @@
       .join('');
   }
 
+  let savedViewMode = 'list'; // 'list' | 'flashcards'
+  let savedFlashIdx = 0;
+  let savedFlashFlipped = false;
+
   function renderSavedView() {
     const filters = [
       { id: 'all', label: 'All' },
       { id: 'beginner', label: 'Beginner' },
       { id: 'intermediate', label: 'Intermediate' },
-      { id: 'professional', label: 'Professional' },
+      { id: 'professional', label: 'Expert' },
       { id: 'ielts', label: 'IELTS & Study Abroad' }
     ];
 
@@ -7084,6 +8142,38 @@
       )
       .join('');
 
+    let flashcardHtml = '';
+    if (savedViewMode === 'flashcards') {
+      const list = state.savedPhrases || [];
+      if (!list.length) {
+        flashcardHtml = `<div class="dock-card p-8 text-center text-sm text-muted">Save at least one phrase from a lesson or Daily Phrase to practice flashcards.</div>`;
+      } else {
+        const card = list[savedFlashIdx % list.length];
+        flashcardHtml = `
+          <div class="dock-card p-6 sm:p-8 text-center space-y-5">
+            <div class="flex items-center justify-between text-xs text-muted">
+              <span>Card ${(savedFlashIdx % list.length) + 1} / ${list.length}</span>
+              <span class="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-semibold accent-text">${escapeHtml(card.trackName || 'Saved')}</span>
+            </div>
+            <div class="rounded-2xl border border-line bg-paper p-6 space-y-3">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">${savedFlashFlipped ? 'Natural English' : 'Recall the English phrase'}</p>
+              <p class="font-bangla text-lg font-semibold text-ink">${escapeHtml(card.bangla || card.unitLabel || 'Practice this phrase')}</p>
+              ${
+                savedFlashFlipped
+                  ? `<p class="font-display text-xl font-bold accent-text pt-2 border-t border-line">“${escapeHtml(card.english)}”</p>`
+                  : ''
+              }
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button type="button" id="flash-flip-btn" class="btn-primary px-5 py-2.5 text-sm">${savedFlashFlipped ? 'Hide English' : 'Flip Card'}</button>
+              ${savedFlashFlipped ? `<button type="button" data-speak="${escapeHtml(card.english)}" class="btn-secondary px-4 py-2.5 text-sm">${ICONS.speaker}<span>Listen</span></button>` : ''}
+              <button type="button" id="flash-next-btn" class="btn-secondary px-4 py-2.5 text-sm">Next Card →</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
     mainEl.innerHTML = `
       <div class="view-enter mx-auto max-w-3xl xl:max-w-4xl space-y-5 pb-10">
         <div class="flex items-center justify-between gap-3">
@@ -7091,35 +8181,58 @@
             ${ICONS.arrowLeft}
             <span>${escapeHtml(getBackDestinationLabel())}</span>
           </button>
-          <span class="rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-ink tabular-nums">
-            ${state.savedPhrases.length} saved
-          </span>
+          <div class="flex items-center gap-2">
+            <div class="inline-flex rounded-xl border border-line bg-[#F3F1EC] p-0.5 text-xs font-semibold">
+              <button type="button" data-saved-mode="list" class="rounded-lg px-2.5 py-1 ${savedViewMode === 'list' ? 'bg-white text-ink shadow-sm' : 'text-muted'}">List</button>
+              <button type="button" data-saved-mode="flashcards" class="rounded-lg px-2.5 py-1 ${savedViewMode === 'flashcards' ? 'bg-white text-ink shadow-sm' : 'text-muted'}">Flashcards</button>
+            </div>
+            <span class="rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-ink tabular-nums">
+              ${state.savedPhrases.length} saved
+            </span>
+          </div>
         </div>
 
         <section>
           <p class="font-display text-xs font-semibold uppercase tracking-widest accent-text">Personal Notebook</p>
           <h1 class="font-display mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">Saved Phrases</h1>
-          <p class="mt-1 text-sm text-muted">Review your bookmarked Bangla-to-English lines with audio pronunciation anytime.</p>
+          <p class="mt-1 text-sm text-muted">Review your bookmarked Bangla-to-English lines or flip through flashcards.</p>
         </section>
 
-        <!-- Search & Track Filters -->
-        <section class="space-y-3">
-          <div class="relative">
-            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted">${ICONS.search}</span>
-            <input
-              type="search"
-              id="saved-search-input"
-              value="${escapeHtml(savedSearchQuery)}"
-              placeholder="Search English or Bangla phrases…"
-              class="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-sm text-ink placeholder:text-stone-400 focus:border-[var(--accent)]"
-            >
-          </div>
-          <div class="flex flex-wrap gap-2">${filtersHtml}</div>
-        </section>
-
-        <section id="saved-list-container" class="space-y-3">${renderSavedListHtml()}</section>
+        ${
+          savedViewMode === 'flashcards'
+            ? flashcardHtml
+            : `
+              <section class="space-y-3">
+                <div class="relative">
+                  <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted">${ICONS.search}</span>
+                  <input
+                    type="search"
+                    id="saved-search-input"
+                    value="${escapeHtml(savedSearchQuery)}"
+                    placeholder="Search English or Bangla phrases…"
+                    class="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-sm text-ink placeholder:text-stone-400 focus:border-[var(--accent)]"
+                  >
+                </div>
+                <div class="flex flex-wrap gap-2">${filtersHtml}</div>
+              </section>
+              <section id="saved-list-container" class="space-y-3">${renderSavedListHtml()}</section>
+            `
+        }
       </div>
     `;
+
+    mainEl.querySelectorAll('[data-saved-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        savedViewMode = btn.dataset.savedMode;
+        savedFlashFlipped = false;
+        renderSavedView();
+      });
+    });
+
+    const flipBtn = document.getElementById('flash-flip-btn');
+    if (flipBtn) flipBtn.addEventListener('click', () => { savedFlashFlipped = !savedFlashFlipped; renderSavedView(); });
+    const flashNextBtn = document.getElementById('flash-next-btn');
+    if (flashNextBtn) flashNextBtn.addEventListener('click', () => { savedFlashIdx += 1; savedFlashFlipped = false; renderSavedView(); });
 
     bindSavedViewEvents();
   }
@@ -7405,6 +8518,8 @@
           state.activeView = 'saved';
         } else if (target === 'practice') {
           state.activeView = 'practice';
+        } else if (target === 'games') {
+          state.activeView = 'games';
         } else if (target === 'dictionary') {
           state.activeView = 'dictionary';
         } else if (target === 'roadmap') {
@@ -7467,7 +8582,7 @@
         return;
       }
       const snap = e.state;
-      if (snap && typeof snap === 'object' && ['home', 'roadmap', 'lesson', 'practice', 'dictionary', 'saved'].includes(snap.view)) {
+      if (snap && typeof snap === 'object' && ['home', 'roadmap', 'lesson', 'practice', 'games', 'dictionary', 'saved'].includes(snap.view)) {
         isHandlingPopState = true;
         stopSpeaking();
         cleanupPracticeTimers();
