@@ -205,7 +205,9 @@
         banglaHintMode: 'auto', // 'auto' | 'always' | 'off'
         dailyGoalXp: 60,
         soundEffects: true,
-        theme: 'light' // 'light' | 'dark' | 'system'
+        theme: 'light', // 'light' | 'dark' | 'system'
+        uiLang: 'en', // 'en' | 'bn'
+        langChosen: false
       },
       updatedAt: new Date().toISOString()
     };
@@ -371,7 +373,9 @@
         banglaHintMode,
         dailyGoalXp,
         soundEffects,
-        theme
+        theme,
+        uiLang: rawSettings.uiLang === 'bn' ? 'bn' : 'en',
+        langChosen: Boolean(rawSettings.langChosen)
       },
       updatedAt: typeof input.updatedAt === 'string' ? input.updatedAt : new Date().toISOString()
     };
@@ -1081,10 +1085,179 @@
     return state.savedPhrases.some((p) => p.id === id);
   }
 
+  // ---------------------------------------------------------------------------
+  // Bilingual UI System (English / বাংলা) with Smooth Animated Switching
+  // ---------------------------------------------------------------------------
+  const UI_STRINGS = {
+    en: {
+      navHome: 'Home',
+      navCourses: 'Courses',
+      navPractice: 'Practice',
+      navPracticeLab: 'Practice Lab',
+      navDictionary: 'Dictionary',
+      navSaved: 'Saved',
+      navSavedPhrases: 'Saved Phrases',
+      installApp: 'Install App',
+      settingsLabel: 'Settings',
+      prefsHeading: 'Audio & Reading Preferences',
+      appLangLabel: 'App language',
+      appLangHint: 'Switch anytime from the top menu.',
+      heroGoalHit: 'Goal crushed today—keep glowing!',
+      heroReady: 'Ready for a calm 5-minute win?',
+      continueLesson: 'Continue Lesson',
+      startLearning: 'Start Learning',
+      allCourses: 'All Courses',
+      todaysGoal: 'Today’s goal',
+      dayStreak: 'day streak',
+      quickSpark: 'Quick Spark',
+      nextArrow: 'Next →',
+      dailyPhrase: 'Daily Phrase',
+      listen: 'Listen',
+      speak: 'Speak',
+      save: 'Save',
+      saved: 'Saved',
+      coursesTitle: 'Courses & Roadmap',
+      practiceTitle: 'Practice Lab',
+      practiceSub: 'Typing, Speaking, Listening & Sprint',
+      dictTitle: 'Dictionary',
+      dictSub: 'Meanings, synonyms & spelling help',
+      unitsHeading: 'Units',
+      continueBook: 'Continue Learning',
+      reviewBook: 'Review Book',
+      openUnit: 'Open',
+      hideUnit: 'Hide',
+      startCta: 'Start',
+      continueCta: 'Continue',
+      reviewCta: 'Review',
+      backToHome: 'Back to Home',
+      backToCourses: 'Back to Courses',
+      backToPractice: 'Back to Practice Lab',
+      backToDict: 'Back to Dictionary',
+      backToLesson: 'Back to Lesson',
+      langSwitchToast: 'English interface active. Switch anytime from the menu!'
+    },
+    bn: {
+      navHome: 'হোম',
+      navCourses: 'কোর্স',
+      navPractice: 'প্র্যাকটিস',
+      navPracticeLab: 'প্র্যাকটিস ল্যাব',
+      navDictionary: 'অভিধান',
+      navSaved: 'সংরক্ষিত',
+      navSavedPhrases: 'সংরক্ষিত বাক্য',
+      installApp: 'অ্যাপ ইনস্টল',
+      settingsLabel: 'সেটিংস',
+      prefsHeading: 'অডিও ও পড়ার পছন্দসমূহ',
+      appLangLabel: 'অ্যাপের ভাষা',
+      appLangHint: 'মেনু থেকে যেকোনো সময় ভাষা পরিবর্তন করতে পারবেন।',
+      heroGoalHit: 'আজকের লক্ষ্য পূরণ হয়েছে—দারুণ!',
+      heroReady: '৫ মিনিটের সহজ অনুশীলন শুরু করবেন?',
+      continueLesson: 'পাঠ চালিয়ে যান',
+      startLearning: 'শেখা শুরু করুন',
+      allCourses: 'সব কোর্স',
+      todaysGoal: 'আজকের লক্ষ্য',
+      dayStreak: 'দিনের ধারা',
+      quickSpark: 'চটজলদি কুইজ',
+      nextArrow: 'পরেরটি →',
+      dailyPhrase: 'আজকের বাক্য',
+      listen: 'শুনুন',
+      speak: 'বলুন',
+      save: 'সেভ',
+      saved: 'সেভ করা',
+      coursesTitle: 'কোর্স ও রোডম্যাপ',
+      practiceTitle: 'প্র্যাকটিস ল্যাব',
+      practiceSub: 'টাইপিং, স্পিকিং, লিসেনিং ও স্প্রিন্ট',
+      dictTitle: 'অভিধান (EN ↔ BN)',
+      dictSub: 'অর্থ, সমার্থক শব্দ ও বানান সাহায্য',
+      unitsHeading: 'ইউনিটসমূহ',
+      continueBook: 'শেখা চালিয়ে যান',
+      reviewBook: 'আবার দেখুন',
+      openUnit: 'খুলুন',
+      hideUnit: 'লুকান',
+      startCta: 'শুরু',
+      continueCta: 'চালিয়ে যান',
+      reviewCta: 'রিভিউ',
+      backToHome: 'হোমে ফিরুন',
+      backToCourses: 'কোর্সে ফিরুন',
+      backToPractice: 'প্র্যাকটিসে ফিরুন',
+      backToDict: 'অভিধানে ফিরুন',
+      backToLesson: 'পাঠে ফিরুন',
+      langSwitchToast: 'বাংলা নির্দেশনা চালু হয়েছে! যেকোনো সময় মেনু থেকে পরিবর্তন করতে পারবেন।'
+    }
+  };
+
+  function getUiLang() {
+    return state && state.settings && state.settings.uiLang === 'bn' ? 'bn' : 'en';
+  }
+
+  function t(key) {
+    const lang = getUiLang();
+    return (UI_STRINGS[lang] && UI_STRINGS[lang][key]) || UI_STRINGS.en[key] || key;
+  }
+
+  function applyUiLanguage() {
+    const lang = getUiLang();
+    document.documentElement.setAttribute('data-lang', lang);
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+
+    const headerLangLabel = document.getElementById('header-lang-label');
+    if (headerLangLabel) {
+      headerLangLabel.textContent = lang === 'bn' ? 'EN' : 'বাং';
+    }
+
+    const mobileLangText = document.getElementById('mobile-menu-lang-text');
+    const mobileLangBadge = document.getElementById('mobile-menu-lang-badge');
+    if (mobileLangText) {
+      mobileLangText.textContent = lang === 'bn' ? 'ভাষা: বাংলা' : 'Language: English';
+    }
+    if (mobileLangBadge) {
+      mobileLangBadge.textContent = lang === 'bn' ? 'EN-এ যান' : 'বাংলায় যান';
+    }
+
+    const settingsLangSelect = document.getElementById('settings-lang-select');
+    if (settingsLangSelect && settingsLangSelect.value !== lang) {
+      settingsLangSelect.value = lang;
+    }
+  }
+
+  function switchUiLanguage(nextLang, options) {
+    const target = nextLang === 'bn' ? 'bn' : 'en';
+    const opts = options || {};
+    if (!state.settings) state.settings = createDefaultState().settings;
+    state.settings.uiLang = target;
+    state.settings.langChosen = true;
+    saveState({ keepScroll: true });
+    applyUiLanguage();
+
+    if (opts.animate !== false && mainEl) {
+      mainEl.classList.remove('lang-switch-fade');
+      void mainEl.offsetWidth;
+      mainEl.classList.add('lang-switch-fade');
+    }
+
+    playSound('correct');
+    render({ scrollToTop: false });
+    showToast(t('langSwitchToast'));
+  }
+
+  function openWelcomeLanguageModal() {
+    const dlg = document.getElementById('lang-welcome-dialog');
+    if (!dlg) return;
+    if (typeof dlg.showModal === 'function') {
+      if (!dlg.open) dlg.showModal();
+    } else {
+      dlg.setAttribute('open', '');
+    }
+  }
+
   function shouldShowBanglaDirectly(track) {
     const mode = state.settings.banglaHintMode;
     if (mode === 'always') return true;
     if (mode === 'off') return false;
+    if (getUiLang() === 'bn') return true;
     return Boolean(track && track.showHintsByDefault);
   }
 
@@ -1356,23 +1529,23 @@
   // ---------------------------------------------------------------------------
   function getBackDestinationLabel() {
     if (state.activeView === 'saved') {
-      if (previousViewBeforeSaved === 'practice') return 'Back to Practice Lab';
-      if (previousViewBeforeSaved === 'dictionary') return 'Back to Dictionary';
-      if (previousViewBeforeSaved === 'roadmap') return 'Back to Courses';
+      if (previousViewBeforeSaved === 'practice') return t('backToPractice');
+      if (previousViewBeforeSaved === 'dictionary') return t('backToDict');
+      if (previousViewBeforeSaved === 'roadmap') return t('backToCourses');
       return previousViewBeforeSaved === 'lesson' && state.activeLessonId
-        ? 'Back to Lesson'
-        : 'Back to Home';
+        ? t('backToLesson')
+        : t('backToHome');
     }
     if (state.activeView === 'roadmap' || state.activeView === 'practice' || state.activeView === 'dictionary') {
-      return 'Back to Home';
+      return t('backToHome');
     }
     if (state.activeView === 'lesson') {
-      if (state.activeStep === 5) return 'Back to Practice';
+      if (state.activeStep === 5) return t('backToPractice');
       if (state.activeStep === 4) return 'Back to Shadowing';
       if (state.activeStep === 3) return 'Back to Dialogue';
       if (state.activeStep === 2) return 'Back to Tone';
       if (state.activeStep === 1) return 'Back to Fixer';
-      return 'Back to Courses';
+      return t('backToCourses');
     }
     return 'Back';
   }
@@ -1721,21 +1894,25 @@
                 ${ICONS.spark}
                 <span>${escapeHtml(greeting)}${userName ? ', ' + escapeHtml(userName) : ''}</span>
               </div>
-              <h1 class="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                ${todayXp >= dailyGoal ? 'Goal crushed today—keep glowing!' : 'Ready for a calm 5-minute win?'}
+              <h1 class="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl ${getUiLang() === 'bn' ? 'font-bangla' : ''}">
+                ${todayXp >= dailyGoal ? escapeHtml(t('heroGoalHit')) : escapeHtml(t('heroReady'))}
               </h1>
-              <p class="text-sm text-muted">
-                ${todayXp >= dailyGoal
-                  ? `You earned ${todayXp} XP today. Try a quick spark or explore another lesson.`
-                  : `${Math.max(0, dailyGoal - todayXp)} XP left to reach your ${dailyGoal} XP daily goal.`}
+              <p class="text-sm text-muted ${getUiLang() === 'bn' ? 'font-bangla' : ''}">
+                ${getUiLang() === 'bn'
+                  ? (todayXp >= dailyGoal
+                    ? `আজ আপনি ${todayXp} XP অর্জন করেছেন। একটি চটজলদি কুইজ বা পাঠ দিয়ে এগিয়ে যান।`
+                    : `আজকের ${dailyGoal} XP লক্ষ্যে পৌঁছাতে আরও ${Math.max(0, dailyGoal - todayXp)} XP বাকি।`)
+                  : (todayXp >= dailyGoal
+                    ? `You earned ${todayXp} XP today. Try a quick spark or explore another lesson.`
+                    : `${Math.max(0, dailyGoal - todayXp)} XP left to reach your ${dailyGoal} XP daily goal.`)}
               </p>
 
               ${
                 !userName
                   ? `
                     <form id="quick-name-form" class="mt-2 flex max-w-xs items-center gap-2 rounded-xl border border-line bg-paper p-1.5">
-                      <input type="text" id="quick-name-input" maxlength="32" placeholder="Your name (e.g., Rafi)..." class="min-w-0 flex-1 bg-transparent px-2 py-1 text-xs text-ink focus:outline-none">
-                      <button type="submit" class="rounded-lg bg-ink px-2.5 py-1 text-[11px] font-semibold text-white transition hover:opacity-90">Save</button>
+                      <input type="text" id="quick-name-input" maxlength="32" placeholder="${getUiLang() === 'bn' ? 'আপনার নাম লিখুন...' : 'Your name (e.g., Rafi)...'}" class="min-w-0 flex-1 bg-transparent px-2 py-1 text-xs text-ink focus:outline-none">
+                      <button type="submit" class="rounded-lg bg-ink px-2.5 py-1 text-[11px] font-semibold text-white transition hover:opacity-90">${escapeHtml(t('save'))}</button>
                     </form>
                   `
                   : ''
@@ -1746,14 +1923,14 @@
                   suggested
                     ? `
                       <button type="button" data-open-lesson="${escapeHtml(suggested.lesson.id)}" class="btn-primary px-5 py-2.5 text-sm">
-                        <span>${hasStartedTrack ? 'Continue Lesson' : 'Start Learning'}</span>
+                        <span>${escapeHtml(hasStartedTrack ? t('continueLesson') : t('startLearning'))}</span>
                         ${ICONS.arrowRight}
                       </button>
                     `
                     : ''
                 }
                 <button type="button" data-nav="roadmap" class="btn-secondary px-4 py-2.5 text-sm">
-                  <span>All Courses</span>
+                  <span>${escapeHtml(t('allCourses'))}</span>
                 </button>
               </div>
             </div>
@@ -1770,8 +1947,8 @@
               </div>
               <div class="text-xs">
                 <p class="font-display font-bold text-ink tabular-nums">${todayXp} / ${dailyGoal} XP</p>
-                <p class="text-muted">Today’s goal</p>
-                <p class="mt-0.5 font-semibold accent-text tabular-nums">${state.streak || 0} day streak</p>
+                <p class="text-muted">${escapeHtml(t('todaysGoal'))}</p>
+                <p class="mt-0.5 font-semibold accent-text tabular-nums">${state.streak || 0} ${escapeHtml(t('dayStreak'))}</p>
               </div>
             </div>
           </div>
@@ -1785,9 +1962,9 @@
               <div class="flex items-center justify-between gap-2">
                 <span class="inline-flex items-center gap-1 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold accent-text">
                   ${ICONS.zap}
-                  <span>Quick Spark · ${escapeHtml(spark.tag)}</span>
+                  <span>${escapeHtml(t('quickSpark'))} · ${escapeHtml(spark.tag)}</span>
                 </span>
-                <button type="button" id="home-next-spark-btn" class="text-xs font-semibold text-muted transition hover:text-ink">Next →</button>
+                <button type="button" id="home-next-spark-btn" class="text-xs font-semibold text-muted transition hover:text-ink">${escapeHtml(t('nextArrow'))}</button>
               </div>
               <p class="font-display mt-3 text-base font-semibold text-ink">${escapeHtml(spark.prompt)}</p>
               <div class="mt-3 space-y-2">
@@ -1823,7 +2000,7 @@
               <div class="flex items-start justify-between gap-2">
                 <span class="inline-flex items-center gap-1 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold accent-text">
                   ${ICONS.spark}
-                  <span>Daily Phrase</span>
+                  <span>${escapeHtml(t('dailyPhrase'))}</span>
                 </span>
                 <button type="button" id="shuffle-daily-phrase-btn" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-muted transition hover:border-stone-300 hover:text-ink" title="Next phrase" aria-label="Next phrase">
                   ${ICONS.refresh}
@@ -1839,15 +2016,15 @@
             <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
               <button type="button" data-speak-text="${escapeHtml(dailyPhrase.phrase)}" class="btn-secondary px-3 py-1.5 text-xs">
                 ${ICONS.speaker}
-                <span>Listen</span>
+                <span>${escapeHtml(t('listen'))}</span>
               </button>
               <button type="button" id="daily-say-it-btn" data-say-phrase="${escapeHtml(dailyPhrase.phrase)}" class="btn-secondary px-3 py-1.5 text-xs">
                 ${ICONS.mic}
-                <span>Speak</span>
+                <span>${escapeHtml(t('speak'))}</span>
               </button>
               <button type="button" id="daily-save-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-muted transition hover:text-ink">
                 ${dailyPhraseSaved ? ICONS.bookmarkFilled : ICONS.bookmark}
-                <span>${dailyPhraseSaved ? 'Saved' : 'Save'}</span>
+                <span>${escapeHtml(dailyPhraseSaved ? t('saved') : t('save'))}</span>
               </button>
             </div>
           </div>
@@ -1860,8 +2037,8 @@
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] accent-text">${ICONS.book}</span>
               <span class="text-xs font-semibold accent-text tabular-nums">${trackProgressPct}%</span>
             </div>
-            <h2 class="font-display mt-3 text-base font-bold text-ink group-hover:text-[var(--accent)]">Courses &amp; Roadmap</h2>
-            <p class="mt-0.5 text-xs text-muted">${track ? escapeHtml(track.name) + ' · ' + completedInTrack + '/' + totalLessons + ' lessons' : 'Browse all tracks'}</p>
+            <h2 class="font-display mt-3 text-base font-bold text-ink group-hover:text-[var(--accent)]">${escapeHtml(t('coursesTitle'))}</h2>
+            <p class="mt-0.5 text-xs text-muted">${track ? escapeHtml(track.name) + ' · ' + completedInTrack + '/' + totalLessons : 'Browse all tracks'}</p>
           </button>
 
           <button type="button" data-nav="practice" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
@@ -1869,8 +2046,8 @@
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] accent-text">${ICONS.mic}</span>
               <span class="text-xs font-semibold text-muted tabular-nums">${typingBest ? typingBest + ' WPM' : speakingBest ? speakingBest + '%' : '4 modes'}</span>
             </div>
-            <h2 class="font-display mt-3 text-base font-bold text-ink group-hover:text-[var(--accent)]">Practice Lab</h2>
-            <p class="mt-0.5 text-xs text-muted">Typing, Speaking, Listening &amp; Sprint</p>
+            <h2 class="font-display mt-3 text-base font-bold text-ink group-hover:text-[var(--accent)]">${escapeHtml(t('practiceTitle'))}</h2>
+            <p class="mt-0.5 text-xs text-muted">${escapeHtml(t('practiceSub'))}</p>
           </button>
 
           <button type="button" data-nav="dictionary" class="dock-card group p-4 text-left transition hover:border-[var(--accent-border)]">
@@ -1878,8 +2055,8 @@
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] accent-text">${ICONS.search}</span>
               <span class="text-xs font-semibold text-muted">EN ↔ BN</span>
             </div>
-            <h2 class="font-display mt-3 text-base font-bold text-ink group-hover:text-[var(--accent)]">Dictionary</h2>
-            <p class="mt-0.5 text-xs text-muted">Meanings, synonyms &amp; spelling help</p>
+            <h2 class="font-display mt-3 text-base font-bold text-ink group-hover:text-[var(--accent)]">${escapeHtml(t('dictTitle'))}</h2>
+            <p class="mt-0.5 text-xs text-muted">${escapeHtml(t('dictSub'))}</p>
           </button>
         </section>
       </div>
@@ -2074,7 +2251,7 @@
                 const isDone = state.completedLessons.includes(lesson.id);
                 const ratio = getLessonCompletionRatio(lesson.id);
                 const isStarted = !isDone && ratio > 0;
-                const ctaLabel = isDone ? 'Review' : isStarted ? 'Continue' : 'Start';
+                const ctaLabel = isDone ? t('reviewCta') : isStarted ? t('continueCta') : t('startCta');
 
                 return `
                   <div class="flex flex-col justify-between gap-2.5 border-t border-line px-4 py-3.5 transition hover:bg-[#FCFBF9] sm:flex-row sm:items-center sm:px-6">
@@ -2159,7 +2336,7 @@
                   <div class="accent-progress-fill h-full rounded-full" style="width: ${unitPct}%"></div>
                 </div>
                 <span class="tabular-nums text-[11px] font-medium text-muted shrink-0">${unitDone}/${unitTotal} · ${escapeHtml(formatHoursLabel(unitMinutes))}</span>
-                <button type="button" data-toggle-unit="${escapeHtml(unit.id)}" class="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-[var(--accent-border)]">${isExpanded ? 'Hide' : 'Open'}</button>
+                <button type="button" data-toggle-unit="${escapeHtml(unit.id)}" class="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-[var(--accent-border)]">${escapeHtml(isExpanded ? t('hideUnit') : t('openUnit'))}</button>
               </div>
             </div>
             <div>${lessonsHtml}</div>
@@ -2208,7 +2385,7 @@
                 ? `
                   <div class="shrink-0">
                     <button type="button" data-open-lesson="${escapeHtml(suggested.lesson.id)}" class="btn-primary w-full px-5 py-2.5 text-sm md:w-auto">
-                      <span>${completedInTrack === totalLessons && totalLessons > 0 ? 'Review Book' : hasStartedTrack ? 'Continue Learning' : 'Start Book ' + escapeHtml(track.number)}</span>
+                      <span>${escapeHtml(completedInTrack === totalLessons && totalLessons > 0 ? t('reviewBook') : hasStartedTrack ? t('continueBook') : (getUiLang() === 'bn' ? 'বই ' + track.number + ' শুরু করুন' : 'Start Book ' + track.number))}</span>
                       ${ICONS.arrowRight}
                     </button>
                   </div>
@@ -2231,8 +2408,8 @@
         <!-- Chapter / Unit Roadmap -->
         <section class="space-y-3">
           <div class="flex items-center justify-between px-1">
-            <h2 class="font-display text-base font-bold tracking-tight text-ink sm:text-lg">Units</h2>
-            <span class="text-xs text-muted tabular-nums">${(track.units || []).length} units</span>
+            <h2 class="font-display text-base font-bold tracking-tight text-ink sm:text-lg">${escapeHtml(t('unitsHeading'))}</h2>
+            <span class="text-xs text-muted tabular-nums">${(track.units || []).length} ${getUiLang() === 'bn' ? 'টি ইউনিট' : 'units'}</span>
           </div>
           <div class="space-y-3">${unitsHtml}</div>
         </section>
@@ -7251,6 +7428,48 @@
       });
     }
 
+    const headerLangBtn = document.getElementById('header-lang-btn');
+    const mobileMenuLangBtn = document.getElementById('mobile-menu-lang-btn');
+    const settingsLangSelect = document.getElementById('settings-lang-select');
+    const langWelcomeDialog = document.getElementById('lang-welcome-dialog');
+
+    if (headerLangBtn) {
+      headerLangBtn.addEventListener('click', () => {
+        switchUiLanguage(getUiLang() === 'bn' ? 'en' : 'bn');
+      });
+    }
+
+    if (mobileMenuLangBtn) {
+      mobileMenuLangBtn.addEventListener('click', () => {
+        setMobileMenuOpen(false);
+        switchUiLanguage(getUiLang() === 'bn' ? 'en' : 'bn');
+      });
+    }
+
+    if (settingsLangSelect) {
+      settingsLangSelect.value = getUiLang();
+      settingsLangSelect.addEventListener('change', (e) => {
+        switchUiLanguage(e.target.value);
+      });
+    }
+
+    if (langWelcomeDialog) {
+      langWelcomeDialog.querySelectorAll('[data-pick-lang]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const picked = btn.dataset.pickLang === 'bn' ? 'bn' : 'en';
+          if (langWelcomeDialog.open) langWelcomeDialog.close();
+          else langWelcomeDialog.removeAttribute('open');
+          switchUiLanguage(picked);
+        });
+      });
+      langWelcomeDialog.addEventListener('cancel', () => {
+        if (!state.settings.langChosen) {
+          state.settings.langChosen = true;
+          saveState({ keepScroll: true });
+        }
+      });
+    }
+
     if (mobileMenuThemeBtn) {
       mobileMenuThemeBtn.addEventListener('click', () => {
         const themeBtn = document.getElementById('theme-toggle-btn');
@@ -7535,6 +7754,7 @@
   async function init() {
     state = loadState();
     applyTrackTheme(state.activeTrack);
+    applyUiLanguage();
     updateHeaderStats();
     initSpeechVoices();
     bindGlobalEvents();
@@ -7566,6 +7786,10 @@
       const savedScrollY = state.scrollY || 0;
       render({ restoreScrollY: savedScrollY });
       replaceHistorySnapshot();
+
+      if (!state.settings.langChosen) {
+        setTimeout(() => openWelcomeLanguageModal(), 260);
+      }
     } catch (err) {
       console.error('Failed to load Vasha Dock curriculum:', err);
       const isFileProto = location.protocol === 'file:';
