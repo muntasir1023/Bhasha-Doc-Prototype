@@ -471,11 +471,20 @@
         </div>
 
         <div class="flex flex-col gap-1.5">
-          <label for="voice-select" class="text-sm text-ink">Pronunciation voice</label>
-          <select id="voice-select" class="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink">
-            <option value="">System default English voice</option>
-          </select>
-          <p class="text-[11px] text-muted">Powered directly by your browser’s free built-in speech engine.</p>
+          <label for="voice-select" class="text-sm text-ink" data-i18n="voiceLabel">Pronunciation voice</label>
+          <div class="flex items-center gap-2">
+            <select id="voice-select" class="min-w-0 flex-1 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink">
+              <option value="">System default English voice</option>
+            </select>
+            <button type="button" id="voice-preview-btn" class="btn-secondary shrink-0 px-3 py-2 text-xs" title="Listen to a sample sentence in this voice">
+              <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+              <span data-i18n="previewVoice">Preview</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-muted" data-i18n="voicePoweredBy">Powered directly by your browser’s free built-in speech engine.</p>
         </div>
 
         <div class="flex items-center justify-between gap-4">
