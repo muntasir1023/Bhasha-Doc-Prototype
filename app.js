@@ -484,7 +484,42 @@
     return cleaned.split(/\s+/).length;
   }
 
+  const pathTrackCache = new Map();
+  const PATH_FILES_VALID = ['daily', 'campus', 'ielts', 'interviews', 'workplace'];
+
+  function getPathLevelSlug(levelId) {
+    return levelId === 'professional' ? 'expert' : (levelId === 'intermediate' ? 'intermediate' : 'beginner');
+  }
+
+  async function ensurePathTrackLoaded(catId, levelId) {
+    const cleanCat = PATH_FILES_VALID.includes(catId) ? catId : 'daily';
+    const cleanLvl = ['beginner', 'intermediate', 'professional'].includes(levelId) ? levelId : 'beginner';
+    const slug = getPathLevelSlug(cleanLvl);
+    const cacheKey = `${cleanCat}:${cleanLvl}`;
+    if (pathTrackCache.has(cacheKey)) {
+      return pathTrackCache.get(cacheKey);
+    }
+    const fileRel = `./data/paths/${cleanCat}-${slug}.json`;
+    const res = await fetchJsonAsset(fileRel);
+    if (res && res.ok) {
+      const payload = await res.json();
+      if (payload && Array.isArray(payload.units)) {
+        payload.isBlueprintTrack = true;
+        pathTrackCache.set(cacheKey, payload);
+        return payload;
+      }
+    }
+    return null;
+  }
+
   async function ensureTrackLoaded(trackId) {
+    const goalId = state.activeFocusGoal || 'daily';
+    if (PATH_FILES_VALID.includes(goalId)) {
+      const pathLvl = ['beginner', 'intermediate', 'professional'].includes(trackId) ? trackId : 'beginner';
+      const loadedPath = await ensurePathTrackLoaded(goalId, pathLvl).catch(() => null);
+      if (loadedPath) return loadedPath;
+    }
+
     const track = getTrackById(trackId);
     if (!track) return null;
     if (Array.isArray(track.units) && track.units.length > 0) return track;
@@ -769,8 +804,8 @@
     return list;
   }
 
-  function getLevelTopicTitle(topicTitle, levelId, lessonIdx) {
-    if (levelId === 'intermediate') {
+  function getLevelTopicTitle(topicTitle, levelId, lessonIdx, hasDistinctUnits) {
+    if (levelId === 'intermediate' && !hasDistinctUnits) {
       const intAngles = [
         'Handling Nuance in',
         'Structuring Arguments for',
@@ -795,14 +830,14 @@
     return topicTitle;
   }
 
-  function buildBlueprintLesson(catObj, levelId, unitObj, topicTitle, lessonIdx) {
+  function buildBlueprintLesson(catObj, levelId, unitObj, topicTitle, lessonIdx, hasDistinctUnits) {
     const lessonNum = String(lessonIdx + 1).padStart(2, '0');
     const lessonId = `bp-${catObj.id}-${levelId}-${unitObj.num}-${lessonNum}`;
     const isBeginner = levelId === 'beginner';
     const isExpert = levelId === 'professional';
     const levelLabel = isBeginner ? 'Beginner' : isExpert ? 'Expert' : 'Intermediate';
     const xp = isBeginner ? 40 : isExpert ? 60 : 50;
-    const leveledTitle = getLevelTopicTitle(topicTitle, levelId, lessonIdx);
+    const leveledTitle = getLevelTopicTitle(topicTitle, levelId, lessonIdx, hasDistinctUnits);
 
     const seed = (unitObj.num.charCodeAt(0) * 31) + (unitObj.num.charCodeAt(1) * 17) + lessonIdx * 13 + catObj.id.length * 7;
     const topicLower = topicTitle.toLowerCase();
@@ -1108,8 +1143,11 @@
   const blueprintTrackCache = new Map();
 
   function getBlueprintTrackFor(catId, levelId) {
-    if (!blueprintsBank || !blueprintsBank.categories || !blueprintsBank.categories[catId]) return null;
     const cacheKey = `${catId}:${levelId}`;
+    if (pathTrackCache.has(cacheKey)) {
+      return pathTrackCache.get(cacheKey);
+    }
+    if (!blueprintsBank || !blueprintsBank.categories || !blueprintsBank.categories[catId]) return null;
     if (blueprintTrackCache.has(cacheKey)) {
       return blueprintTrackCache.get(cacheKey);
     }
@@ -1117,9 +1155,14 @@
     const lvlObj = (blueprintsBank.levels || []).find((l) => l.id === levelId) || blueprintsBank.levels[0];
     if (!catObj || !lvlObj) return null;
 
-    const units = (catObj.units || []).map((u) => {
+    const hasDistinctIntermediate = levelId === 'intermediate' && Array.isArray(catObj.intermediateUnits) && catObj.intermediateUnits.length > 0;
+    const sourceUnits = hasDistinctIntermediate
+      ? catObj.intermediateUnits
+      : (catObj.units || []);
+
+    const units = sourceUnits.map((u) => {
       const lessons = (u.topics || []).map((topicTitle, idx) =>
-        buildBlueprintLesson(catObj, lvlObj.id, u, topicTitle, idx)
+        buildBlueprintLesson(catObj, lvlObj.id, u, topicTitle, idx, hasDistinctIntermediate)
       );
       return {
         id: `bp-${catObj.id}-${lvlObj.id}-${u.num}`,
@@ -1151,10 +1194,14 @@
 
   function getActiveRoadmapTrack() {
     const goalId = state.activeFocusGoal || 'daily';
+    const lvl = ['beginner', 'intermediate', 'professional'].includes(state.activeTrack)
+      ? state.activeTrack
+      : 'beginner';
+    const cacheKey = `${goalId}:${lvl}`;
+    if (pathTrackCache.has(cacheKey)) {
+      return pathTrackCache.get(cacheKey);
+    }
     if (blueprintsBank && blueprintsBank.categories && blueprintsBank.categories[goalId]) {
-      const lvl = ['beginner', 'intermediate', 'professional'].includes(state.activeTrack)
-        ? state.activeTrack
-        : 'beginner';
       const bpTrack = getBlueprintTrackFor(goalId, lvl);
       if (bpTrack) return bpTrack;
     }
@@ -1163,7 +1210,26 @@
 
   function findLessonContext(lessonId) {
     if (!lessonId) return null;
-    if (String(lessonId).startsWith('bp-') && blueprintsBank) {
+    const strId = String(lessonId);
+    if (strId.startsWith('p-')) {
+      // Format: p-<catId>-<lvlSlug>-<unitNum>-<lessonNum>
+      const parts = strId.split('-');
+      if (parts.length >= 5) {
+        const catId = parts[1];
+        const lvlSlug = parts[2];
+        const lvlId = lvlSlug === 'expert' ? 'professional' : lvlSlug;
+        const trackObj = pathTrackCache.get(`${catId}:${lvlId}`);
+        if (trackObj && Array.isArray(trackObj.units)) {
+          for (const unit of trackObj.units) {
+            const lessonIdx = (unit.lessons || []).findIndex((l) => l.id === strId);
+            if (lessonIdx !== -1) {
+              return { track: trackObj, unit, lesson: unit.lessons[lessonIdx], lessonIdx };
+            }
+          }
+        }
+      }
+    }
+    if (strId.startsWith('bp-') && blueprintsBank) {
       // Format: bp-<catId>-<levelId>-<unitNum>-<lessonNum>
       const parts = String(lessonId).split('-');
       if (parts.length >= 5) {
@@ -2609,6 +2675,15 @@
         saveState({ keepScroll: true });
         try {
           await ensureTrackLoaded(state.activeTrack);
+
+      if (state.activeLessonId && String(state.activeLessonId).startsWith('p-')) {
+        const parts = String(state.activeLessonId).split('-');
+        if (parts.length >= 3) {
+          const lessonCat = parts[1];
+          const lessonLvl = parts[2] === 'expert' ? 'professional' : parts[2];
+          await ensurePathTrackLoaded(lessonCat, lessonLvl).catch(() => null);
+        }
+      }
         } catch (err) {
           console.warn('Could not load track for goal:', err);
         }
@@ -6095,6 +6170,45 @@
     }
   }
 
+  async function fetchDatamuseThesaurus(word) {
+    const clean = String(word || '').trim().toLowerCase();
+    if (!clean || /\s/.test(clean) || !navigator.onLine) return { synonyms: [], antonyms: [] };
+    try {
+      const [synRes, antRes] = await Promise.allSettled([
+        fetch(`https://api.datamuse.com/words?rel_syn=${encodeURIComponent(clean)}&max=10`),
+        fetch(`https://api.datamuse.com/words?rel_ant=${encodeURIComponent(clean)}&max=6`)
+      ]);
+      const synonyms = [];
+      const antonyms = [];
+      if (synRes.status === 'fulfilled' && synRes.value.ok) {
+        const arr = await synRes.value.json();
+        if (Array.isArray(arr)) arr.forEach((x) => x && x.word && synonyms.push(x.word));
+      }
+      if (antRes.status === 'fulfilled' && antRes.value.ok) {
+        const arr = await antRes.value.json();
+        if (Array.isArray(arr)) arr.forEach((x) => x && x.word && antonyms.push(x.word));
+      }
+      return { synonyms, antonyms };
+    } catch (err) {
+      return { synonyms: [], antonyms: [] };
+    }
+  }
+
+  async function transliterateBanglishToBn(text) {
+    const clean = String(text || '').trim();
+    if (!clean || /[\u0980-\u09FF]/.test(clean) || !navigator.onLine) return clean;
+    try {
+      const url = `https://inputtools.google.com/request?text=${encodeURIComponent(clean)}&itc=bn-t-i0-und&num=3&cp=0&cs=1&ie=utf-8&oe=utf-8`;
+      const res = await fetch(url);
+      if (!res.ok) return clean;
+      const data = await res.json();
+      if (Array.isArray(data) && data[0] === 'SUCCESS' && Array.isArray(data[1]) && data[1][0] && Array.isArray(data[1][0][1])) {
+        return data[1][0][1][0] || clean;
+      }
+    } catch (err) {}
+    return clean;
+  }
+
   async function performLiveDictionaryLookup(rawQuery) {
     const query = String(rawQuery || '').trim();
     if (!query) {
@@ -6127,20 +6241,28 @@
       let entry = null;
       let suggestions = [];
       if (dir === 'bn-en') {
-        const trans = await translateViaPublicApis(query, 'bn', 'en');
+        const effectiveBnQuery = /[\u0980-\u09FF]/.test(query)
+          ? query
+          : await transliterateBanglishToBn(query);
+        const trans = await translateViaPublicApis(effectiveBnQuery, 'bn', 'en');
         if (trans && trans.translated) {
           const primaryWord = trans.translated.replace(/[^a-zA-Z\s-]/g, '').trim().split(/\s+/)[0] || '';
-          const enDetails = primaryWord ? await fetchEnglishDictionaryEntry(primaryWord) : null;
+          const [enDetails, thesaurus] = primaryWord
+            ? await Promise.all([fetchEnglishDictionaryEntry(primaryWord), fetchDatamuseThesaurus(primaryWord)])
+            : [null, { synonyms: [], antonyms: [] }];
+          const allSyns = Array.from(new Set([...(enDetails ? enDetails.synonyms : []), ...thesaurus.synonyms, ...trans.alternates])).slice(0, 14);
+          const allAnts = Array.from(new Set([...(enDetails ? enDetails.antonyms : []), ...thesaurus.antonyms])).slice(0, 8);
           entry = {
             id: 'live-' + Date.now(),
             isLive: true,
             en: trans.translated,
-            bn: query + (trans.alternates.length ? ' · ' + trans.alternates.slice(0, 5).join(', ') : ''),
+            bn: (effectiveBnQuery !== query ? `${effectiveBnQuery} (${query})` : query) +
+              (trans.alternates.length ? ' · ' + trans.alternates.slice(0, 5).join(', ') : ''),
             phonetic: enDetails ? enDetails.phonetic : '',
             pos: enDetails ? enDetails.pos : 'Translated',
             category: 'Live Dictionary (BN → EN)',
-            synonyms: Array.from(new Set([...(enDetails ? enDetails.synonyms : []), ...trans.alternates])).slice(0, 12),
-            antonyms: enDetails ? enDetails.antonyms : [],
+            synonyms: allSyns,
+            antonyms: allAnts,
             meanings: enDetails ? enDetails.meanings : [],
             examples: enDetails && enDetails.examples.length ? enDetails.examples : [],
             dictGroups: trans.dictGroups || []
@@ -6149,9 +6271,10 @@
           suggestions = await fetchWordSuggestions(query);
         }
       } else {
-        const [enDetails, trans] = await Promise.all([
+        const [enDetails, trans, thesaurus] = await Promise.all([
           fetchEnglishDictionaryEntry(query),
-          translateViaPublicApis(query, 'en', 'bn')
+          translateViaPublicApis(query, 'en', 'bn'),
+          fetchDatamuseThesaurus(query)
         ]);
 
         if (!enDetails) {
@@ -6166,6 +6289,15 @@
               if (a && !bnList.includes(a)) bnList.push(a);
             });
           }
+          const examples = enDetails && Array.isArray(enDetails.examples) ? [...enDetails.examples] : [];
+          if (examples.length > 0 && !examples[0].bn && navigator.onLine) {
+            const exTrans = await translateViaPublicApis(examples[0].en, 'en', 'bn').catch(() => null);
+            if (exTrans && exTrans.translated) {
+              examples[0] = { ...examples[0], bn: exTrans.translated };
+            }
+          }
+          const allSyns = Array.from(new Set([...(enDetails ? enDetails.synonyms : []), ...thesaurus.synonyms])).slice(0, 14);
+          const allAnts = Array.from(new Set([...(enDetails ? enDetails.antonyms : []), ...thesaurus.antonyms])).slice(0, 8);
           entry = {
             id: 'live-' + Date.now(),
             isLive: true,
@@ -6174,10 +6306,10 @@
             phonetic: enDetails ? enDetails.phonetic : '',
             pos: enDetails ? enDetails.pos : '',
             category: 'Live Dictionary (EN → BN)',
-            synonyms: enDetails ? enDetails.synonyms : [],
-            antonyms: enDetails ? enDetails.antonyms : [],
+            synonyms: allSyns,
+            antonyms: allAnts,
             meanings: enDetails ? enDetails.meanings : [],
-            examples: enDetails ? enDetails.examples : [],
+            examples,
             dictGroups: trans && trans.dictGroups ? trans.dictGroups : [],
             suggestions
           };
@@ -6285,7 +6417,7 @@
 
     const antonymsHtml = Array.isArray(item.antonyms) && item.antonyms.length
       ? item.antonyms
-          .map((ant) => `<span class="rounded-full border border-line bg-white px-2.5 py-0.5 text-[11px] text-muted">${escapeHtml(ant)}</span>`)
+          .map((ant) => `<button type="button" data-dict-jump="${escapeHtml(ant)}" class="rounded-full border border-line bg-white px-2.5 py-0.5 text-[11px] text-muted transition hover:border-[var(--accent-border)] hover:text-ink">${escapeHtml(ant)}</button>`)
           .join('')
       : '';
 
@@ -7214,7 +7346,7 @@
         return;
       }
       const snap = e.state;
-      if (snap && typeof snap === 'object' && ['roadmap', 'lesson', 'practice', 'dictionary', 'saved'].includes(snap.view)) {
+      if (snap && typeof snap === 'object' && ['home', 'roadmap', 'lesson', 'practice', 'dictionary', 'saved'].includes(snap.view)) {
         isHandlingPopState = true;
         stopSpeaking();
         cleanupPracticeTimers();
@@ -7301,7 +7433,7 @@
       goalSelect.addEventListener('change', (e) => {
         state.settings.dailyGoalXp = Number(e.target.value) || 60;
         saveState({ keepScroll: true });
-        if (state.activeView === 'roadmap') render({ scrollToTop: false });
+        if (state.activeView === 'home' || state.activeView === 'roadmap') render({ scrollToTop: false });
         showToast('Daily XP goal updated.');
       });
     }
@@ -7939,6 +8071,15 @@
       }
 
       await ensureTrackLoaded(state.activeTrack);
+
+      if (state.activeLessonId && String(state.activeLessonId).startsWith('p-')) {
+        const parts = String(state.activeLessonId).split('-');
+        if (parts.length >= 3) {
+          const lessonCat = parts[1];
+          const lessonLvl = parts[2] === 'expert' ? 'professional' : parts[2];
+          await ensurePathTrackLoaded(lessonCat, lessonLvl).catch(() => null);
+        }
+      }
 
       // Restore exact saved view and scroll position
       const savedScrollY = state.scrollY || 0;
