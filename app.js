@@ -599,8 +599,8 @@
       };
 
       if (type === 'tap') {
-        // Soft wooden marimba click
-        playTone(620, 0, 0.055, 0.026, 'triangle', 430);
+        // Cheerful, joyful soft kalimba bubble pop (warm upward harmonic)
+        playTone(523.25, 0, 0.065, 0.026, 'sine', 659.25);
       } else if (type === 'nav') {
         // Light airy two-note transition
         playTone(440, 0, 0.08, 0.032, 'sine');
@@ -1256,6 +1256,10 @@
     const settingsLangSelect = document.getElementById('settings-lang-select');
     if (settingsLangSelect && settingsLangSelect.value !== lang) {
       settingsLangSelect.value = lang;
+    }
+
+    if (typeof syncSoundToggleUI === 'function') {
+      syncSoundToggleUI();
     }
   }
 
@@ -7262,7 +7266,17 @@
       soundToggle.addEventListener('change', (e) => {
         state.settings.soundEffects = Boolean(e.target.checked);
         saveState({ keepScroll: true });
-        if (state.settings.soundEffects) playSound('tap');
+        if (state.settings.soundEffects) playSound('save');
+        const headerOn = document.getElementById('header-sound-on-icon');
+        const headerOff = document.getElementById('header-sound-off-icon');
+        if (headerOn) headerOn.classList.toggle('hidden', !state.settings.soundEffects);
+        if (headerOff) headerOff.classList.toggle('hidden', state.settings.soundEffects);
+        const mobileSoundLabel = document.getElementById('mobile-menu-sound-label');
+        if (mobileSoundLabel) {
+          mobileSoundLabel.textContent = getUiLang() === 'bn'
+            ? (state.settings.soundEffects ? 'শব্দ: চালু' : 'শব্দ: বন্ধ')
+            : (state.settings.soundEffects ? 'Sound: On' : 'Sound: Off');
+        }
         showToast(state.settings.soundEffects ? 'Tactile chimes enabled.' : 'Tactile chimes muted.');
       });
     }
@@ -7519,6 +7533,56 @@
           state.settings.langChosen = true;
           saveState({ keepScroll: true });
         }
+      });
+    }
+
+    const headerSoundBtn = document.getElementById('header-sound-btn');
+    const mobileMenuSoundBtn = document.getElementById('mobile-menu-sound-btn');
+
+    function syncSoundToggleUI() {
+      const enabled = !state.settings || state.settings.soundEffects !== false;
+      const onIcon = document.getElementById('header-sound-on-icon');
+      const offIcon = document.getElementById('header-sound-off-icon');
+      if (onIcon) onIcon.classList.toggle('hidden', !enabled);
+      if (offIcon) offIcon.classList.toggle('hidden', enabled);
+      if (headerSoundBtn) {
+        headerSoundBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+        headerSoundBtn.setAttribute('title', enabled ? 'Sound effects: On' : 'Sound effects: Off');
+      }
+      const mobileSoundLabel = document.getElementById('mobile-menu-sound-label');
+      if (mobileSoundLabel) {
+        mobileSoundLabel.textContent = getUiLang() === 'bn'
+          ? (enabled ? 'শব্দ: চালু' : 'শব্দ: বন্ধ')
+          : (enabled ? 'Sound: On' : 'Sound: Off');
+      }
+      const settingsSoundToggle = document.getElementById('sound-effects-toggle');
+      if (settingsSoundToggle) settingsSoundToggle.checked = enabled;
+    }
+
+    function toggleSoundEffects() {
+      if (!state.settings) state.settings = createDefaultState().settings;
+      const next = state.settings.soundEffects === false;
+      state.settings.soundEffects = next;
+      syncSoundToggleUI();
+      saveState({ keepScroll: true });
+      if (next) {
+        playSound('save');
+        showToast(getUiLang() === 'bn' ? 'সাউন্ড ইফেক্ট চালু হয়েছে।' : 'Sound effects turned on.');
+      } else {
+        showToast(getUiLang() === 'bn' ? 'সাউন্ড ইফেক্ট বন্ধ হয়েছে।' : 'Sound effects muted.');
+      }
+    }
+
+    syncSoundToggleUI();
+
+    if (headerSoundBtn) {
+      headerSoundBtn.addEventListener('click', toggleSoundEffects);
+    }
+
+    if (mobileMenuSoundBtn) {
+      mobileMenuSoundBtn.addEventListener('click', () => {
+        toggleSoundEffects();
+        setMobileMenuOpen(false);
       });
     }
 
