@@ -6698,14 +6698,12 @@
             <span>${escapeHtml(t('backToHome'))}</span>
           </button>
           <span class="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold accent-text">
-            ${isBn ? '১০টি গেম · ৩০,০০০+ প্রশ্ন' : '10 Games · 30,000+ Items'}
+            ${isBn ? '১০টি মিনি-গেম' : '10 Mini-Games'}
           </span>
         </div>
 
-        <section class="dock-card p-5 sm:p-6">
-          <p class="font-display text-xs font-semibold uppercase tracking-widest accent-text">${isBn ? 'খেলতে খেলতে ইংরেজি শিখুন' : 'Play & Learn Arcade'}</p>
-          <h1 class="font-display mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl ${isBn ? 'font-bangla' : ''}">${escapeHtml(t('gamesTitle'))}</h1>
-          <p class="mt-1 text-sm text-muted ${isBn ? 'font-bangla' : ''}">${isBn ? 'প্রতিটি গেমে ৩,০০০টি করে প্রশ্ন, নিজস্ব সাউন্ড ইফেক্ট এবং আলাদা বেস্ট স্কোর ট্র্যাকিং রয়েছে।' : '3,000 unique items per game with distinct sound effects and individual Best Score tracking.'}</p>
+        <section class="dock-card p-4 sm:p-5">
+          <h1 class="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl ${isBn ? 'font-bangla' : ''}">${escapeHtml(t('gamesTitle'))}</h1>
         </section>
 
         <div id="games-stage-container"></div>
@@ -6897,15 +6895,12 @@
     }
 
     container.innerHTML = `
-      <div class="dock-card p-5 sm:p-7 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap gap-1.5">
-            ${modes.map((m) => {
-              const mStats = getGameStats(m.id);
-              return `<button type="button" data-game-mode="${m.id}" class="rounded-full border px-3 py-1.5 text-xs font-semibold transition ${rt.mode === m.id ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text' : 'border-line bg-white text-muted hover:text-ink'}">${escapeHtml(isBn ? m.bn : m.en)}${mStats.bestScore ? ` · ${mStats.bestScore}` : ''}</button>`;
-            }).join('')}
-          </div>
-          <button type="button" id="game-next-btn" class="btn-secondary px-3 py-1.5 text-xs">${ICONS.refresh}<span>${isBn ? 'পরেরটি' : 'Next'}</span></button>
+      <div class="dock-card p-4 sm:p-6 space-y-4">
+        <div id="games-modes-strip" class="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
+          ${modes.map((m) => {
+            const mStats = getGameStats(m.id);
+            return `<button type="button" data-game-mode="${m.id}" class="shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${rt.mode === m.id ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] accent-text' : 'border-line bg-white text-muted hover:text-ink'}">${escapeHtml(isBn ? m.bn : m.en)}${mStats.bestScore ? ` · ${mStats.bestScore}` : ''}</button>`;
+          }).join('')}
         </div>
 
         <!-- Per-Game Live Scoreboard -->
@@ -6924,7 +6919,7 @@
           </div>
           <div>
             <p class="text-[10px] uppercase text-muted">${isBn ? 'সঠিক' : 'Accuracy'}</p>
-            <p class="font-display font-bold text-ink">${acc}% · ${(rt.idx % pool.length) + 1}/${pool.length}</p>
+            <p class="font-display font-bold text-ink">${acc}%</p>
           </div>
         </div>
 
@@ -6933,8 +6928,19 @@
       </div>
     `;
 
+    const modesStrip = document.getElementById('games-modes-strip');
+    if (modesStrip) {
+      if (typeof window.__vashaGameStripScrollLeft === 'number') {
+        modesStrip.scrollLeft = window.__vashaGameStripScrollLeft;
+      }
+      modesStrip.addEventListener('scroll', () => {
+        window.__vashaGameStripScrollLeft = modesStrip.scrollLeft;
+      }, { passive: true });
+    }
+
     container.querySelectorAll('[data-game-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (modesStrip) window.__vashaGameStripScrollLeft = modesStrip.scrollLeft;
         rt.mode = btn.dataset.gameMode;
         rt.idx = Math.floor(Math.random() * getGamePool(rt.mode).length);
         rt.sessionScore = 0;
@@ -6946,18 +6952,6 @@
         renderGamesLab(container);
       });
     });
-
-    const nextBtn = document.getElementById('game-next-btn');
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        rt.idx += 1;
-        rt.pickedIndices = [];
-        rt.shuffledOrder = null;
-        rt.scrambleInput = '';
-        rt.feedback = null;
-        renderGamesLab(container);
-      });
-    }
 
     container.querySelectorAll('[data-pick-word]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -6985,13 +6979,13 @@
         if (userStr === targetStr) {
           rt.feedback = { ok: true, msg: (isBn ? 'দারুণ! — ' : 'Spot on! — ') + '"' + targetStr + '"' };
           recordGameOutcome('builder', true, 10, checkBtn);
-          rt.idx += 1;
-          rt.pickedIndices = [];
-          rt.shuffledOrder = null;
         } else {
-          rt.feedback = { ok: false, msg: (isBn ? 'প্রায় হয়েছে! সঠিক ক্রম: ' : 'Almost! Correct order: ') + '"' + targetStr + '"' };
+          rt.feedback = { ok: false, msg: (isBn ? 'সঠিক ক্রম: ' : 'Correct order: ') + '"' + targetStr + '"' };
           recordGameOutcome('builder', false, 0, checkBtn);
         }
+        rt.idx += 1;
+        rt.pickedIndices = [];
+        rt.shuffledOrder = null;
         renderGamesLab(container);
       });
     }
@@ -7020,11 +7014,11 @@
       if (chosen === item.ans) {
         rt.feedback = { ok: true, msg: (isBn ? 'চমৎকার! ' : 'Clean! ') + tip };
         recordGameOutcome(rt.mode, true, 8, btn);
-        rt.idx += 1;
       } else {
         rt.feedback = { ok: false, msg: tip };
         recordGameOutcome(rt.mode, false, 0, btn);
       }
+      rt.idx += 1;
       renderGamesLab(container);
     };
 
@@ -7036,19 +7030,27 @@
 
     const scrambleInput = document.getElementById('game-scramble-input');
     const scrambleCheck = document.getElementById('game-scramble-check');
-    if (scrambleInput) scrambleInput.addEventListener('input', (e) => { rt.scrambleInput = e.target.value; });
+    if (scrambleInput) {
+      scrambleInput.addEventListener('input', (e) => { rt.scrambleInput = e.target.value; });
+      scrambleInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && scrambleCheck) {
+          e.preventDefault();
+          scrambleCheck.click();
+        }
+      });
+    }
     if (scrambleCheck) {
       scrambleCheck.addEventListener('click', () => {
         const item = pool[rt.idx % pool.length];
         if (String(rt.scrambleInput || '').trim().toUpperCase() === item.word) {
           rt.feedback = { ok: true, msg: (isBn ? 'সঠিক বানান! ' : 'Correct spelling! ') + item.word };
           recordGameOutcome('scramble', true, 10, scrambleCheck);
-          rt.idx += 1;
-          rt.scrambleInput = '';
         } else {
           rt.feedback = { ok: false, msg: (isBn ? 'সঠিক শব্দটি হলো: ' : 'Correct word: ') + item.word };
           recordGameOutcome('scramble', false, 0, scrambleCheck);
         }
+        rt.idx += 1;
+        rt.scrambleInput = '';
         renderGamesLab(container);
       });
     }
@@ -7061,11 +7063,11 @@
         if (chosen === item.targetIdx) {
           rt.feedback = { ok: true, msg: (isBn ? 'নিখুঁত শ্রবণ! ' : 'Sharp ear! ') + tip };
           recordGameOutcome('pairs', true, 8, btn);
-          rt.idx += 1;
         } else {
           rt.feedback = { ok: false, msg: (isBn ? 'শব্দটি ছিল "' : 'That was "') + item.pair[item.targetIdx] + '". ' + tip };
           recordGameOutcome('pairs', false, 0, btn);
         }
+        rt.idx += 1;
         renderGamesLab(container);
       });
     });
