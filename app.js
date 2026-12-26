@@ -563,10 +563,17 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Tactile Audio Chimes & Visual Micro-Celebrations (100% Offline Web Audio)
+  // Bespoke Vasha Dock Acoustic Palette (100% Original Web Audio Synthesis)
   // ---------------------------------------------------------------------------
+  let lastSoundTimestamp = 0;
+
   function playSound(type) {
     if (!state.settings || state.settings.soundEffects === false) return;
+    const nowMs = Date.now();
+    // Prevent generic 'tap' from overlapping a specific sound triggered on the same click
+    if (type === 'tap' && nowMs - lastSoundTimestamp < 45) return;
+    lastSoundTimestamp = nowMs;
+
     const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextCtor) return;
     try {
@@ -574,13 +581,16 @@
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
 
-      const playTone = (freq, startOffset, duration, gainPeak, wave) => {
+      const playTone = (freq, startOffset, duration, gainPeak, wave, endFreq) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = wave || 'sine';
         osc.frequency.setValueAtTime(freq, now + startOffset);
+        if (endFreq && endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(endFreq, now + startOffset + duration);
+        }
         gain.gain.setValueAtTime(0.0001, now + startOffset);
-        gain.gain.exponentialRampToValueAtTime(gainPeak, now + startOffset + 0.015);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, now + startOffset + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -589,17 +599,43 @@
       };
 
       if (type === 'tap') {
-        playTone(520, 0, 0.07, 0.035, 'triangle');
+        // Soft wooden marimba click
+        playTone(620, 0, 0.055, 0.026, 'triangle', 430);
+      } else if (type === 'nav') {
+        // Light airy two-note transition
+        playTone(440, 0, 0.08, 0.032, 'sine');
+        playTone(554.37, 0.045, 0.1, 0.034, 'sine');
+      } else if (type === 'lang') {
+        // Distinct cheerful bilingual interval (B4 -> F#5)
+        playTone(493.88, 0, 0.11, 0.042, 'sine');
+        playTone(739.99, 0.065, 0.16, 0.048, 'triangle');
+      } else if (type === 'theme-dark') {
+        // Calm twilight descending shimmer
+        playTone(587.33, 0, 0.14, 0.038, 'sine', 392.0);
+        playTone(293.66, 0.06, 0.16, 0.028, 'sine');
+      } else if (type === 'theme-light') {
+        // Bright morning ascending shimmer
+        playTone(392.0, 0, 0.14, 0.038, 'sine', 587.33);
+        playTone(783.99, 0.06, 0.15, 0.028, 'sine');
+      } else if (type === 'save') {
+        // Crisp bookmark sparkle
+        playTone(587.33, 0, 0.09, 0.038, 'sine');
+        playTone(880.0, 0.055, 0.14, 0.042, 'sine');
       } else if (type === 'correct') {
-        playTone(523.25, 0, 0.14, 0.055, 'sine');
-        playTone(659.25, 0.07, 0.18, 0.055, 'sine');
+        // Warm A-major kalimba arpeggio
+        playTone(440.0, 0, 0.12, 0.046, 'sine');
+        playTone(554.37, 0.055, 0.13, 0.048, 'sine');
+        playTone(659.25, 0.11, 0.18, 0.052, 'sine');
       } else if (type === 'wrong') {
-        playTone(260, 0, 0.12, 0.045, 'triangle');
-        playTone(215, 0.08, 0.16, 0.04, 'triangle');
+        // Gentle, non-harsh muted wooden thud
+        playTone(246.94, 0, 0.11, 0.042, 'triangle', 196.0);
+        playTone(185.0, 0.08, 0.15, 0.036, 'sine', 155.56);
       } else if (type === 'complete' || type === 'milestone') {
-        playTone(523.25, 0, 0.16, 0.06, 'sine');
-        playTone(659.25, 0.08, 0.16, 0.06, 'sine');
-        playTone(783.99, 0.16, 0.28, 0.065, 'sine');
+        // Harbor-bell 4-note resolution
+        playTone(440.0, 0, 0.14, 0.05, 'sine');
+        playTone(554.37, 0.07, 0.15, 0.052, 'sine');
+        playTone(659.25, 0.14, 0.17, 0.055, 'sine');
+        playTone(880.0, 0.21, 0.32, 0.06, 'sine');
       }
     } catch (err) {
       // Ignore Web Audio blocks when autoplay policy restricts before gesture
@@ -1238,7 +1274,7 @@
       mainEl.classList.add('lang-switch-fade');
     }
 
-    playSound('correct');
+    playSound('lang');
     render({ scrollToTop: false });
     showToast(t('langSwitchToast'));
   }
@@ -2794,6 +2830,7 @@
     let saved = false;
     if (existingIdx !== -1) {
       state.savedPhrases.splice(existingIdx, 1);
+      playSound('tap');
       showToast('Removed from Saved Phrases.');
     } else {
       state.savedPhrases.unshift({
@@ -2801,6 +2838,7 @@
         savedAt: new Date().toISOString()
       });
       saved = true;
+      playSound('save');
       showToast('Saved to your notebook.');
     }
     saveState({ keepScroll: true });
@@ -7041,6 +7079,7 @@
     const brandBtn = document.getElementById('brand-home-btn');
     if (brandBtn) {
       brandBtn.addEventListener('click', () => {
+        playSound('nav');
         stopSpeaking();
         state.activeView = 'home';
         state.scrollY = 0;
@@ -7054,6 +7093,7 @@
     document.querySelectorAll('[data-nav]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.nav;
+        playSound('nav');
         stopSpeaking();
         cleanupPracticeTimers();
         if (target === 'saved') {
@@ -7102,11 +7142,21 @@
         const next = curResolved === 'dark' ? 'light' : 'dark';
         state.settings.theme = next;
         applyThemeMode(next);
-        playSound('tap');
+        playSound(next === 'dark' ? 'theme-dark' : 'theme-light');
         saveState({ keepScroll: true });
         showToast(next === 'dark' ? 'Editorial dark theme on.' : 'Warm light theme on.');
       });
     }
+
+    // Subtle tactile click for general interactive buttons (non-TTS)
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn || btn.disabled) return;
+      if (btn.hasAttribute('data-speak-text') || btn.hasAttribute('data-speak') || btn.id === 'listen-play-btn' || btn.id === 'spk-listen-btn') {
+        return;
+      }
+      playSound('tap');
+    });
 
     // Hardware / Browser Back button support (Android, iOS edge swipe, desktop mouse/keyboard)
     window.addEventListener('popstate', (e) => {
@@ -7223,6 +7273,8 @@
         const val = ['light', 'dark', 'system'].includes(e.target.value) ? e.target.value : 'light';
         state.settings.theme = val;
         applyThemeMode(val);
+        const resolved = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        playSound(resolved === 'dark' ? 'theme-dark' : 'theme-light');
         saveState({ keepScroll: true });
         showToast('Theme updated.');
       });
