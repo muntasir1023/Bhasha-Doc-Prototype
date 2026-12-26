@@ -3,7 +3,7 @@
    Version bump CACHE_NAME whenever static assets or lessons.json change.
    ========================================================================== */
 
-const CACHE_NAME = 'vasha-dock-v47';
+const CACHE_NAME = 'vasha-dock-v49';
 
 const CORE_ASSETS = [
   './',
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
   './data/professional.json',
   './data/ielts.json',
   './data/practice.json',
+  './data/games.json',
   './data/dictionary.json',
   './data/curriculum-blueprints.json',
   './data/paths/daily-beginner.json',
