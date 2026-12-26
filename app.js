@@ -1331,6 +1331,28 @@
       prefsHeading: 'Audio & Reading Preferences',
       appLangLabel: 'App language',
       appLangHint: 'Switch anytime from the top menu.',
+      voiceLabel: 'Pronunciation voice',
+      previewVoice: 'Preview',
+      voicePoweredBy: 'Powered directly by your browser’s free built-in speech engine.',
+      stepFixer: 'Fixer',
+      stepTone: 'Tone',
+      stepDialogue: 'Dialogue',
+      stepShadow: 'Shadow',
+      stepPractice: 'Practice',
+      doneBadge: 'Done',
+      fixerHeading: '01 · Banglish-to-Fluent Fixer',
+      toneHeading: '02 · Tone Shifter Slider',
+      dialogueHeading: '03 · Real-Life Dialogue',
+      shadowHeading: '04 · Audio Shadowing',
+      practiceHeading: '05 · Practice Prompt',
+      whyWorks: 'Why it works',
+      spotOnUpgrade: 'Spot on — most natural upgrade',
+      closerUpgrade: 'Close — here is the stronger upgrade',
+      nextTone: 'Next: Tone Shifter',
+      nextDialogue: 'Next: Real-Life Dialogue',
+      nextShadow: 'Next: Shadowing',
+      nextPractice: 'Next: Practice Prompt',
+      finishLesson: 'Complete Lesson',
       heroGoalHit: 'Goal crushed today—keep glowing!',
       heroReady: 'Ready for a calm 5-minute win?',
       continueLesson: 'Continue Lesson',
@@ -1378,6 +1400,28 @@
       prefsHeading: 'অডিও ও পড়ার পছন্দসমূহ',
       appLangLabel: 'অ্যাপের ভাষা',
       appLangHint: 'মেনু থেকে যেকোনো সময় ভাষা পরিবর্তন করতে পারবেন।',
+      voiceLabel: 'উচ্চারণের ভয়েস',
+      previewVoice: 'শুনুন',
+      voicePoweredBy: 'আপনার ব্রাউজারের নিজস্ব ফ্রি স্পিচ ইঞ্জিন দ্বারা চালিত।',
+      stepFixer: 'সংশোধন',
+      stepTone: 'সুর বদল',
+      stepDialogue: 'সংলাপ',
+      stepShadow: 'উচ্চারণ',
+      stepPractice: 'অনুশীলন',
+      doneBadge: 'সম্পন্ন',
+      fixerHeading: '০১ · বাংলিশ থেকে স্বাভাবিক ইংরেজি',
+      toneHeading: '০২ · টোন শিফটার (সুর বদল)',
+      dialogueHeading: '০৩ · বাস্তব জীবনের সংলাপ',
+      shadowHeading: '০৪ · শুনে অনুশীলন (Shadowing)',
+      practiceHeading: '০৫ · নিজে লেখার ও বলার অনুশীলন',
+      whyWorks: 'কেন এটি সঠিক',
+      spotOnUpgrade: 'দারুণ! এটিই সবচেয়ে স্বাভাবিক ইংরেজি',
+      closerUpgrade: 'কাছাকাছি — আরও ভালো রূপটি নিচে দেখুন',
+      nextTone: 'পরের ধাপ: সুর বদল',
+      nextDialogue: 'পরের ধাপ: সংলাপ',
+      nextShadow: 'পরের ধাপ: উচ্চারণ',
+      nextPractice: 'পরের ধাপ: অনুশীলন',
+      finishLesson: 'পাঠ সম্পন্ন করুন',
       heroGoalHit: 'আজকের লক্ষ্য পূরণ হয়েছে—দারুণ!',
       heroReady: '৫ মিনিটের সহজ অনুশীলন শুরু করবেন?',
       continueLesson: 'পাঠ চালিয়ে যান',
@@ -1490,6 +1534,8 @@
     const mode = state.settings.banglaHintMode;
     if (mode === 'always') return true;
     if (mode === 'off') return false;
+    // Expert level keeps Bangla hints hidden behind the toggle button until clicked
+    if (track && track.id === 'professional') return false;
     if (getUiLang() === 'bn') return true;
     return Boolean(track && track.showHintsByDefault);
   }
@@ -2432,26 +2478,71 @@
       ? blueprintsBank.levels
       : curriculum.tracks;
 
+    const LEVEL_UI_META = {
+      beginner: {
+        badgeEn: 'Level 1',
+        badgeBn: 'ধাপ ১',
+        nameBn: 'বিগিনার',
+        tagEn: 'Foundations & Bangla Bridge',
+        tagBn: 'মৌলিক ভিত্তি ও বাংলা সহায়তা'
+      },
+      intermediate: {
+        badgeEn: 'Level 2',
+        badgeBn: 'ধাপ ২',
+        nameBn: 'ইন্টারমিডিয়েট',
+        tagEn: 'Fluency & Nuance',
+        tagBn: 'সাবলীলতা ও যুক্তি'
+      },
+      professional: {
+        badgeEn: 'Level 3',
+        badgeBn: 'ধাপ ৩',
+        nameBn: 'এক্সপার্ট',
+        tagEn: 'Executive Mastery',
+        tagBn: 'উচ্চতর ও পেশাদার দক্ষতা'
+      },
+      ielts: {
+        badgeEn: 'IELTS',
+        badgeBn: 'IELTS',
+        nameBn: 'IELTS প্রো',
+        tagEn: 'Band 7.5–8.5 Prep',
+        tagBn: 'ব্যান্ড ৭.৫-৮.৫ প্রস্তুতি'
+      }
+    };
+
+    const isBnUi = getUiLang() === 'bn';
+
     const trackTabsHtml = tabSource
       .map((t) => {
         const isSelected = t.id === track.id;
         const hrs = isBlueprintMode ? 20 : Math.round((getTrackLessons(t).reduce((s, e) => s + getLessonMinutes(e.lesson), 0) || (Number(t.estimatedHours) || 1) * 60) / 60 * 10) / 10;
-        const label = isBlueprintMode ? '20 hrs' : `${hrs || 1} hrs`;
+        const meta = LEVEL_UI_META[t.id] || LEVEL_UI_META.beginner;
+        const badgeText = isBnUi ? meta.badgeBn : meta.badgeEn;
+        const titleText = isBnUi ? meta.nameBn : t.name;
+        const subText = isBnUi ? meta.tagBn : meta.tagEn;
+        const hrsText = isBnUi ? `${hrs || 1} ঘণ্টা` : `${hrs || 1} hrs`;
         return `
           <button
             type="button"
             role="tab"
             aria-selected="${isSelected}"
             data-track-tab="${escapeHtml(t.id)}"
-            class="track-tab flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left sm:px-3.5 ${
-              isSelected ? 'border-[var(--accent-border)] bg-white text-ink' : 'border-transparent text-muted hover:text-ink'
+            class="track-tab flex flex-col items-start justify-between gap-1 rounded-xl border-2 px-3 py-2.5 text-left transition sm:px-4 sm:py-3 ${
+              isSelected
+                ? 'border-[var(--accent)] bg-white text-ink shadow-sm'
+                : 'border-transparent bg-transparent text-muted hover:bg-white/50 hover:text-ink'
             }"
           >
-            <div class="flex min-w-0 items-center gap-2">
-              <span class="h-2 w-2 shrink-0 rounded-full dot-${escapeHtml(t.id)}" aria-hidden="true"></span>
-              <span class="font-display truncate text-xs font-semibold sm:text-sm">${escapeHtml(t.name)}</span>
+            <div class="flex w-full items-center justify-between gap-1.5">
+              <span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                isSelected ? 'bg-[var(--accent-soft)] accent-text' : 'bg-stone-200/70 text-stone-600'
+              }">
+                <span class="h-1.5 w-1.5 rounded-full dot-${escapeHtml(t.id)}" aria-hidden="true"></span>
+                <span>${escapeHtml(badgeText)}</span>
+              </span>
+              <span class="hidden text-[10px] font-semibold text-muted sm:inline tabular-nums">${escapeHtml(hrsText)}</span>
             </div>
-            <span class="hidden shrink-0 text-[11px] font-medium text-muted sm:inline tabular-nums">${escapeHtml(label)}</span>
+            <span class="font-display mt-0.5 text-xs font-bold tracking-tight sm:text-base ${isSelected ? 'text-ink' : 'text-stone-600'}">${escapeHtml(titleText)}</span>
+            <span class="hidden line-clamp-1 text-[11px] text-muted sm:block">${escapeHtml(subText)}</span>
           </button>
         `;
       })
@@ -2593,14 +2684,26 @@
         </section>
 
         <!-- Active Book Progress Summary Card -->
-        <section class="dock-card p-5 sm:p-6">
+        <section class="dock-card border-[var(--accent-border)] p-5 sm:p-6">
           <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div class="max-w-2xl">
-              <p class="font-display text-[11px] font-semibold uppercase tracking-widest accent-text">${escapeHtml(track.bookTitle)}</p>
-              <h1 class="font-display mt-1 text-xl font-bold tracking-tight text-ink sm:text-2xl">
-                ${userPossessive ? escapeHtml(userPossessive) + ' ' : ''}${escapeHtml(track.name)} Track
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider accent-text">
+                  <span class="h-2 w-2 rounded-full dot-${escapeHtml(track.id)}" aria-hidden="true"></span>
+                  <span>${escapeHtml((LEVEL_UI_META[track.id] && (isBnUi ? LEVEL_UI_META[track.id].badgeBn + ' · ' + LEVEL_UI_META[track.id].nameBn : LEVEL_UI_META[track.id].badgeEn + ' · ' + track.name)) || track.name)}</span>
+                </span>
+                <span class="text-xs font-medium text-muted">${escapeHtml(track.pathName || track.bookTitle)}</span>
+              </div>
+              <h1 class="font-display mt-2 text-xl font-bold tracking-tight text-ink sm:text-2xl ${isBnUi ? 'font-bangla' : ''}">
+                ${isBnUi
+                  ? `${escapeHtml((LEVEL_UI_META[track.id] && LEVEL_UI_META[track.id].nameBn) || track.name)} ট্র্যাক — ${escapeHtml((LEVEL_UI_META[track.id] && LEVEL_UI_META[track.id].tagBn) || '')}`
+                  : `${userPossessive ? escapeHtml(userPossessive) + ' ' : ''}${escapeHtml(track.name)} Track — ${escapeHtml((LEVEL_UI_META[track.id] && LEVEL_UI_META[track.id].tagEn) || '')}`}
               </h1>
-              <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-muted sm:line-clamp-none sm:text-sm">${escapeHtml(track.subtitle)}</p>
+              <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-muted sm:line-clamp-none sm:text-sm ${isBnUi ? 'font-bangla' : ''}">
+                ${isBnUi
+                  ? `২০টি ইউনিট · ৪০০টি ৩-মিনিটের বাস্তব পাঠ (২০ ঘণ্টা)। প্রতিটি ধাপ শেষে আত্মবিশ্বাস বাড়বে।`
+                  : escapeHtml(track.subtitle)}
+              </p>
             </div>
 
             ${
@@ -2816,15 +2919,15 @@
     }
 
     const steps = [
-      { idx: 0, label: 'Fixer', icon: ICONS.edit, done: answeredFixers >= Math.max(1, fixersList.length) },
-      { idx: 1, label: 'Tone', icon: ICONS.sliders, done: toneSetsDone >= Math.max(1, tonesList.length) },
-      { idx: 2, label: 'Dialogue', icon: ICONS.chat, done: Boolean(lp.scenarioDone) }
+      { idx: 0, label: t('stepFixer'), icon: ICONS.edit, done: answeredFixers >= Math.max(1, fixersList.length) },
+      { idx: 1, label: t('stepTone'), icon: ICONS.sliders, done: toneSetsDone >= Math.max(1, tonesList.length) },
+      { idx: 2, label: t('stepDialogue'), icon: ICONS.chat, done: Boolean(lp.scenarioDone) }
     ];
     if (hasShadow) {
-      steps.push({ idx: 3, label: 'Shadow', icon: ICONS.mic, done: lp.shadowedPhrases.length >= Math.min(3, lesson.shadowing.length) });
+      steps.push({ idx: 3, label: t('stepShadow'), icon: ICONS.mic, done: lp.shadowedPhrases.length >= Math.min(3, lesson.shadowing.length) });
     }
     if (hasChallenge) {
-      steps.push({ idx: 4, label: 'Practice', icon: ICONS.pen, done: Boolean(lp.challengeModelSeen || countWords(lp.challengeDraft) >= 15) });
+      steps.push({ idx: 4, label: t('stepPractice'), icon: ICONS.pen, done: Boolean(lp.challengeModelSeen || countWords(lp.challengeDraft) >= 15) });
     }
 
     const stepTabsHtml = steps
@@ -2869,14 +2972,14 @@
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <button type="button" id="back-to-roadmap-btn" class="back-btn-pill">
             ${ICONS.arrowLeft}
-            <span>Back to Roadmap</span>
+            <span>${escapeHtml(t('backToCourses'))}</span>
           </button>
           <div class="flex items-center gap-2 text-xs font-medium text-muted">
             <span class="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-0.5 tabular-nums">${ICONS.clock}${escapeHtml(lesson.duration)}</span>
             <span class="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-semibold accent-text">
-              ${escapeHtml(track.name)} · Unit ${escapeHtml(unit.number)}
+              ${escapeHtml(track.name)} · ${getUiLang() === 'bn' ? 'ইউনিট' : 'Unit'} ${escapeHtml(unit.number)}
             </span>
-            ${isCompleted ? `<span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-800">${ICONS.check}Done</span>` : ''}
+            ${isCompleted ? `<span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-800">${ICONS.check}${escapeHtml(t('doneBadge'))}</span>` : ''}
           </div>
         </div>
 
@@ -3111,7 +3214,7 @@
                 : 'border border-amber-200 bg-amber-50 text-amber-900'
             }">
               ${selectedOption.correct ? ICONS.checkCircle : ICONS.lightbulb}
-              <span>${selectedOption.correct ? 'Spot on — most natural upgrade' : 'Close — here is the stronger upgrade'}</span>
+              <span>${escapeHtml(selectedOption.correct ? t('spotOnUpgrade') : t('closerUpgrade'))}</span>
             </span>
           </div>
 
@@ -3127,7 +3230,7 @@
           </div>
 
           <div class="rounded-xl border border-line bg-white p-4">
-            <p class="text-xs font-semibold uppercase tracking-wider text-muted">Why it works</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-muted">${escapeHtml(t('whyWorks'))}</p>
             <p class="mt-1 text-sm leading-relaxed text-ink">${escapeHtml(fixer.explanation)}</p>
             ${renderBanglaNote(track, fixer.explanationBn, 'সহজ বাংলায় ব্যাখ্যা')}
           </div>
@@ -3397,9 +3500,9 @@
         <div class="flex items-center justify-between gap-2">
           <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider accent-text">
             ${ICONS.sliders}
-            <span>02 · Tone Shifter Slider</span>
+            <span>${escapeHtml(t('toneHeading'))}</span>
           </span>
-          <span class="text-xs text-muted">Step 2 of 5</span>
+          <span class="text-xs text-muted">${getUiLang() === 'bn' ? 'ধাপ ২ / ৫' : 'Step 2 of 5'}</span>
         </div>
 
         ${setTabsHtml}
@@ -3442,7 +3545,7 @@
           ${
             hasMoreSets
               ? `<button type="button" id="next-tone-set-btn" class="btn-primary w-full text-sm sm:w-auto"><span>Next Tone Scenario (${setIdx + 2}/${tones.length})</span>${ICONS.arrowRight}</button>`
-              : `<button type="button" id="next-to-scenario-btn" class="btn-primary w-full text-sm sm:w-auto"><span>Next: Real-Life Dialogue</span>${ICONS.arrowRight}</button>`
+              : `<button type="button" id="next-to-scenario-btn" class="btn-primary w-full text-sm sm:w-auto"><span>${escapeHtml(t('nextDialogue'))}</span>${ICONS.arrowRight}</button>`
           }
         </div>
       </div>
@@ -7429,11 +7532,24 @@
       });
     }
 
+    const voicePreviewBtn = document.getElementById('voice-preview-btn');
+    const playVoiceDemo = (btnEl) => {
+      const sample = 'Hello! Welcome to Vasha Dock. Let us practice clear, natural English together.';
+      speakText(sample, btnEl);
+    };
+
     if (voiceSelect) {
       voiceSelect.addEventListener('change', (e) => {
         state.settings.voiceURI = e.target.value;
         saveState({ keepScroll: true });
-        showToast('Pronunciation voice updated.');
+        playVoiceDemo(voicePreviewBtn);
+        showToast(getUiLang() === 'bn' ? 'ভয়েস আপডেট হয়েছে — নমুনা শুনুন।' : 'Voice updated — playing demo.');
+      });
+    }
+
+    if (voicePreviewBtn) {
+      voicePreviewBtn.addEventListener('click', () => {
+        playVoiceDemo(voicePreviewBtn);
       });
     }
 
